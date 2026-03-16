@@ -40,6 +40,7 @@ export class Login {
           console.error('Login failed: ', err);
           this.errorMessage = 'Login failed. Please check your credentials and try again.';
           this.isLoading = false;
+          this.loginForm.get('password')?.reset();
         }
       });
     } else {
