@@ -18,9 +18,10 @@ public class UserDetailsImpl implements UserDetails {
 
     private long id;
     private String email;
-    private String password;
+    private String passwordHash;
     private String firstName;
     private String lastName;
+    private boolean isActive;
     private Collection<? extends GrantedAuthority> authorities;
 
     public static UserDetailsImpl build(User user) {
@@ -29,16 +30,17 @@ public class UserDetailsImpl implements UserDetails {
         return new UserDetailsImpl(
                 user.getId(),
                 user.getEmail(),
-                user.getPassword(),
+                user.getPasswordHash(),
                 user.getFirstName(),
                 user.getLastName(),
+                user.isActive(),
                 authorities);
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() { return authorities; }
     @Override
-    public String getPassword() { return password;}
+    public String getPassword() { return passwordHash;}
     @Override
     public String getUsername() { return email; }
     @Override
@@ -48,5 +50,5 @@ public class UserDetailsImpl implements UserDetails {
     @Override
     public boolean isCredentialsNonExpired() { return true; }
     @Override
-    public boolean isEnabled() { return true; }
+    public boolean isEnabled() { return isActive; }
 }
