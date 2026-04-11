@@ -64,6 +64,9 @@ public class User {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private AthleteProfile athleteProfile;
+
     public String getFullName() {
         return firstName + " " + lastName;
     }
