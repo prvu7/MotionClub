@@ -25,8 +25,9 @@ public class AthleteProfile {
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false, unique = true)
     private User user;
 
+    @Enumerated(EnumType.STRING)
     @Column(length = 50)
-    private String gender;
+    private Gender gender;
 
     @Column
     private LocalDate dateOfBirth;
@@ -37,8 +38,9 @@ public class AthleteProfile {
     @Column(precision = 5, scale = 2)
     private BigDecimal weightKg;
 
+    @Enumerated(EnumType.STRING)
     @Column(length = 100)
-    private String experienceLevel;
+    private ExperienceLevel experienceLevel;
 
     @Column
     private String goals;
