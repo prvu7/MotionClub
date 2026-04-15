@@ -25,58 +25,64 @@ public class RunSession {
     @JoinColumn(name = "athlete_profile_id", nullable = false)
     private AthleteProfile athleteProfile;
 
-    @Column
+    @Column(name = "date_time", nullable = false)
     private LocalDateTime dateTime;
 
-    @Column(length = 100)
-    private String runType;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "run_type", length = 100)
+    private RunType runType;
 
-    @Column(length = 50)
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 50)
+    private SessionStatus status;
 
-    @Column
-    private Boolean isPlanned;
+    @Column(name = "is_planned")
+    @Builder.Default
+    private Boolean isPlanned = false;
 
-    @Column(precision = 6, scale = 2)
-    private BigDecimal distanceKm;
+    @Column(name = "distance_m")
+    private Integer distanceM;
 
-    @Column
-    private Integer durationMinutes;
+    @Column(name = "duration_seconds")
+    private Integer durationSeconds;
 
-    @Column(precision = 5, scale = 2)
-    private BigDecimal avgPaceMinPerKm;
+    @Column(name = "avg_pace_seconds_per_km")
+    private Integer avgPaceSecondsPerKm;
 
-    @Column(precision = 5, scale = 2)
-    private BigDecimal bestPaceMinPerKm;
+    @Column(name = "best_pace_seconds_per_km")
+    private Integer bestPaceSecondsPerKm;
 
-    @Column
+    @Column(name = "elevation_gain_m")
     private Integer elevationGainM;
 
-    @Column
+    @Column(name = "elevation_loss_m")
     private Integer elevationLossM;
 
-    @Column
+    @Column(name = "avg_heart_rate")
     private Integer avgHeartRate;
 
-    @Column
+    @Column(name = "max_heart_rate")
     private Integer maxHeartRate;
 
-    @Column
+    @Column(name = "avg_cadence_spm")
     private Integer avgCadenceSpm;
 
-    @Column
+    @Column(name = "calories_burned")
     private Integer caloriesBurned;
 
+    @Column
     private Integer rpe;
 
-    @Column
+    @Column(name = "route_name")
     private String routeName;
 
-    @Column(length = 100)
-    private String weatherCondition;
+    @Enumerated(EnumType.STRING)
+    @Column(name ="weather_condition", length = 50)
+    private WeatherCondition weatherCondition;
 
-    @Column(length = 100)
-    private String surfaceType;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "surface_type", length = 50)
+    private SurfaceType surfaceType;
 
     @Column
     private String notes;

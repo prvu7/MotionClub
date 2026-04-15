@@ -22,22 +22,22 @@ public class RunInterval {
     @JoinColumn(name = "run_session_id", nullable = false)
     private RunSession runSession;
 
-    @Column
+    @Column(name = "repeat_number")
     private Integer repeatNumber;
 
-    @Column(precision = 8, scale = 2)
-    private BigDecimal distanceM;
+    @Column(name = "distance_m")
+    private Integer distanceM;
 
-    @Column
+    @Column(name = "duration_seconds")
     private Integer durationSeconds;
 
-    @Column(precision = 5, scale = 2)
-    private BigDecimal paceMinPerKm;
+    @Column(name = "pace_seconds_per_km")
+    private Integer paceSecondsPerKm;
 
-    @Column
+    @Column(name = "avg_heart_rate")
     private Integer avgHeartRate;
 
-    @Column
+    @Column(name = "rest_seconds")
     private Integer restSeconds;
 
     @Column
