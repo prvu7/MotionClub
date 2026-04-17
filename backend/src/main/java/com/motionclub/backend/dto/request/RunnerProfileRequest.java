@@ -10,7 +10,7 @@ import java.time.LocalDate;
 
 @Getter
 @Setter
-public class AthleteProfileRequest {
+public class RunnerProfileRequest {
 
     private Gender gender;
     private LocalDate dateOfBirth;

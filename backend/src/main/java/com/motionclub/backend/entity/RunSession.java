@@ -3,7 +3,6 @@ package com.motionclub.backend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,8 +21,8 @@ public class RunSession {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "athlete_profile_id", nullable = false)
-    private AthleteProfile athleteProfile;
+    @JoinColumn(name = "runner_profile_id", nullable = false)
+    private RunnerProfile runnerProfile;
 
     @Column(name = "date_time", nullable = false)
     private LocalDateTime dateTime;
@@ -46,10 +45,10 @@ public class RunSession {
     @Column(name = "duration_seconds")
     private Integer durationSeconds;
 
-    @Column(name = "avg_pace_seconds_per_km")
+    @Column(name = "avg_pace_per_km")
     private Integer avgPaceSecondsPerKm;
 
-    @Column(name = "best_pace_seconds_per_km")
+    @Column(name = "best_pace_per_km")
     private Integer bestPaceSecondsPerKm;
 
     @Column(name = "elevation_gain_m")

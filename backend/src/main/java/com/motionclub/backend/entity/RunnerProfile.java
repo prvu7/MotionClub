@@ -9,13 +9,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "athlete_profiles")
+@Table(name = "runner_profiles")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AthleteProfile {
+public class RunnerProfile {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -48,11 +48,7 @@ public class AthleteProfile {
     @Column
     private String avatarUrl;
 
-    @OneToMany(mappedBy = "athleteProfile", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<BodyMeasurement> bodyMeasurements = new ArrayList<>();
-
-    @OneToMany(mappedBy = "athleteProfile", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "runnerProfile", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<RunSession> runSessions = new ArrayList<>();
 }

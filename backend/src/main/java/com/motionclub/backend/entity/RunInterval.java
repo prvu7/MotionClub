@@ -3,8 +3,6 @@ package com.motionclub.backend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.math.BigDecimal;
-
 @Entity
 @Table(name = "run_intervals")
 @Getter
@@ -31,7 +29,7 @@ public class RunInterval {
     @Column(name = "duration_seconds")
     private Integer durationSeconds;
 
-    @Column(name = "pace_seconds_per_km")
+    @Column(name = "pace_per_km")
     private Integer paceSecondsPerKm;
 
     @Column(name = "avg_heart_rate")

@@ -14,7 +14,7 @@ import java.time.LocalDate;
 @Setter
 @AllArgsConstructor
 @Builder
-public class AthleteProfileResponse {
+public class RunnerProfileResponse {
     private Long id;
     private Gender gender;
     private LocalDate dateOfBirth;

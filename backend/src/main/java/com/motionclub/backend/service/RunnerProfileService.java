@@ -1,10 +1,10 @@
 package com.motionclub.backend.service;
 
-import com.motionclub.backend.dto.request.AthleteProfileRequest;
-import com.motionclub.backend.dto.response.AthleteProfileResponse;
-import com.motionclub.backend.entity.AthleteProfile;
+import com.motionclub.backend.dto.request.RunnerProfileRequest;
+import com.motionclub.backend.dto.response.RunnerProfileResponse;
+import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.entity.User;
-import com.motionclub.backend.repository.AthleteProfileRepository;
+import com.motionclub.backend.repository.RunnerProfileRepository;
 import com.motionclub.backend.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -12,18 +12,18 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class AthleteProfileService {
+public class RunnerProfileService {
 
-    private final AthleteProfileRepository athleteProfileRepository;
+    private final RunnerProfileRepository runnerProfileRepository;
     private final UserRepository userRepository;
 
     @Transactional
-    public AthleteProfileResponse createOrUpdateProfile(Long userId, AthleteProfileRequest request) {
+    public RunnerProfileResponse createOrUpdateProfile(Long userId, RunnerProfileRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        AthleteProfile profile = athleteProfileRepository.findByUserId(userId)
-                .orElse(new AthleteProfile());
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElse(new RunnerProfile());
 
         profile.setUser(user);
         profile.setGender(request.getGender());
@@ -34,20 +34,20 @@ public class AthleteProfileService {
         profile.setGoals(request.getGoals());
         profile.setAvatarUrl(request.getAvatarUrl());
 
-        AthleteProfile savedProfile = athleteProfileRepository.save(profile);
+        RunnerProfile savedProfile = runnerProfileRepository.save(profile);
 
         return mapToResponse(savedProfile);
     }
 
     @Transactional
-    public AthleteProfileResponse getMyProfile(Long userId) {
-        AthleteProfile profile = athleteProfileRepository.findByUserId(userId)
+    public RunnerProfileResponse getMyProfile(Long userId) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Profile not found. Please create one."));
         return mapToResponse(profile);
     }
 
-    private AthleteProfileResponse mapToResponse(AthleteProfile profile) {
-        return AthleteProfileResponse.builder()
+    private RunnerProfileResponse mapToResponse(RunnerProfile profile) {
+        return RunnerProfileResponse.builder()
                 .id(profile.getId())
                 .gender(profile.getGender())
                 .dateOfBirth(profile.getDateOfBirth())

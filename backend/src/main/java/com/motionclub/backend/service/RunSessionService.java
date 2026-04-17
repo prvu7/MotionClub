@@ -4,10 +4,10 @@ import com.motionclub.backend.dto.request.RunIntervalRequest;
 import com.motionclub.backend.dto.request.RunSessionRequest;
 import com.motionclub.backend.dto.response.RunIntervalResponse;
 import com.motionclub.backend.dto.response.RunSessionResponse;
-import com.motionclub.backend.entity.AthleteProfile;
+import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.entity.RunInterval;
 import com.motionclub.backend.entity.RunSession;
-import com.motionclub.backend.repository.AthleteProfileRepository;
+import com.motionclub.backend.repository.RunnerProfileRepository;
 import com.motionclub.backend.repository.RunSessionRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -21,15 +21,15 @@ import java.util.stream.Collectors;
 public class RunSessionService {
 
     private final RunSessionRepository runSessionRepository;
-    private final AthleteProfileRepository athleteProfileRepository;
+    private final RunnerProfileRepository runnerProfileRepository;
 
     @Transactional
     public RunSessionResponse createRunSession(Long userId, RunSessionRequest request) {
-        AthleteProfile athleteProfile = athleteProfileRepository.findByUserId(userId)
+        RunnerProfile runnerProfile = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("You must create an Athlete Profile before logging a run."));
 
         RunSession runSession = new RunSession();
-        runSession.setAthleteProfile(athleteProfile);
+        runSession.setRunnerProfile(runnerProfile);
         runSession.setDateTime(request.getDateTime());
         runSession.setRunType(request.getRunType());
         runSession.setStatus(request.getStatus());
@@ -73,10 +73,10 @@ public class RunSessionService {
 
     @Transactional
     public List<RunSessionResponse> getRunSessionsForUser(Long userId) {
-        AthleteProfile athleteProfile = athleteProfileRepository.findByUserId(userId)
+        RunnerProfile runnerProfile = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Athlete Profile not found."));
 
-        return runSessionRepository.findAllByAthleteProfileIdOrderByDateTimeDesc(athleteProfile.getId())
+        return runSessionRepository.findAllByRunnerProfileIdOrderByDateTimeDesc(runnerProfile.getId())
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());

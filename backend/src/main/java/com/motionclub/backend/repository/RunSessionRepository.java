@@ -9,5 +9,5 @@ import java.util.List;
 @Repository
 public interface RunSessionRepository extends JpaRepository<RunSession, Long> {
 
-    List<RunSession> findAllByAthleteProfileIdOrderByDateTimeDesc(Long athleteProfileId);
+    List<RunSession> findAllByRunnerProfileIdOrderByDateTimeDesc(Long runnerProfileId);
 }
