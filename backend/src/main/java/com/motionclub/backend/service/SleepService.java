@@ -1,0 +1,74 @@
+package com.motionclub.backend.service;
+
+import com.motionclub.backend.dto.request.SleepRequest;
+import com.motionclub.backend.dto.response.SleepResponse;
+import com.motionclub.backend.entity.RunnerProfile;
+import com.motionclub.backend.entity.Sleep;
+import com.motionclub.backend.repository.RunnerProfileRepository;
+import com.motionclub.backend.repository.SleepRepository;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class SleepService {
+
+    private final SleepRepository sleepRepository;
+    private final RunnerProfileRepository runnerProfileRepository;
+
+    @Transactional
+    public SleepResponse logSleep(Long userId, SleepRequest request) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Runner Profile not found."));
+
+        if (sleepRepository.findByRunnerProfileIdAndLogDate(profile.getId(), request.getLogDate()).isPresent()) {
+            throw new RuntimeException("A sleep log already exists for this date.");
+        }
+
+        long minutesSlept = Duration.between(request.getSleepStart(), request.getSleepEnd()).toMinutes();
+
+        if (minutesSlept  < 0) {
+            throw new RuntimeException("Sleep end time must be after sleep start time.");
+        }
+
+        Sleep sleep = new Sleep();
+        sleep.setRunnerProfile(profile);
+        sleep.setLogDate(request.getLogDate());
+        sleep.setSleepStart(request.getSleepStart());
+        sleep.setSleepEnd(request.getSleepEnd());
+        sleep.setDurationMinutes((int) minutesSlept);
+        sleep.setSleepQuality(request.getSleepQuality());
+        sleep.setNotes(request.getNotes());
+
+        Sleep savedSleep = sleepRepository.save(sleep);
+        return mapToResponse(savedSleep);
+    }
+
+    @Transactional
+    public List<SleepResponse> getSleepHistory(Long userId) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Profile not found."));
+
+        return sleepRepository.findAllByRunnerProfileIdOrderByLogDateDesc(profile.getId())
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    private SleepResponse mapToResponse(Sleep sleep) {
+        return SleepResponse.builder()
+                .id(sleep.getId())
+                .logDate(sleep.getLogDate())
+                .sleepStart(sleep.getSleepStart())
+                .sleepEnd(sleep.getSleepEnd())
+                .durationMinutes(sleep.getDurationMinutes())
+                .sleepQuality(sleep.getSleepQuality())
+                .notes(sleep.getNotes())
+                .build();
+    }
+}

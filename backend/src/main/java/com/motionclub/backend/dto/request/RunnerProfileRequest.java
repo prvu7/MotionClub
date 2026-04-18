@@ -14,8 +14,8 @@ public class RunnerProfileRequest {
 
     private Gender gender;
     private LocalDate dateOfBirth;
-    private BigDecimal heightCm;
-    private BigDecimal weightKg;
+    private Integer heightCm;
+    private Integer weightKg;
     private ExperienceLevel experienceLevel;
     private String goals;
     private String avatarUrl;

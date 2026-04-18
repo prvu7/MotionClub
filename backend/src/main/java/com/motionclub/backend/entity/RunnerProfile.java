@@ -1,6 +1,7 @@
 package com.motionclub.backend.entity;
 
 import jakarta.persistence.*;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -29,26 +30,30 @@ public class RunnerProfile {
     @Column(length = 50)
     private Gender gender;
 
-    @Column
+    @Column(name = "date_of_birth")
     private LocalDate dateOfBirth;
 
-    @Column(precision = 5, scale = 2)
-    private BigDecimal heightCm;
+    @Column(name = "height_cm")
+    private Integer heightCm;
 
-    @Column(precision = 5, scale = 2)
-    private BigDecimal weightKg;
+    @Column(name = "weight_kg")
+    private Integer weightKg;
 
     @Enumerated(EnumType.STRING)
-    @Column(length = 100)
+    @Column(name = "experience_level", length = 100)
     private ExperienceLevel experienceLevel;
 
     @Column
     private String goals;
 
-    @Column
+    @Column(name = "avatar_url")
     private String avatarUrl;
 
     @OneToMany(mappedBy = "runnerProfile", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<RunSession> runSessions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "runnerProfile", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Sleep> sleepLogs = new ArrayList<>();
 }

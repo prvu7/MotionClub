@@ -1,0 +1,35 @@
+package com.motionclub.backend.controller;
+
+import com.motionclub.backend.dto.request.SleepRequest;
+import com.motionclub.backend.dto.response.SleepResponse;
+import com.motionclub.backend.security.services.UserDetailsImpl;
+import com.motionclub.backend.service.SleepService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/sleep")
+@RequiredArgsConstructor
+public class SleepController {
+
+    private final SleepService sleepService;
+
+    @PostMapping
+    public ResponseEntity<SleepResponse> logSleep(@AuthenticationPrincipal UserDetailsImpl userDetails, @Valid @RequestBody SleepRequest request) {
+
+        SleepResponse response = sleepService.logSleep(userDetails.getId(), request);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<SleepResponse>> getSleepHistory(@AuthenticationPrincipal UserDetailsImpl userDetails) {
+
+        List<SleepResponse> response = sleepService.getSleepHistory(userDetails.getId());
+        return ResponseEntity.ok(response);
+    }
+}
