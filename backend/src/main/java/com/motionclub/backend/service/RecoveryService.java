@@ -1,0 +1,69 @@
+package com.motionclub.backend.service;
+
+import com.motionclub.backend.dto.request.RecoveryRequest;
+import com.motionclub.backend.dto.response.RecoveryResponse;
+import com.motionclub.backend.entity.Recovery;
+import com.motionclub.backend.entity.RunnerProfile;
+import com.motionclub.backend.repository.RecoveryRepository;
+import com.motionclub.backend.repository.RunnerProfileRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class RecoveryService {
+
+    private final RecoveryRepository recoveryRepository;
+    private final RunnerProfileRepository runnerProfileRepository;
+
+    @Transactional
+    public RecoveryResponse logRecovery(Long userId, RecoveryRequest request) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Runner Profile not found."));
+
+        if (recoveryRepository.findByRunnerProfileIdAndDate(profile.getId(), request.getDate()).isPresent()) {
+            throw new RuntimeException("A recovery log already exists for this date.");
+        }
+
+        Recovery recovery = new Recovery();
+        recovery.setRunnerProfile(profile);
+        recovery.setDate(request.getDate());
+        recovery.setSorenessLevel(request.getSorenessLevel());
+        recovery.setFatigueLevel(request.getFatigueLevel());
+        recovery.setStressLevel(request.getStressLevel());
+        recovery.setHydrationLevel(request.getHydrationLevel());
+        recovery.setRecoveryMethod(request.getRecoveryMethod());
+        recovery.setNotes(request.getNotes());
+
+        Recovery savedRecovery = recoveryRepository.save(recovery);
+        return mapToResponse(savedRecovery);
+    }
+
+    @Transactional(readOnly = true)
+    public List<RecoveryResponse> getRecoveryHistory(Long userId) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Profile not found."));
+
+        return recoveryRepository.findAllByRunnerProfileIdOrderByDateDesc(profile.getId())
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    private RecoveryResponse mapToResponse(Recovery recovery) {
+        return RecoveryResponse.builder()
+                .id(recovery.getId())
+                .date(recovery.getDate())
+                .sorenessLevel(recovery.getSorenessLevel())
+                .fatigueLevel(recovery.getFatigueLevel())
+                .stressLevel(recovery.getStressLevel())
+                .hydrationLevel(recovery.getHydrationLevel())
+                .recoveryMethod(recovery.getRecoveryMethod())
+                .notes(recovery.getNotes())
+                .build();
+    }
+}
