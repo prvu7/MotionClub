@@ -6,7 +6,7 @@ import com.motionclub.backend.entity.Injury;
 import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.repository.InjuryRepository;
 import com.motionclub.backend.repository.RunnerProfileRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -43,7 +43,7 @@ public class InjuryService {
         return mapToResponse(savedInjury);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<InjuryResponse> getInjuries(Long userId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Runner profile not found."));

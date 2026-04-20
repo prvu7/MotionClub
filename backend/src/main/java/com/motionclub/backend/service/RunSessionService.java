@@ -9,7 +9,7 @@ import com.motionclub.backend.entity.RunInterval;
 import com.motionclub.backend.entity.RunSession;
 import com.motionclub.backend.repository.RunnerProfileRepository;
 import com.motionclub.backend.repository.RunSessionRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -71,7 +71,7 @@ public class RunSessionService {
         return mapToResponse(savedSession);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<RunSessionResponse> getRunSessionsForUser(Long userId) {
         RunnerProfile runnerProfile = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Athlete Profile not found."));

@@ -6,7 +6,7 @@ import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.entity.Sleep;
 import com.motionclub.backend.repository.RunnerProfileRepository;
 import com.motionclub.backend.repository.SleepRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -49,7 +49,7 @@ public class SleepService {
         return mapToResponse(savedSleep);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<SleepResponse> getSleepHistory(Long userId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Profile not found."));

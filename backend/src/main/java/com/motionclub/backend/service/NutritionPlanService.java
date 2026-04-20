@@ -6,7 +6,7 @@ import com.motionclub.backend.entity.NutritionPlan;
 import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.repository.NutritionPlanRepository;
 import com.motionclub.backend.repository.RunnerProfileRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -48,7 +48,7 @@ public class NutritionPlanService {
         return mapToResponse(savedPlan);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<NutritionPlanResponse> getNutritionPlanHistory(Long userId) {
         RunnerProfile runner = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Runner profile not found."));
@@ -59,7 +59,7 @@ public class NutritionPlanService {
                 .toList();
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public NutritionPlanResponse getActivePlan(Long userId) {
         RunnerProfile runner = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Profile not found."));

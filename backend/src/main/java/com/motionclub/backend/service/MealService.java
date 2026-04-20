@@ -6,7 +6,7 @@ import com.motionclub.backend.entity.Meal;
 import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.repository.MealRepository;
 import com.motionclub.backend.repository.RunnerProfileRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -41,7 +41,7 @@ public class MealService {
         return mapToResponse(savedMeal);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<MealResponse> getMealsByDate(Long userId, LocalDate date) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Profile not found."));

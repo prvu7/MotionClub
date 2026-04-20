@@ -6,7 +6,7 @@ import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.entity.User;
 import com.motionclub.backend.repository.RunnerProfileRepository;
 import com.motionclub.backend.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -39,7 +39,7 @@ public class RunnerProfileService {
         return mapToResponse(savedProfile);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public RunnerProfileResponse getMyProfile(Long userId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Profile not found. Please create one."));
