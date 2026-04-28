@@ -2,6 +2,7 @@ package com.motionclub.backend.service;
 
 import com.motionclub.backend.dto.request.SleepRequest;
 import com.motionclub.backend.dto.response.SleepResponse;
+import com.motionclub.backend.entity.ActivityType;
 import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.entity.Sleep;
 import com.motionclub.backend.repository.RunnerProfileRepository;
@@ -20,6 +21,7 @@ public class SleepService {
 
     private final SleepRepository sleepRepository;
     private final RunnerProfileRepository runnerProfileRepository;
+    private final StreakService streakService;
 
     @Transactional
     public SleepResponse logSleep(Long userId, SleepRequest request) {
@@ -46,6 +48,7 @@ public class SleepService {
         sleep.setNotes(request.getNotes());
 
         Sleep savedSleep = sleepRepository.save(sleep);
+        streakService.logActivity(profile.getId(), request.getLogDate(), ActivityType.SLEEP);
         return mapToResponse(savedSleep);
     }
 

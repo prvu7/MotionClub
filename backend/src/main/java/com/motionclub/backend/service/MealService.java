@@ -2,6 +2,7 @@ package com.motionclub.backend.service;
 
 import com.motionclub.backend.dto.request.MealRequest;
 import com.motionclub.backend.dto.response.MealResponse;
+import com.motionclub.backend.entity.ActivityType;
 import com.motionclub.backend.entity.Meal;
 import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.repository.MealRepository;
@@ -19,6 +20,7 @@ public class MealService {
 
     private final MealRepository mealRepository;
     private final RunnerProfileRepository runnerProfileRepository;
+    private final StreakService streakService;
 
     @Transactional
     public MealResponse logMeal(Long userId, MealRequest request) {
@@ -38,6 +40,7 @@ public class MealService {
         meal.setFatG(request.getFatG());
 
         Meal savedMeal = mealRepository.save(meal);
+        streakService.logActivity(runner.getId(), request.getLogDate(), ActivityType.NUTRITION);
         return mapToResponse(savedMeal);
     }
 

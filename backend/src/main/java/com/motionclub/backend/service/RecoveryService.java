@@ -2,6 +2,7 @@ package com.motionclub.backend.service;
 
 import com.motionclub.backend.dto.request.RecoveryRequest;
 import com.motionclub.backend.dto.response.RecoveryResponse;
+import com.motionclub.backend.entity.ActivityType;
 import com.motionclub.backend.entity.Recovery;
 import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.repository.RecoveryRepository;
@@ -19,6 +20,7 @@ public class RecoveryService {
 
     private final RecoveryRepository recoveryRepository;
     private final RunnerProfileRepository runnerProfileRepository;
+    private final StreakService streakService;
 
     @Transactional
     public RecoveryResponse logRecovery(Long userId, RecoveryRequest request) {
@@ -40,6 +42,7 @@ public class RecoveryService {
         recovery.setNotes(request.getNotes());
 
         Recovery savedRecovery = recoveryRepository.save(recovery);
+        streakService.logActivity(profile.getId(), request.getDate(), ActivityType.TRAINING);
         return mapToResponse(savedRecovery);
     }
 

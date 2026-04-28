@@ -2,6 +2,7 @@ package com.motionclub.backend.service;
 
 import com.motionclub.backend.dto.request.DoseLogRequest;
 import com.motionclub.backend.dto.response.DoseLogResponse;
+import com.motionclub.backend.entity.ActivityType;
 import com.motionclub.backend.entity.DoseActivity;
 import com.motionclub.backend.entity.DoseLog;
 import com.motionclub.backend.entity.RunnerProfile;
@@ -22,6 +23,7 @@ public class DoseService {
     private final DoseLogRepository doseLogRepository;
     private final DoseActivityRepository doseActivityRepository;
     private final RunnerProfileRepository runnerProfileRepository;
+    private final StreakService streakService;
 
     @Transactional
     public DoseLogResponse logDoseActivity(Long userId, DoseLogRequest request) {
@@ -39,6 +41,7 @@ public class DoseService {
         doseLog.setNotes(request.getNotes());
 
         DoseLog savedDose = doseLogRepository.save(doseLog);
+        streakService.logActivity(profile.getId(), request.getLogDate(), ActivityType.DOSE);
         return mapToResponse(savedDose);
     }
 

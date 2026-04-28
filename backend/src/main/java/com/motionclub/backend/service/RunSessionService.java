@@ -4,6 +4,7 @@ import com.motionclub.backend.dto.request.RunIntervalRequest;
 import com.motionclub.backend.dto.request.RunSessionRequest;
 import com.motionclub.backend.dto.response.RunIntervalResponse;
 import com.motionclub.backend.dto.response.RunSessionResponse;
+import com.motionclub.backend.entity.ActivityType;
 import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.entity.RunInterval;
 import com.motionclub.backend.entity.RunSession;
@@ -22,6 +23,7 @@ public class RunSessionService {
 
     private final RunSessionRepository runSessionRepository;
     private final RunnerProfileRepository runnerProfileRepository;
+    private final StreakService streakService;
 
     @Transactional
     public RunSessionResponse createRunSession(Long userId, RunSessionRequest request) {
@@ -67,7 +69,7 @@ public class RunSessionService {
         }
 
         RunSession savedSession = runSessionRepository.save(runSession);
-
+        streakService.logActivity(runnerProfile.getId(), savedSession.getDateTime().toLocalDate(), ActivityType.TRAINING);
         return mapToResponse(savedSession);
     }
 
