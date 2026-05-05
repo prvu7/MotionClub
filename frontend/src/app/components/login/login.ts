@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Auth } from '../../services/auth';
+import { GoogleAuth } from '../../services/google-auth';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-login',
@@ -13,16 +15,37 @@ import { Router } from '@angular/router';
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
-export class Login {
+export class Login implements AfterViewInit, OnDestroy {
+  @ViewChild('googleButtonHost') googleButtonHost!: ElementRef<HTMLDivElement>;
+
   loginForm: FormGroup;
   errorMessage: string = '';
   isLoading: boolean = false;
 
-  constructor(private fb: FormBuilder, private authService: Auth, private router: Router) {
+  private googleSub?: Subscription;
+
+  constructor(
+    private fb: FormBuilder,
+    private authService: Auth,
+    private googleAuth: GoogleAuth,
+    private router: Router
+  ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required]]
-    })
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.googleAuth.renderButton(this.googleButtonHost.nativeElement);
+
+    this.googleSub = this.googleAuth.credentials$.subscribe(idToken => {
+      this.handleGoogleLogin(idToken);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.googleSub?.unsubscribe();
   }
 
   onSubmit(): void {
@@ -47,5 +70,23 @@ export class Login {
       this.loginForm.markAllAsTouched();
       this.errorMessage = 'Please fill in all required fields correctly.';
     }
+  }
+
+  private handleGoogleLogin(idToken: string): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.authService.loginWithGoogle(idToken).subscribe({
+      next: (response) => {
+        console.log('Google login success! Token received: ', response.token);
+        this.isLoading = false;
+        this.router.navigate(['/dashboard']);
+      },
+      error: (err) => {
+        console.error('Google login failed: ', err);
+        this.errorMessage = 'Google sign-in failed. Please try again.';
+        this.isLoading = false;
+      }
+    });
   }
 }

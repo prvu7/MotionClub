@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { LoginRequest, RegisterRequest, JwtResponse } from '../models/auth.model';
+import { LoginRequest, RegisterRequest, JwtResponse, GoogleAuthRequest } from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root',
@@ -9,7 +9,6 @@ import { LoginRequest, RegisterRequest, JwtResponse } from '../models/auth.model
 export class Auth {
 
   private readonly API_URL = 'http://localhost:8080/api/auth';
-  
   private readonly TOKEN_KEY = 'auth-token';
   private readonly USER_KEY = 'auth-user';
 
@@ -21,6 +20,16 @@ export class Auth {
 
   login(data: LoginRequest): Observable<JwtResponse> {
     return this.http.post<JwtResponse>(`${this.API_URL}/login`, data).pipe(
+      tap(response => {
+        this.saveToken(response.token);
+        this.saveUser(response);
+      })
+    );
+  }
+
+  loginWithGoogle(idToken: string): Observable<JwtResponse> {
+    const body: GoogleAuthRequest = { idToken };
+    return this.http.post<JwtResponse>(`${this.API_URL}/google`, body).pipe(
       tap(response => {
         this.saveToken(response.token);
         this.saveUser(response);

@@ -19,3 +19,7 @@ export interface JwtResponse {
   lastName: string;
   role: string;
 }
+
+export interface GoogleAuthRequest {
+  idToken: string;
+}
