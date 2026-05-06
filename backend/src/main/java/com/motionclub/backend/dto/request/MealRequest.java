@@ -1,9 +1,6 @@
 package com.motionclub.backend.dto.request;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -34,14 +31,14 @@ public class MealRequest {
     private Integer calories;
 
     @NotNull(message = "Protein is required")
-    @Min(value = 0, message = "Protein cannot be negative")
-    private Integer proteinG;
+    @DecimalMin(value = "0.0", message = "Protein cannot be negative")
+    private Double proteinG;
 
     @NotNull(message = "Carbs are required")
-    @Min(value = 0, message = "Carbs cannot be negative")
-    private Integer carbsG;
+    @DecimalMin(value = "0.0", message = "Carbs cannot be negative")
+    private Double carbsG;
 
     @NotNull(message = "Fat is required")
-    @Min(value = 0, message = "Fat cannot be negative")
-    private Integer fatG;
+    @DecimalMin(value = "0.0", message = "Fat cannot be negative")
+    private Double fatG;
 }

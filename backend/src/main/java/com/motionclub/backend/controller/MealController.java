@@ -34,4 +34,19 @@ public class MealController {
         List<MealResponse> response = mealService.getMealsByDate(userDetails.getId(), date);
         return ResponseEntity.ok(response);
     }
+
+    @PutMapping("/{mealId}")
+    public ResponseEntity<MealResponse> updateMeal(
+            @AuthenticationPrincipal UserDetailsImpl userDetails,
+            @PathVariable Long mealId,
+            @Valid @RequestBody MealRequest request) {
+        MealResponse response = mealService.updateMeal(userDetails.getId(), mealId, request);
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{mealId}")
+    public ResponseEntity<Void> deleteMeal(@AuthenticationPrincipal UserDetailsImpl userDetails, @PathVariable Long mealId) {
+        mealService.deleteMeal(userDetails.getId(), mealId);
+        return ResponseEntity.noContent().build();
+    }
 }

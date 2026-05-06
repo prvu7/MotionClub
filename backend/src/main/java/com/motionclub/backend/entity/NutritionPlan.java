@@ -28,13 +28,13 @@ public class NutritionPlan {
     private Integer caloriesTarget;
 
     @Column(name = "protein_target_g", nullable = false)
-    private Integer proteinTargetG;
+    private Double proteinTargetG;
 
     @Column(name = "carbs_target_g", nullable = false)
-    private Integer carbsTargetG;
+    private Double carbsTargetG;
 
     @Column(name = "fat_target_g", nullable = false)
-    private Integer fatTargetG;
+    private Double fatTargetG;
 
     @Column(name = "effective_from", nullable = false)
     private LocalDate effectiveFrom;

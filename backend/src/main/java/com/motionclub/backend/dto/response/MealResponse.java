@@ -17,8 +17,8 @@ public class MealResponse {
     private Integer quantity;
     private String unit;
     private Integer calories;
-    private Integer proteinG;
-    private Integer carbsG;
-    private Integer fatG;
+    private Double proteinG;
+    private Double carbsG;
+    private Double fatG;
     private LocalDateTime loggedAt;
 }

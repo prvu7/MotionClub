@@ -14,9 +14,9 @@ import java.time.LocalDate;
 public class NutritionPlanResponse {
     private Long id;
     private Integer caloriesTarget;
-    private Integer proteinTargetG;
-    private Integer carbsTargetG;
-    private Integer fatTargetG;
+    private Double proteinTargetG;
+    private Double carbsTargetG;
+    private Double fatTargetG;
     private LocalDate effectiveFrom;
     private LocalDate effectiveTo;
     private Boolean isActive;

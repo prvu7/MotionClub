@@ -22,7 +22,7 @@ public class ReadinessScore {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "runner_profile_id", nullable = false)
-    RunnerProfile runnerProfile;
+    private RunnerProfile runnerProfile;
 
     @Column(name = "date", nullable = false)
     private LocalDate date;

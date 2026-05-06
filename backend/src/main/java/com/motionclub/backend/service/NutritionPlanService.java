@@ -4,6 +4,7 @@ import com.motionclub.backend.dto.request.NutritionPlanRequest;
 import com.motionclub.backend.dto.response.NutritionPlanResponse;
 import com.motionclub.backend.entity.NutritionPlan;
 import com.motionclub.backend.entity.RunnerProfile;
+import com.motionclub.backend.exception.ResourceNotFoundException;
 import com.motionclub.backend.repository.NutritionPlanRepository;
 import com.motionclub.backend.repository.RunnerProfileRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,15 +23,14 @@ public class NutritionPlanService {
 
     @Transactional
     public NutritionPlanResponse createNutritionPlan(long userId, NutritionPlanRequest request) {
-        RunnerProfile runner = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner profile not found."));
+        RunnerProfile runner = getRunnerProfile(userId);
 
         Optional<NutritionPlan> currentActivePlan = nutritionPlanRepository.findByRunnerProfileIdAndIsActiveTrue(runner.getId());
 
         if (currentActivePlan.isPresent()) {
             NutritionPlan oldPlan = currentActivePlan.get();
             oldPlan.setIsActive(false);
-            oldPlan.setEffectiveTo(request.getEffectiveFrom().minusDays(1));
+            oldPlan.setEffectiveFrom(request.getEffectiveFrom().minusDays(1));
             nutritionPlanRepository.save(oldPlan);
         }
 
@@ -50,8 +50,7 @@ public class NutritionPlanService {
 
     @Transactional(readOnly = true)
     public List<NutritionPlanResponse> getNutritionPlanHistory(Long userId) {
-        RunnerProfile runner = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner profile not found."));
+        RunnerProfile runner = getRunnerProfile(userId);
 
         return nutritionPlanRepository.findAllByRunnerProfileIdOrderByEffectiveFromDesc(runner.getId())
                 .stream()
@@ -61,13 +60,17 @@ public class NutritionPlanService {
 
     @Transactional(readOnly = true)
     public NutritionPlanResponse getActivePlan(Long userId) {
-        RunnerProfile runner = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found."));
+        RunnerProfile runner = getRunnerProfile(userId);
 
         NutritionPlan activePlan = nutritionPlanRepository.findByRunnerProfileIdAndIsActiveTrue(runner.getId())
-                .orElseThrow(() -> new RuntimeException("No active nutrition plan found."));
+                .orElseThrow(() -> new ResourceNotFoundException("No active nutrition plan found."));
 
         return mapToResponse(activePlan);
+    }
+
+    private RunnerProfile getRunnerProfile(Long userId) {
+        return runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Runner profile not found for user: " + userId));
     }
 
     private NutritionPlanResponse mapToResponse(NutritionPlan plan) {

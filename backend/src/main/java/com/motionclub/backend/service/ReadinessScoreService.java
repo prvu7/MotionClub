@@ -2,7 +2,7 @@ package com.motionclub.backend.service;
 
 import com.motionclub.backend.dto.response.ReadinessScoreResponse;
 import com.motionclub.backend.entity.*;
-import com.motionclub.backend.exeption.IncompleteDataException;
+import com.motionclub.backend.exception.IncompleteDataException;
 import com.motionclub.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

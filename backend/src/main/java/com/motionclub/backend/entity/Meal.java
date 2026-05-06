@@ -17,12 +17,12 @@ import java.time.LocalDateTime;
 public class Meal {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "runner_profile_id", nullable = false)
-    RunnerProfile runnerProfile;
+    private RunnerProfile runnerProfile;
 
     @Column(name = "log_date", nullable = false)
     private LocalDate logDate;
@@ -43,13 +43,13 @@ public class Meal {
     private Integer calories;
 
     @Column(name = "protein_g", nullable = false)
-    private Integer proteinG;
+    private Double proteinG;
 
     @Column(name = "carbs_g", nullable = false)
-    private Integer carbsG;
+    private Double carbsG;
 
     @Column(name = "fat_g", nullable = false)
-    private Integer fatG;
+    private Double fatG;
 
     @CreationTimestamp
     @Column(name = "logged_at", updatable = false)
