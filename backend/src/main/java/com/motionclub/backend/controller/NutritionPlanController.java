@@ -30,10 +30,4 @@ public class NutritionPlanController {
         NutritionPlanResponse response = nutritionPlanService.getActivePlan(userDetails.getId());
         return ResponseEntity.ok(response);
     }
-
-    @GetMapping
-    public ResponseEntity<List<NutritionPlanResponse>> getPlanHistory(@AuthenticationPrincipal UserDetailsImpl userDetails) {
-        List<NutritionPlanResponse> response = nutritionPlanService.getNutritionPlanHistory(userDetails.getId());
-        return ResponseEntity.ok(response);
-    }
 }

@@ -1,5 +1,6 @@
 package com.motionclub.backend.dto.response;
 
+import com.motionclub.backend.entity.MealType;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -12,7 +13,7 @@ import java.time.LocalDateTime;
 public class MealResponse {
     private Long id;
     private LocalDate logDate;
-    private String mealType;
+    private MealType mealType;
     private String foodName;
     private Integer quantity;
     private String unit;

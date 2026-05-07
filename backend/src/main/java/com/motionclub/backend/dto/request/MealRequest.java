@@ -1,5 +1,6 @@
 package com.motionclub.backend.dto.request;
 
+import com.motionclub.backend.entity.MealType;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,8 +15,8 @@ public class MealRequest {
     @PastOrPresent(message = "Cannot log meals in the future")
     private LocalDate logDate;
 
-    @NotBlank(message = "Meal type is required (e.g., 'Breakfast', 'Post-Run')")
-    private String mealType;
+    @NotNull(message = "Meal type is required")
+    private MealType mealType;
 
     @NotBlank(message = "Food name is required")
     private String foodName;

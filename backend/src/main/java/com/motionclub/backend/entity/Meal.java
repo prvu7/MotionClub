@@ -27,8 +27,9 @@ public class Meal {
     @Column(name = "log_date", nullable = false)
     private LocalDate logDate;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "meal_type", nullable = false)
-    private String mealType;
+    private MealType mealType;
 
     @Column(name = "food_name", nullable = false)
     private String foodName;

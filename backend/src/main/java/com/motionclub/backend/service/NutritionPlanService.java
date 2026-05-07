@@ -49,16 +49,6 @@ public class NutritionPlanService {
     }
 
     @Transactional(readOnly = true)
-    public List<NutritionPlanResponse> getNutritionPlanHistory(Long userId) {
-        RunnerProfile runner = getRunnerProfile(userId);
-
-        return nutritionPlanRepository.findAllByRunnerProfileIdOrderByEffectiveFromDesc(runner.getId())
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
     public NutritionPlanResponse getActivePlan(Long userId) {
         RunnerProfile runner = getRunnerProfile(userId);
 
