@@ -39,6 +39,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse);
     }
 
+    @ExceptionHandler(UnrecognizedFoodException.class)
+    public ResponseEntity<Map<String, String>> handleUnrecognizedFood(UnrecognizedFoodException e) {
+        Map<String, String> errorResponse = new HashMap<>();
+        errorResponse.put("error", "Unrecognized Food");
+        errorResponse.put("message", e.getMessage());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(errorResponse);
+    }
+
+    @ExceptionHandler(NutritionLookupException.class)
+    public ResponseEntity<Map<String, String>> handleNutritionLookup(NutritionLookupException e) {
+        Map<String, String> errorResponse = new HashMap<>();
+        errorResponse.put("error", "Nutrition Lookup Failed");
+        errorResponse.put("message", e.getMessage());
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(errorResponse);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidationErrors(MethodArgumentNotValidException e) {
         Map<String, String> fieldErrors = new HashMap<>();
