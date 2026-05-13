@@ -1,13 +1,13 @@
 export interface LoginRequest {
   email: string;
-  password?: string;
+  password: string;
 }
 
 export interface RegisterRequest {
   firstName: string;
   lastName: string;
   email: string;
-  password?: string;
+  password: string;
 }
 
 export interface JwtResponse {
@@ -23,3 +23,5 @@ export interface JwtResponse {
 export interface GoogleAuthRequest {
   idToken: string;
 }
+
+export type User = Omit<JwtResponse, 'token' | 'type'>;

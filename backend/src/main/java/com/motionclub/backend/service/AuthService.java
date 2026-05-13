@@ -30,7 +30,8 @@ public class AuthService {
     private final JwtUtils jwtUtils;
     private final GoogleTokenVerifier googleTokenVerifier;
 
-    public void registerUser(RegisterRequest request) {
+    @Transactional
+    public JwtResponse registerUser(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Error: Email is already in use!");
         }
@@ -43,8 +44,12 @@ public class AuthService {
                 .role(Role.ROLE_USER)
                 .isActive(true)
                 .build();
-
         userRepository.save(user);
+
+        LoginRequest loginRequest = new LoginRequest();
+        loginRequest.setEmail(request.getEmail());
+        loginRequest.setPassword(request.getPassword());
+        return authenticateUser(loginRequest);
     }
 
     public JwtResponse authenticateUser(LoginRequest request) {

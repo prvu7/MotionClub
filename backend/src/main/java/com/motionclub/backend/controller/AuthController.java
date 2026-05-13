@@ -27,8 +27,8 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@Valid @RequestBody RegisterRequest request) {
         try {
-            authService.registerUser(request);
-            return ResponseEntity.ok(Map.of("message", "User registered successfully!"));
+            JwtResponse response = authService.registerUser(request);
+            return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }

@@ -1,28 +1,28 @@
-import { Component, AfterViewInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, ElementRef, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Auth } from '../../services/auth';
 import { GoogleAuth } from '../../services/google-auth';
-import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-login',
   imports: [
-    CommonModule,
-    ReactiveFormsModule
+    CommonModule,ReactiveFormsModule, RouterLink
   ],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
-export class Login implements AfterViewInit, OnDestroy {
+export class Login implements AfterViewInit {
   @ViewChild('googleButtonHost') googleButtonHost!: ElementRef<HTMLDivElement>;
 
+  private readonly destroyRef = inject(DestroyRef);
   loginForm: FormGroup;
-  errorMessage: string = '';
-  isLoading: boolean = false;
-
-  private googleSub?: Subscription;
+  errorMessage = signal('');
+  isLoading = signal(false);
+  showPassword = signal(false);
 
   constructor(
     private fb: FormBuilder,
@@ -39,54 +39,75 @@ export class Login implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.googleAuth.renderButton(this.googleButtonHost.nativeElement);
 
-    this.googleSub = this.googleAuth.credentials$.subscribe(idToken => {
-      this.handleGoogleLogin(idToken);
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.googleSub?.unsubscribe();
+    this.googleAuth.credentials$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(idToken => this.handleGoogleLogin(idToken));
   }
 
   onSubmit(): void {
-    if (this.loginForm.valid) {
-      this.isLoading = true;
-      this.errorMessage = '';
-
-      this.authService.login(this.loginForm.value).subscribe({
-        next: (response) => {
-          console.log('Success! Token received: ', response.token);
-          this.isLoading = false;
-          this.router.navigate(['/dashboard']);
+    if (!this.loginForm.valid) {
+      this.loginForm.markAllAsTouched();
+      this.errorMessage.set('Please fill in all required fields correctly.');
+      return;
+    }
+ 
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+ 
+    this.authService.login(this.loginForm.value)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isLoading.set(false);
+          this.router.navigate(['/dashboard'], { replaceUrl: true });
         },
-        error: (err) => {
-          console.error('Login failed: ', err);
-          this.errorMessage = 'Login failed. Please check your credentials and try again.';
-          this.isLoading = false;
+        error: (err: HttpErrorResponse) => {
+          this.errorMessage.set(this.mapLoginError(err));
+          this.isLoading.set(false);
           this.loginForm.get('password')?.reset();
         }
       });
-    } else {
-      this.loginForm.markAllAsTouched();
-      this.errorMessage = 'Please fill in all required fields correctly.';
-    }
   }
 
   private handleGoogleLogin(idToken: string): void {
-    this.isLoading = true;
-    this.errorMessage = '';
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+ 
+    this.authService.loginWithGoogle(idToken)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isLoading.set(false);
+          this.router.navigate(['/dashboard'], { replaceUrl: true });
+        },
+        error: (err: HttpErrorResponse) => {
+          this.errorMessage.set(this.mapGoogleError(err));
+          this.isLoading.set(false);
+        }
+      });
+  }
 
-    this.authService.loginWithGoogle(idToken).subscribe({
-      next: (response) => {
-        console.log('Google login success! Token received: ', response.token);
-        this.isLoading = false;
-        this.router.navigate(['/dashboard']);
-      },
-      error: (err) => {
-        console.error('Google login failed: ', err);
-        this.errorMessage = 'Google sign-in failed. Please try again.';
-        this.isLoading = false;
-      }
-    });
+  private mapLoginError(err: HttpErrorResponse): string {
+    switch (err.status) {
+      case 0:    return 'Cannot reach the server. Check your internet connection.';
+      case 400:  return 'Invalid email or password format.';
+      case 401:
+      case 403:  return 'Incorrect email or password.';
+      case 429:  return 'Too many attempts. Please wait a moment and try again.';
+      default:
+        if (err.status >= 500) return 'Server error. Please try again shortly.';
+        return 'Something went wrong. Please try again.';
+    }
+  }
+
+  private mapGoogleError(err: HttpErrorResponse): string {
+    switch (err.status) {
+      case 0:   return 'Cannot reach the server. Check your internet connection.';
+      case 401:
+      case 403: return 'Google sign-in was rejected. Please try again.';
+      default:
+        if (err.status >= 500) return 'Server error. Please try again shortly.';
+        return 'Google sign-in failed. Please try again.';
+    }
   }
 }

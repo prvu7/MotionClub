@@ -3,11 +3,29 @@ import { Login } from "./components/login/login";
 import { Register } from './components/register/register';
 import { authGuard } from './guards/auth-guard';
 import { Dashboard } from './components/dashboard/dashboard';
+import { Navbar } from './components/navbar/navbar';
+import { Profile } from './components/profile';
+import { Training } from './components/training';
+import { Nutrition } from './components/nutrition';
+import { Sleep } from './components/sleep';
+import { Analytics } from './components/analytics';
 
 export const routes: Routes = [
     { path: '', redirectTo: '/login', pathMatch: 'full' },
     { path: 'login', component: Login },
     { path: 'register', component: Register },
-    { path: 'dashboard', component: Dashboard, canActivate: [authGuard] },
-    { path: '**', redirectTo: '/login' }
+    {
+        path: '',
+        component: Navbar,
+        canActivate: [authGuard],
+        children: [
+            { path: 'dashboard', component: Dashboard },
+            { path: 'training', component: Training },
+            { path: 'nutrition', component: Nutrition },
+            { path: 'sleep', component: Sleep },
+            { path: 'analytics', component: Analytics },
+            { path: 'profile', component: Profile },
+        ]
+    },
+    {path: '**', redirectTo: '/login' }
 ];
