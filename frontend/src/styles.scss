@@ -3,8 +3,10 @@
 @tailwind utilities;
 
 @import url('https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 html, body {
     height: 100%;
     margin: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }

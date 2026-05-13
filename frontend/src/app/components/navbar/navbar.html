@@ -1,0 +1,84 @@
+<div class="min-h-screen bg-mc-bg text-mc-text font-sans">
+
+  <!-- Top bar -->
+  <header class="border-b border-mc-border">
+    <div class="max-w-7xl mx-auto flex items-center justify-between px-7 py-4">
+
+      <div class="flex items-center gap-9">
+        <div class="flex items-center gap-2.5">
+          <div class="inline-flex items-center justify-center w-[30px] h-[30px] rounded-md bg-mc-surface-2 text-mc-accent font-black text-[12px] tracking-tight">
+            MC
+          </div>
+          <span class="text-[17px] font-semibold text-mc-text">MotionClub</span>
+        </div>
+
+        <nav class="flex items-center gap-1 text-[14px]">
+          <a routerLink="/dashboard" routerLinkActive="bg-mc-surface-2 text-mc-text"
+             [routerLinkActiveOptions]="{ exact: true }"
+             class="px-4 py-2 rounded-full text-mc-text-dim hover:text-mc-text transition-colors font-medium">
+            Dashboard
+          </a>
+          <a routerLink="/training" routerLinkActive="bg-mc-surface-2 text-mc-text"
+             class="px-4 py-2 rounded-full text-mc-text-dim hover:text-mc-text transition-colors font-medium">
+            Training
+          </a>
+          <a routerLink="/nutrition" routerLinkActive="bg-mc-surface-2 text-mc-text"
+             class="px-4 py-2 rounded-full text-mc-text-dim hover:text-mc-text transition-colors font-medium">
+            Nutrition
+          </a>
+          <a routerLink="/sleep" routerLinkActive="bg-mc-surface-2 text-mc-text"
+             class="px-4 py-2 rounded-full text-mc-text-dim hover:text-mc-text transition-colors font-medium">
+            Sleep
+          </a>
+          <a routerLink="/analytics" routerLinkActive="bg-mc-surface-2 text-mc-text"
+             class="px-4 py-2 rounded-full text-mc-text-dim hover:text-mc-text transition-colors font-medium">
+            Analytics
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3.5">
+
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-mc-surface-2 text-[14px]">
+          <i class="ti ti-flame text-mc-accent text-[16px]" aria-hidden="true"></i>
+          {{ streakCount() }}
+        </span>
+
+        <button type="button" aria-label="Notifications"
+                class="text-mc-text-dim hover:text-mc-text transition-colors">
+          <i class="ti ti-bell text-[18px]"></i>
+        </button>
+
+        <div class="relative">
+          <button type="button" (click)="toggleDropdown($event)" aria-label="Account menu"
+                  class="w-9 h-9 rounded-full bg-mc-muted flex items-center justify-center text-[12px] font-semibold text-mc-accent hover:ring-2 hover:ring-mc-accent/40 transition-all">
+            {{ userInitials() }}
+          </button>
+
+          @if (dropdownOpen()) {
+            <div class="absolute right-0 top-11 w-48 bg-mc-surface border border-mc-border rounded-mc shadow-lg py-1 z-50"
+                 (click)="$event.stopPropagation()">
+              <button type="button" (click)="goToProfile()"
+                      class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-[14px] text-mc-text hover:bg-mc-surface-2 transition-colors">
+                <i class="ti ti-user text-[15px] text-mc-text-dim"></i>
+                Profile
+              </button>
+              <button type="button" (click)="logout()"
+                      class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-[14px] text-mc-text hover:bg-mc-surface-2 transition-colors">
+                <i class="ti ti-logout text-[15px] text-mc-text-dim"></i>
+                Log out
+              </button>
+            </div>
+          }
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Page content -->
+  <main class="max-w-7xl mx-auto px-7 py-7">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

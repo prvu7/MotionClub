@@ -21,6 +21,9 @@ module.exports = {
           cool: '#7B8CFF',
         }
       },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+      },
       borderRadius: {
         'mc': '12px',
       }

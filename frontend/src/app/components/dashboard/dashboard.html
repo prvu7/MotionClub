@@ -1,1 +1,228 @@
-<p>dashboard works!</p>
+<!-- Greeting -->
+<div class="px-1 pb-6">
+  <h1 class="text-[26px] font-semibold text-mc-text tracking-tight">Good morning, {{ userName() }}</h1>
+</div>
+
+<!-- Row 1: Readiness Score (wide) + reserved placeholder -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 mb-3.5">
+
+  <!-- Readiness Score (spans 2 cols) -->
+  <div class="lg:col-span-2 bg-mc-surface rounded-mc p-[22px] min-h-[240px]">
+    <div class="flex items-center justify-between mb-3.5">
+      <span class="text-[14px] text-mc-text-dim font-medium">Readiness Score</span>
+      <span class="text-[12px] px-2.5 py-1 rounded-full bg-mc-accent-bg text-mc-accent-soft">
+        {{ readiness().status }}
+      </span>
+    </div>
+
+    <div class="flex items-center gap-6">
+      <svg viewBox="0 0 140 140" class="w-[140px] h-[140px] shrink-0">
+        <circle cx="70" cy="70" r="56" fill="none" stroke="#1F232B" stroke-width="11"/>
+        <circle cx="70" cy="70" r="56" fill="none" stroke="#FF7A1A" stroke-width="11"
+                stroke-linecap="round"
+                [attr.stroke-dasharray]="readinessDash()"
+                transform="rotate(-90 70 70)"/>
+        <text x="70" y="69" text-anchor="middle" font-size="34" font-weight="600" fill="#F4F5F7" font-family="Inter">
+          {{ readiness().score }}
+        </text>
+        <text x="70" y="89" text-anchor="middle" font-size="11" fill="#9097A3" font-family="Inter">out of 100</text>
+      </svg>
+
+      <div class="flex-1 flex flex-col gap-[13px]">
+        <div>
+          <div class="flex justify-between text-[13px] mb-1.5">
+            <span class="text-mc-text-dim">Effort</span>
+            <span class="text-mc-text font-medium">{{ readiness().effort }}</span>
+          </div>
+          <div class="h-[5px] bg-mc-border rounded-sm">
+            <div class="h-full bg-mc-accent rounded-sm" [style.width.%]="readiness().effort"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[13px] mb-1.5">
+            <span class="text-mc-text-dim">Nutrition</span>
+            <span class="text-mc-text font-medium">{{ readiness().nutrition }}</span>
+          </div>
+          <div class="h-[5px] bg-mc-border rounded-sm">
+            <div class="h-full bg-mc-accent rounded-sm" [style.width.%]="readiness().nutrition"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[13px] mb-1.5">
+            <span class="text-mc-text-dim">Recovery</span>
+            <span class="text-mc-text font-medium">{{ readiness().recovery }}</span>
+          </div>
+          <div class="h-[5px] bg-mc-border rounded-sm">
+            <div class="h-full bg-mc-cool rounded-sm" [style.width.%]="readiness().recovery"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reserved placeholder -->
+  <div class="bg-mc-surface rounded-mc p-[22px] min-h-[240px] flex items-center justify-center border border-dashed border-mc-muted">
+    <span class="text-[13px] text-mc-text-faint">Reserved</span>
+  </div>
+</div>
+
+<!-- Row 2: Today's workout, Nutrition, Sleep -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 mb-3.5">
+
+  <!-- Today's workout -->
+  <a routerLink="/training" class="block bg-mc-surface rounded-mc p-[22px] min-h-[320px] flex flex-col hover:bg-mc-surface-2 transition-colors group">
+    <div class="flex items-center justify-between mb-4">
+      <span class="inline-flex items-center gap-1.5 text-[14px] text-mc-text font-medium">
+        <i class="ti ti-run text-[17px] text-mc-accent"></i>
+        Today's workout
+      </span>
+      <i class="ti ti-arrow-up-right text-[15px] text-mc-text-dim group-hover:text-mc-text transition-colors"></i>
+    </div>
+
+    <div class="text-[32px] font-semibold text-mc-text tracking-tight leading-none">
+      {{ todaysWorkout().distance }}
+    </div>
+
+    <div class="inline-flex items-center gap-1.5 mt-2.5 text-[12px] text-mc-text-dim">
+      <i class="ti ti-map-pin text-[13px]"></i>
+      {{ todaysWorkout().routeName }}
+    </div>
+
+    <div class="grid grid-cols-2 gap-3.5 mt-auto pt-4 border-t border-mc-border">
+      <div>
+        <div class="text-[11px] text-mc-text-dim mb-0.5">Run type</div>
+        <div class="text-[13px] text-mc-text font-medium">{{ todaysWorkout().runType }}</div>
+      </div>
+      <div>
+        <div class="text-[11px] text-mc-text-dim mb-0.5">Duration</div>
+        <div class="text-[13px] text-mc-text font-medium">{{ todaysWorkout().durationMinutes }} min</div>
+      </div>
+      <div>
+        <div class="text-[11px] text-mc-text-dim mb-0.5">Avg pace</div>
+        <div class="text-[13px] text-mc-text font-medium">{{ todaysWorkout().avgPace }}</div>
+      </div>
+      <div>
+        <div class="text-[11px] text-mc-text-dim mb-0.5">Calories</div>
+        <div class="text-[13px] text-mc-text font-medium">{{ todaysWorkout().caloriesBurned }} kcal</div>
+      </div>
+    </div>
+  </a>
+
+  <!-- Nutrition (enlarged: centered ring, vertical macro stack) -->
+  <a routerLink="/nutrition" class="block bg-mc-surface rounded-mc p-[22px] min-h-[320px] flex flex-col hover:bg-mc-surface-2 transition-colors group">
+    <div class="flex items-center justify-between mb-5">
+      <span class="inline-flex items-center gap-1.5 text-[14px] text-mc-text font-medium">
+        <i class="ti ti-apple text-[17px] text-mc-accent"></i>
+        Nutrition
+      </span>
+      <i class="ti ti-arrow-up-right text-[15px] text-mc-text-dim group-hover:text-mc-text transition-colors"></i>
+    </div>
+
+    <div class="flex justify-center mb-5">
+      <svg viewBox="0 0 110 110" class="w-[110px] h-[110px]">
+        <circle cx="55" cy="55" r="44" fill="none" stroke="#1F232B" stroke-width="9"/>
+        <circle cx="55" cy="55" r="44" fill="none" stroke="#FF7A1A" stroke-width="9"
+                stroke-linecap="round"
+                [attr.stroke-dasharray]="nutritionDash()"
+                transform="rotate(-90 55 55)"/>
+        <text x="55" y="54" text-anchor="middle" font-size="22" font-weight="600" fill="#F4F5F7" font-family="Inter">
+          {{ nutrition().caloriesConsumed }}
+        </text>
+        <text x="55" y="72" text-anchor="middle" font-size="10" fill="#9097A3" font-family="Inter">
+          / {{ nutrition().caloriesGoal }} kcal
+        </text>
+      </svg>
+    </div>
+
+    <div class="flex flex-col gap-[11px]">
+      <div>
+        <div class="flex justify-between text-[12px] mb-1">
+          <span class="text-mc-text-dim">Protein</span>
+          <span class="text-mc-text font-medium">{{ nutrition().protein.value }} / {{ nutrition().protein.goal }} g</span>
+        </div>
+        <div class="h-1 bg-mc-border rounded-sm">
+          <div class="h-full bg-mc-accent rounded-sm" [style.width.%]="pct(nutrition().protein.value, nutrition().protein.goal)"></div>
+        </div>
+      </div>
+      <div>
+        <div class="flex justify-between text-[12px] mb-1">
+          <span class="text-mc-text-dim">Carbs</span>
+          <span class="text-mc-text font-medium">{{ nutrition().carbs.value }} / {{ nutrition().carbs.goal }} g</span>
+        </div>
+        <div class="h-1 bg-mc-border rounded-sm">
+          <div class="h-full bg-mc-accent rounded-sm" [style.width.%]="pct(nutrition().carbs.value, nutrition().carbs.goal)"></div>
+        </div>
+      </div>
+      <div>
+        <div class="flex justify-between text-[12px] mb-1">
+          <span class="text-mc-text-dim">Fat</span>
+          <span class="text-mc-text font-medium">{{ nutrition().fat.value }} / {{ nutrition().fat.goal }} g</span>
+        </div>
+        <div class="h-1 bg-mc-border rounded-sm">
+          <div class="h-full bg-mc-accent rounded-sm" [style.width.%]="pct(nutrition().fat.value, nutrition().fat.goal)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-[12px] text-mc-text-dim pt-3 mt-auto border-t border-mc-border">
+      {{ nutrition().mealsLogged }} meals logged today
+    </div>
+  </a>
+
+  <!-- Sleep (kept as previous: duration big, quality, weekly bars) -->
+  <a routerLink="/sleep" class="block bg-mc-surface rounded-mc p-[22px] min-h-[320px] flex flex-col hover:bg-mc-surface-2 transition-colors group">
+    <div class="flex items-center justify-between mb-4">
+      <span class="inline-flex items-center gap-1.5 text-[14px] text-mc-text font-medium">
+        <i class="ti ti-moon text-[17px] text-mc-cool"></i>
+        Sleep
+      </span>
+      <i class="ti ti-arrow-up-right text-[15px] text-mc-text-dim group-hover:text-mc-text transition-colors"></i>
+    </div>
+
+    <div class="text-[32px] font-semibold text-mc-text tracking-tight leading-none mb-1.5">
+      {{ sleep().durationLabel }}
+    </div>
+    <div class="text-[12px] text-mc-cool mb-5">
+      Quality: {{ sleep().qualityScore }} pts · {{ sleep().qualityLabel }}
+    </div>
+
+    <div class="flex items-end justify-between h-[64px] gap-1.5 mt-auto">
+      @for (h of sleep().bars; track $index) {
+        <div class="flex-1 rounded-sm"
+             [class.bg-mc-cool]="$index === sleep().today"
+             [class.bg-mc-muted]="$index !== sleep().today"
+             [style.height.%]="h"></div>
+      }
+    </div>
+    <div class="flex justify-between text-[11px] text-mc-text-faint mt-1.5">
+      <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+    </div>
+  </a>
+</div>
+
+<!-- Row 3: Performance Analytics placeholder + Recent activities -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+
+  <div class="lg:col-span-2 bg-mc-surface rounded-mc p-[22px] min-h-[260px] flex items-center justify-center">
+    <span class="text-[20px] font-semibold text-mc-text">Performance Analytics</span>
+  </div>
+
+  <div class="bg-mc-surface rounded-mc p-[22px]">
+    <div class="text-[14px] text-mc-text font-medium mb-4">Recent activities</div>
+
+    @for (a of recentActivities(); track $index; let last = $last) {
+      <div class="flex items-center gap-3 py-3"
+           [class.border-b]="!last"
+           [class.border-mc-border]="!last">
+        <div class="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0"
+             [style.background-color]="activityBg(a.color)">
+          <i class="ti text-[17px]" [ngClass]="a.icon" [style.color]="activityText(a.color)"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-[13px] text-mc-text font-medium">{{ a.type }}</div>
+          <div class="text-[11px] text-mc-text-dim">{{ a.day }} · {{ a.distance }} · {{ a.pace }}</div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
