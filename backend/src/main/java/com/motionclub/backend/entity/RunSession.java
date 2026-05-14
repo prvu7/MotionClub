@@ -35,10 +35,6 @@ public class RunSession {
     @Column(name = "status", length = 50)
     private SessionStatus status;
 
-    @Column(name = "is_planned")
-    @Builder.Default
-    private Boolean isPlanned = false;
-
     @Column(name = "distance_m")
     private Integer distanceM;
 

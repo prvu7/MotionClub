@@ -12,4 +12,6 @@ import java.util.Optional;
 public interface SleepRepository extends JpaRepository<Sleep, Long> {
     List<Sleep> findAllByRunnerProfileIdOrderByLogDateDesc(Long runnerProfileId);
     Optional<Sleep> findByRunnerProfileIdAndLogDate(Long runnerProfileId, LocalDate logDate);
+    Optional<Sleep> findFirstByRunnerProfileIdOrderByLogDateDesc(Long userId);
+    List<Sleep> findByRunnerProfileIdAndLogDateBetweenOrderByLogDateAsc(Long userId, LocalDate start, LocalDate end);
 }

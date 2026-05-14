@@ -32,4 +32,18 @@ public class SleepController {
         List<SleepResponse> response = sleepService.getSleepHistory(userDetails.getId());
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/latest")
+    public ResponseEntity<SleepResponse> getLatestSleep(
+            @AuthenticationPrincipal UserDetailsImpl userDetails) {
+        SleepResponse response = sleepService.getLatestSleep(userDetails.getId());
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/week")
+    public ResponseEntity<List<SleepResponse>> getLastWeekSleep(
+            @AuthenticationPrincipal UserDetailsImpl userDetails) {
+        List<SleepResponse> response = sleepService.getLastWeekSleep(userDetails.getId());
+        return ResponseEntity.ok(response);
+    }
 }

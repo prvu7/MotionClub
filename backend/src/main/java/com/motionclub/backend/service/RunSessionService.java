@@ -4,16 +4,17 @@ import com.motionclub.backend.dto.request.RunIntervalRequest;
 import com.motionclub.backend.dto.request.RunSessionRequest;
 import com.motionclub.backend.dto.response.RunIntervalResponse;
 import com.motionclub.backend.dto.response.RunSessionResponse;
-import com.motionclub.backend.entity.ActivityType;
-import com.motionclub.backend.entity.RunnerProfile;
-import com.motionclub.backend.entity.RunInterval;
-import com.motionclub.backend.entity.RunSession;
+import com.motionclub.backend.entity.*;
 import com.motionclub.backend.repository.RunnerProfileRepository;
 import com.motionclub.backend.repository.RunSessionRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -35,7 +36,6 @@ public class RunSessionService {
         runSession.setDateTime(request.getDateTime());
         runSession.setRunType(request.getRunType());
         runSession.setStatus(request.getStatus());
-        runSession.setIsPlanned(request.getIsPlanned());
         runSession.setDistanceM(request.getDistanceM());
         runSession.setDurationSeconds(request.getDurationSeconds());
         runSession.setAvgPaceSecondsPerKm(request.getAvgPaceSecondsPerKm());
@@ -84,6 +84,26 @@ public class RunSessionService {
                 .collect(Collectors.toList());
     }
 
+    public RunSessionResponse getTodayPlannedRun(Long userId) {
+        LocalDate today = LocalDate.now();
+        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime endOfDay = today.atTime(LocalTime.MAX);
+
+        return runSessionRepository
+                .findFirstByRunnerProfileIdAndStatusAndDateTimeBetweenOrderByDateTimeAsc(
+                        userId, SessionStatus.PLANNED, startOfDay, endOfDay)
+                .map(this::mapToResponse)
+                .orElse(null);
+    }
+
+    public List<RunSessionResponse> getRecentCompletedRuns(Long userId, int limit) {
+        return runSessionRepository
+                .findByRunnerProfileIdAndStatusOrderByDateTimeDesc(userId, SessionStatus.COMPLETED, PageRequest.of(0, limit))
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
     private RunSessionResponse mapToResponse(RunSession runSession) {
         List<RunIntervalResponse> intervalResponses = runSession.getRunIntervals().stream()
                 .map(i -> RunIntervalResponse.builder()
@@ -103,7 +123,6 @@ public class RunSessionService {
                 .dateTime(runSession.getDateTime())
                 .runType(runSession.getRunType())
                 .status(runSession.getStatus())
-                .isPlanned(runSession.getIsPlanned())
                 .distanceM(runSession.getDistanceM())
                 .durationSeconds(runSession.getDurationSeconds())
                 .avgPaceSecondsPerKm(runSession.getAvgPaceSecondsPerKm())

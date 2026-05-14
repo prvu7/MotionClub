@@ -14,7 +14,6 @@ public class RunSessionRequest {
     private LocalDateTime dateTime;
     private RunType runType;
     private SessionStatus status;
-    private Boolean isPlanned;
     private Integer distanceM;
     private Integer durationSeconds;
     private Integer avgPaceSecondsPerKm;

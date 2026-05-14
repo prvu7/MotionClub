@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -61,6 +62,23 @@ public class SleepService {
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+    }
+
+    public SleepResponse getLatestSleep(Long userId) {
+        return sleepRepository
+                .findFirstByRunnerProfileIdOrderByLogDateDesc(userId)
+                .map(this::mapToResponse)
+                .orElse(null);
+    }
+
+    public List<SleepResponse> getLastWeekSleep(Long userId) {
+        LocalDate today = LocalDate.now();
+        LocalDate weekAgo = today.minusDays(6);
+        return sleepRepository
+                .findByRunnerProfileIdAndLogDateBetweenOrderByLogDateAsc(userId, weekAgo, today)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
     private SleepResponse mapToResponse(Sleep sleep) {
