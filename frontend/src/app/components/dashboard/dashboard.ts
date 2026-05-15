@@ -4,11 +4,11 @@ import { RouterLink } from '@angular/router';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { Auth } from '../../services/auth';
-import { ReadinessService } from '../../services/readiness';
-import { RunService } from '../../services/run';
-import { SleepService } from '../../services/sleep';
-import { NutritionService } from '../../services/nutrition';
+import { Auth } from '../../services/auth.service';
+import { ReadinessService } from '../../services/readiness.service';
+import { RunService } from '../../services/run.service';
+import { SleepService } from '../../services/sleep.service';
+import { NutritionService } from '../../services/nutrition.service';
 
 import { ReadinessScore } from '../../models/readiness.model';
 import { RunSession } from '../../models/run.model';

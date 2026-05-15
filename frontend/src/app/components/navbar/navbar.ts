@@ -1,7 +1,7 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
-import { Auth } from '../../services/auth';
+import { Auth } from '../../services/auth.service';
 
 @Component({
   selector: 'app-navbar',

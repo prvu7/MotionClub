@@ -3,8 +3,8 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
-import { Auth } from '../../services/auth';
-import { GoogleAuth } from '../../services/google-auth';
+import { Auth } from '../../services/auth.service';
+import { GoogleAuth } from '../../services/google-auth.service';
 import { CommonModule } from '@angular/common';
 import { startWith } from 'rxjs';
 

@@ -3,8 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Auth } from '../../services/auth';
-import { GoogleAuth } from '../../services/google-auth';
+import { Auth } from '../../services/auth.service';
+import { GoogleAuth } from '../../services/google-auth.service';
 import { Router, RouterLink } from '@angular/router';
 
 @Component({

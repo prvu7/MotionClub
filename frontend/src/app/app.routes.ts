@@ -4,11 +4,11 @@ import { Register } from './components/register/register';
 import { authGuard } from './guards/auth-guard';
 import { Dashboard } from './components/dashboard/dashboard';
 import { Navbar } from './components/navbar/navbar';
-import { Profile } from './components/profile';
-import { Training } from './components/training';
-import { Nutrition } from './components/nutrition';
-import { Sleep } from './components/sleep';
-import { Analytics } from './components/analytics';
+import { Profile } from './components/profile/profile';
+import { Training } from './components/training/training';
+import { Nutrition } from './components/nutrition/nutrition';
+import { Sleep } from './components/sleep/sleep';
+import { Analytics } from './components/analytics/analytics';
 
 export const routes: Routes = [
     { path: '', redirectTo: '/login', pathMatch: 'full' },
