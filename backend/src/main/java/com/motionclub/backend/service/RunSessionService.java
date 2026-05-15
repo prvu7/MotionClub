@@ -84,6 +84,7 @@ public class RunSessionService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public RunSessionResponse getTodayPlannedRun(Long userId) {
         LocalDate today = LocalDate.now();
         LocalDateTime startOfDay = today.atStartOfDay();
@@ -96,6 +97,7 @@ public class RunSessionService {
                 .orElse(null);
     }
 
+    @Transactional(readOnly = true)
     public List<RunSessionResponse> getRecentCompletedRuns(Long userId, int limit) {
         return runSessionRepository
                 .findByRunnerProfileIdAndStatusOrderByDateTimeDesc(userId, SessionStatus.COMPLETED, PageRequest.of(0, limit))
