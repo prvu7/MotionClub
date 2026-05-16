@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Sleep } from '../models/sleep.model';
+import { Sleep, SleepRequest } from '../models/sleep.model';
 
 @Injectable({ providedIn: 'root' })
 export class SleepService {
@@ -19,5 +19,21 @@ export class SleepService {
 
   getLastWeek(): Observable<Sleep[]> {
     return this.http.get<Sleep[]>(`${this.baseUrl}/week`);
+  }
+
+  getByDate(date: string): Observable<Sleep | null> {
+    return this.http.get<Sleep | null>(`${this.baseUrl}/date/${date}`);
+  }
+
+  create(request: SleepRequest): Observable<Sleep> {
+    return this.http.post<Sleep>(this.baseUrl, request);
+  }
+
+  update(id: number, request: SleepRequest): Observable<Sleep> {
+    return this.http.put<Sleep>(`${this.baseUrl}/${id}`, request);
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }

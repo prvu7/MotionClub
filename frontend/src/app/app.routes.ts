@@ -7,7 +7,7 @@ import { Navbar } from './components/navbar/navbar';
 import { Profile } from './components/profile/profile';
 import { Training } from './components/training/training';
 import { Nutrition } from './components/nutrition/nutrition';
-import { Sleep } from './components/sleep/sleep';
+import { SleepPage } from './components/sleep/sleep';
 import { Analytics } from './components/analytics/analytics';
 
 export const routes: Routes = [
@@ -22,7 +22,7 @@ export const routes: Routes = [
             { path: 'dashboard', component: Dashboard },
             { path: 'training', component: Training },
             { path: 'nutrition', component: Nutrition },
-            { path: 'sleep', component: Sleep },
+            { path: 'sleep', component: SleepPage },
             { path: 'analytics', component: Analytics },
             { path: 'profile', component: Profile },
         ]

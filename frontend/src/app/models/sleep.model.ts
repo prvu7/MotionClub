@@ -7,3 +7,11 @@ export interface Sleep {
   sleepQuality: number;
   notes: string | null;
 }
+
+export interface SleepRequest {
+  logDate: string;
+  sleepStart: string;
+  sleepEnd: string;
+  sleepQuality: number;
+  notes?: string | null;
+}

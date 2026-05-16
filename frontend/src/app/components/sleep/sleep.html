@@ -1,1 +1,331 @@
-<p>sleep works!</p>
+<div class="min-h-screen bg-mc-bg text-mc-text">
+  <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- ============ HEADER ============ -->
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Sleep</h1>
+        <p class="mt-1 text-sm text-mc-text-faint">{{ selectedDateLabel() }}</p>
+      </div>
+
+      <app-date-picker
+        [value]="selectedDate()"
+        [max]="today"
+        align="right"
+        (valueChange)="onDateChange($event)">
+    </app-date-picker>
+    </div>
+
+    <!-- ============ LOADING ============ -->
+    @if (loading()) {
+      <div class="rounded-mc bg-mc-surface p-8 text-center text-mc-text-faint ring-1 ring-mc-border">
+        <i class="ti ti-loader-2 animate-spin text-2xl"></i>
+        <p class="mt-2 text-sm">Loading…</p>
+      </div>
+    }
+
+    <!-- ============ MAIN CONTENT ============ -->
+    @if (!loading()) {
+      @if (dayLog()) {
+        <!-- Existing log view -->
+        <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-medium uppercase tracking-wide text-mc-accent">Sleep</p>
+              <p class="mt-2 text-4xl font-semibold sm:text-5xl">
+                {{ formatDuration(dayLog()!.durationMinutes) }}
+              </p>
+              <p class="mt-2 text-sm text-mc-text-faint">
+                <i class="ti ti-moon text-mc-accent"></i>
+                {{ formatTime(dayLog()!.sleepStart) }}
+                <span class="mx-2 text-mc-text-faint">→</span>
+                <i class="ti ti-sun text-amber-400"></i>
+                {{ formatTime(dayLog()!.sleepEnd) }}
+              </p>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex gap-2">
+              <button
+                type="button"
+                (click)="openEditModal()"
+                class="rounded-mc bg-mc-bg p-2 text-mc-text-faint ring-1 ring-mc-border hover:text-mc-text hover:ring-mc-accent transition"
+                aria-label="Edit sleep log">
+                <i class="ti ti-pencil text-lg"></i>
+              </button>
+              <button
+                type="button"
+                (click)="deleteLog()"
+                class="rounded-mc bg-mc-bg p-2 text-mc-text-faint ring-1 ring-mc-border hover:text-rose-400 hover:ring-rose-400/40 transition"
+                aria-label="Delete sleep log">
+                <i class="ti ti-trash text-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quality bar -->
+          <div class="mt-6">
+            <div class="mb-2 flex items-center justify-between text-sm">
+              <span class="text-mc-text-faint">Quality</span>
+              <span class="font-medium">
+                {{ dayLog()!.sleepQuality }}/100
+                <span class="ml-2 text-mc-text-faint">· {{ qualityLabel(dayLog()!.sleepQuality) }}</span>
+              </span>
+            </div>
+            <div class="h-2 overflow-hidden rounded-full bg-mc-bg">
+              <div
+                class="h-full rounded-full transition-all"
+                [class]="qualityTint(dayLog()!.sleepQuality)"
+                [style.width.%]="dayLog()!.sleepQuality"></div>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          @if (dayLog()!.notes) {
+            <div class="mt-6 rounded-mc bg-mc-bg p-4 ring-1 ring-mc-border">
+              <p class="text-xs font-medium uppercase tracking-wide text-mc-text-faint">Notes</p>
+              <p class="mt-1 text-sm whitespace-pre-wrap">{{ dayLog()!.notes }}</p>
+            </div>
+          }
+        </div>
+      } @else if (logFormOpen()) {
+        <!-- Inline log form -->
+        <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Log sleep for {{ selectedDateLabel() }}</h2>
+            <button
+              type="button"
+              (click)="cancelLogForm()"
+              class="text-mc-text-faint hover:text-mc-text transition">
+              <i class="ti ti-x text-xl"></i>
+            </button>
+          </div>
+
+          <ng-container *ngTemplateOutlet="sleepFormFields"></ng-container>
+
+          @if (formError()) {
+            <p class="mt-3 text-sm text-rose-400">{{ formError() }}</p>
+          }
+
+          <div class="mt-5 flex justify-end gap-2">
+            <button
+              type="button"
+              (click)="cancelLogForm()"
+              class="rounded-mc px-4 py-2 text-sm font-medium text-mc-text-faint hover:text-mc-text transition">
+              Cancel
+            </button>
+            <button
+              type="button"
+              (click)="saveLog()"
+              [disabled]="saving()"
+              class="rounded-mc bg-mc-accent px-4 py-2 text-sm font-semibold text-mc-bg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition">
+              {{ saving() ? 'Saving…' : 'Save sleep log' }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <!-- Empty state CTA -->
+        <div class="rounded-mc bg-mc-surface p-8 text-center ring-1 ring-mc-border">
+          <i class="ti ti-zzz text-4xl text-mc-accent"></i>
+          <p class="mt-3 text-lg font-medium">No sleep logged for {{ selectedDateLabel() }}</p>
+          <p class="mt-1 text-sm text-mc-text-faint">Track when you went to bed and how you slept.</p>
+          <button
+            type="button"
+            (click)="openLogForm()"
+            class="mt-5 inline-flex items-center gap-2 rounded-mc bg-mc-accent px-5 py-2.5 text-sm font-semibold text-mc-bg hover:opacity-90 transition">
+            <i class="ti ti-plus"></i> Log sleep
+          </button>
+        </div>
+      }
+
+      <!-- ===== STATS STRIP ===== -->
+      <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="rounded-mc bg-mc-surface p-4 ring-1 ring-mc-border">
+          <p class="text-xs font-medium uppercase tracking-wide text-mc-accent">Avg duration</p>
+          <p class="mt-1 text-2xl font-semibold">{{ formatDuration(weekStats().avgDurationMin) }}</p>
+          <p class="mt-1 text-xs text-mc-text-faint">Last 7 days</p>
+        </div>
+        <div class="rounded-mc bg-mc-surface p-4 ring-1 ring-mc-border">
+          <p class="text-xs font-medium uppercase tracking-wide text-mc-accent">Avg quality</p>
+          <p class="mt-1 text-2xl font-semibold">
+            @if (weekStats().nightsLogged > 0) {
+              {{ weekStats().avgQuality }}<span class="text-base text-mc-text-faint">/100</span>
+            } @else {
+              —
+            }
+          </p>
+          <p class="mt-1 text-xs text-mc-text-faint">
+            @if (weekStats().nightsLogged > 0) {
+              {{ qualityLabel(weekStats().avgQuality) }}
+            } @else {
+              No data
+            }
+          </p>
+        </div>
+        <div class="rounded-mc bg-mc-surface p-4 ring-1 ring-mc-border">
+          <p class="text-xs font-medium uppercase tracking-wide text-mc-accent">Avg bedtime</p>
+          <p class="mt-1 text-2xl font-semibold">{{ formatMinutesAsTime(weekStats().avgBedtimeMinutes) }}</p>
+          <p class="mt-1 text-xs text-mc-text-faint">{{ weekStats().nightsLogged }} night{{ weekStats().nightsLogged === 1 ? '' : 's' }} logged</p>
+        </div>
+      </div>
+
+      <!-- ===== WEEKLY BAR CHART ===== -->
+      <div class="mt-6 rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
+        <div class="mb-5 flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Last 7 days</h2>
+          <p class="text-xs text-mc-text-faint">Tap a bar to view</p>
+        </div>
+
+        <div class="flex items-end justify-between gap-2 h-36">
+          @for (bar of weekBars(); track bar.date) {
+            <button
+              type="button"
+              (click)="goToBar(bar.date)"
+              class="group flex flex-1 flex-col items-center justify-end gap-2 h-full"
+              [attr.aria-label]="bar.dayLabel + ' ' + (bar.durationMin ? formatDuration(bar.durationMin) : 'no data')">
+
+              <!-- Bar -->
+              <div class="relative flex w-full flex-1 items-end">
+                <div
+                  class="w-full rounded-t-md transition-all duration-200"
+                  [class]="bar.durationMin ? qualityTint(bar.quality) : 'bg-mc-border/40'"
+                  [class.ring-2]="bar.isSelected"
+                  [class.ring-mc-accent]="bar.isSelected"
+                  [style.height.%]="bar.durationMin ? bar.heightPct : 8"></div>
+              </div>
+
+              <!-- Day label -->
+              <span
+                class="text-xs font-medium"
+                [class.text-mc-accent]="bar.isSelected"
+                [class.text-mc-text-faint]="!bar.isSelected">
+                {{ bar.dayLabel }}
+              </span>
+            </button>
+          }
+        </div>
+
+        <!-- Legend -->
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-mc-text-faint">
+          <span class="flex items-center gap-1.5">
+            <span class="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-500/80"></span> Excellent
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="inline-block h-2.5 w-2.5 rounded-sm bg-teal-500/80"></span> Good
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500/80"></span> Fair
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="inline-block h-2.5 w-2.5 rounded-sm bg-orange-500/80"></span> Poor
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="inline-block h-2.5 w-2.5 rounded-sm bg-rose-500/80"></span> Very poor
+          </span>
+        </div>
+      </div>
+    }
+
+    <!-- ============ EDIT MODAL ============ -->
+    @if (editingLog()) {
+      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" (click)="cancelEdit()">
+        <div class="w-full max-w-lg rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border" (click)="$event.stopPropagation()">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Edit sleep log</h2>
+            <button
+              type="button"
+              (click)="cancelEdit()"
+              class="text-mc-text-faint hover:text-mc-text transition">
+              <i class="ti ti-x text-xl"></i>
+            </button>
+          </div>
+
+          <ng-container *ngTemplateOutlet="sleepFormFields"></ng-container>
+
+          @if (formError()) {
+            <p class="mt-3 text-sm text-rose-400">{{ formError() }}</p>
+          }
+
+          <div class="mt-5 flex justify-end gap-2">
+            <button
+              type="button"
+              (click)="cancelEdit()"
+              class="rounded-mc px-4 py-2 text-sm font-medium text-mc-text-faint hover:text-mc-text transition">
+              Cancel
+            </button>
+            <button
+              type="button"
+              (click)="saveEdit()"
+              [disabled]="saving()"
+              class="rounded-mc bg-mc-accent px-4 py-2 text-sm font-semibold text-mc-bg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition">
+              {{ saving() ? 'Saving…' : 'Save changes' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>
+
+<!-- ============ SHARED FORM FIELDS TEMPLATE ============ -->
+<ng-template #sleepFormFields>
+  <div class="space-y-4">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div>
+        <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-mc-text-faint">
+          <i class="ti ti-moon text-mc-accent"></i> Bedtime
+        </label>
+        <input
+          type="datetime-local"
+          [ngModel]="form().bedtime"
+          (ngModelChange)="patchForm('bedtime', $event)"
+          class="w-full rounded-mc bg-mc-bg px-3 py-2 text-sm ring-1 ring-mc-border focus:ring-mc-accent outline-none transition" />
+      </div>
+      <div>
+        <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-mc-text-faint">
+          <i class="ti ti-sun text-amber-400"></i> Wake time
+        </label>
+        <input
+          type="datetime-local"
+          [ngModel]="form().waketime"
+          (ngModelChange)="patchForm('waketime', $event)"
+          class="w-full rounded-mc bg-mc-bg px-3 py-2 text-sm ring-1 ring-mc-border focus:ring-mc-accent outline-none transition" />
+      </div>
+    </div>
+
+    <!-- Quality slider -->
+    <div>
+      <div class="mb-1.5 flex items-center justify-between">
+        <label class="text-xs font-medium uppercase tracking-wide text-mc-text-faint">Sleep quality</label>
+        <span class="text-sm font-semibold">
+          {{ form().quality }}/100
+          <span class="ml-1 text-mc-text-faint">· {{ qualityLabel(form().quality) }}</span>
+        </span>
+      </div>
+      <input
+        type="range"
+        min="1"
+        max="100"
+        step="1"
+        [ngModel]="form().quality"
+        (ngModelChange)="patchForm('quality', +$event)"
+        class="w-full accent-mc-accent" />
+      <div class="mt-1 flex justify-between text-xs text-mc-text-faint">
+        <span>Very poor</span>
+        <span>Excellent</span>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div>
+      <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-mc-text-faint">Notes (optional)</label>
+      <textarea
+        rows="2"
+        [ngModel]="form().notes"
+        (ngModelChange)="patchForm('notes', $event)"
+        placeholder="How did you sleep? Any disturbances?"
+        class="w-full resize-none rounded-mc bg-mc-bg px-3 py-2 text-sm ring-1 ring-mc-border focus:ring-mc-accent outline-none transition"></textarea>
+    </div>
+  </div>
+</ng-template>

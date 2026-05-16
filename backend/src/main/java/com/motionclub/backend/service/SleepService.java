@@ -53,6 +53,54 @@ public class SleepService {
         return mapToResponse(savedSleep);
     }
 
+    @Transactional
+    public SleepResponse updateSleep(Long userId, Long sleepId, SleepRequest request) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Runner Profile not found."));
+
+        Sleep sleep = sleepRepository.findById(sleepId)
+                .orElseThrow(() -> new RuntimeException("Sleep log not found."));
+
+        if (!sleep.getRunnerProfile().getId().equals(profile.getId())) {
+            throw new RuntimeException("You do not own this sleep log.");
+        }
+
+        if (!sleep.getLogDate().equals(request.getLogDate())) {
+            sleepRepository.findByRunnerProfileIdAndLogDate(profile.getId(), request.getLogDate())
+                    .ifPresent(existing -> {
+                        throw new RuntimeException("A sleep log already exists for this date.");
+                    });
+        }
+
+        long minutesSlept = Duration.between(request.getSleepStart(), request.getSleepEnd()).toMinutes();
+        if (minutesSlept < 0) {
+            throw new RuntimeException("Sleep end time must be after sleep start time.");
+        }
+
+        sleep.setLogDate(request.getLogDate());
+        sleep.setSleepStart(request.getSleepStart());
+        sleep.setSleepEnd(request.getSleepEnd());
+        sleep.setDurationMinutes((int) minutesSlept);
+        sleep.setSleepQuality(request.getSleepQuality());
+        sleep.setNotes(request.getNotes());
+
+        return mapToResponse(sleepRepository.save(sleep));
+    }
+
+    @Transactional
+    public void deleteSleep(Long userId, Long sleepId) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Runner Profile not found."));
+
+        Sleep sleep = sleepRepository.findById(sleepId)
+                .orElseThrow(() -> new RuntimeException("Sleep log not found."));
+
+        if (!sleep.getRunnerProfile().getId().equals(profile.getId())) {
+            throw new RuntimeException("You do not own this sleep log.");
+        }
+        sleepRepository.delete(sleep);
+    }
+
     @Transactional(readOnly = true)
     public List<SleepResponse> getSleepHistory(Long userId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
@@ -64,18 +112,34 @@ public class SleepService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
+    public SleepResponse getSleepByDate(Long userId, LocalDate date) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Profile not found."));
+
+        return sleepRepository.findByRunnerProfileIdAndLogDate(profile.getId(), date)
+                .map(this::mapToResponse)
+                .orElse(null);
+    }
+
     public SleepResponse getLatestSleep(Long userId) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Profile not found."));
+
         return sleepRepository
-                .findFirstByRunnerProfileIdOrderByLogDateDesc(userId)
+                .findFirstByRunnerProfileIdOrderByLogDateDesc(profile.getId())
                 .map(this::mapToResponse)
                 .orElse(null);
     }
 
     public List<SleepResponse> getLastWeekSleep(Long userId) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Profile not found."));
+        
         LocalDate today = LocalDate.now();
         LocalDate weekAgo = today.minusDays(6);
         return sleepRepository
-                .findByRunnerProfileIdAndLogDateBetweenOrderByLogDateAsc(userId, weekAgo, today)
+                .findByRunnerProfileIdAndLogDateBetweenOrderByLogDateAsc(profile.getId(), weekAgo, today)
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
