@@ -15,8 +15,6 @@ public class MealResponse {
     private LocalDate logDate;
     private MealType mealType;
     private String foodName;
-    private Integer quantity;
-    private String unit;
     private Integer calories;
     private Double proteinG;
     private Double carbsG;

@@ -34,12 +34,6 @@ public class Meal {
     @Column(name = "food_name", nullable = false)
     private String foodName;
 
-    @Column(nullable = false)
-    private Integer quantity;
-
-    @Column(length = 50)
-    private String unit;
-
     @Column(name = "calories", nullable = false)
     private Integer calories;
 

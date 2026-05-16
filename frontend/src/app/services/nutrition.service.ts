@@ -2,14 +2,42 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { NutritionSummary } from '../models/nutrition.model';
+import { Meal, MealEstimateResponse, MealRequest, NutritionPlan, NutritionPlanRequest, NutritionSummary } from '../models/nutrition.model';
 
 @Injectable({ providedIn: 'root' })
 export class NutritionService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiUrl}/nutrition`;
+  private readonly baseUrl = environment.apiUrl;
 
   getDailySummary(date: string): Observable<NutritionSummary> {
-    return this.http.get<NutritionSummary>(`${this.baseUrl}/summary/${date}`);
+    return this.http.get<NutritionSummary>(`${this.baseUrl}/nutrition/summary/${date}`);
+  }
+
+  getActivePlan(): Observable<NutritionPlan> {
+    return this.http.get<NutritionPlan>(`${this.baseUrl}/nutrition/plans/active`);
+  }
+
+  createPlan(request: NutritionPlanRequest): Observable<NutritionPlan> {
+    return this.http.post<NutritionPlan>(`${this.baseUrl}/nutrition/plans`, request);
+  }
+
+  getMealsByDate(date: string): Observable<Meal[]> {
+    return this.http.get<Meal[]>(`${this.baseUrl}/meals/date/${date}`);
+  }
+
+  logMeal(request: MealRequest): Observable<Meal> {
+    return this.http.post<Meal>(`${this.baseUrl}/meals`, request);
+  }
+
+  updateMeal(mealId: number, request: MealRequest): Observable<Meal> {
+    return this.http.put<Meal>(`${this.baseUrl}/meals/${mealId}`, request);
+  }
+
+  deleteMeal(mealId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/meals/${mealId}`);
+  }
+
+  estimateMacros(query: string): Observable<MealEstimateResponse> {
+    return this.http.post<MealEstimateResponse>(`${this.baseUrl}/meals/estimate`, { query });
   }
 }

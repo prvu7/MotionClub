@@ -91,8 +91,6 @@ public class NutritionSummaryService {
                 .logDate(meal.getLogDate())
                 .mealType(meal.getMealType())
                 .foodName(meal.getFoodName())
-                .quantity(meal.getQuantity())
-                .unit(meal.getUnit())
                 .calories(meal.getCalories())
                 .proteinG(meal.getProteinG())
                 .carbsG(meal.getCarbsG())

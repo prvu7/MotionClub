@@ -21,12 +21,6 @@ public class MealRequest {
     @NotBlank(message = "Food name is required")
     private String foodName;
 
-    @NotNull(message = "Quantity is required")
-    @Min(value = 1, message = "Quantity must be at least 1")
-    private Integer quantity;
-
-    private String unit;
-
     @NotNull(message = "Calories are required")
     @Min(value = 0, message = "Calories cannot be negative")
     private Integer calories;

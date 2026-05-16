@@ -15,7 +15,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/meals")
+@RequestMapping("/api/meals")
 @RequiredArgsConstructor
 public class MealController {
 

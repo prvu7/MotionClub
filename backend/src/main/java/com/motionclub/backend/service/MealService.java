@@ -77,8 +77,6 @@ public class MealService {
         meal.setLogDate(request.getLogDate());
         meal.setMealType(request.getMealType());
         meal.setFoodName(request.getFoodName());
-        meal.setQuantity(request.getQuantity());
-        meal.setUnit(request.getUnit());
         meal.setCalories(request.getCalories());
         meal.setProteinG(request.getProteinG());
         meal.setCarbsG(request.getCarbsG());
@@ -91,8 +89,6 @@ public class MealService {
                 .logDate(meal.getLogDate())
                 .mealType(meal.getMealType())
                 .foodName(meal.getFoodName())
-                .quantity(meal.getQuantity())
-                .unit(meal.getUnit())
                 .calories(meal.getCalories())
                 .proteinG(meal.getProteinG())
                 .carbsG(meal.getCarbsG())

@@ -1,0 +1,68 @@
+<div class="relative inline-block">
+  <button type="button"
+          (click)="toggle()"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-mc-surface-2 hover:bg-mc-muted/40 transition-colors">
+    <i class="ti ti-calendar text-[16px] text-mc-accent"></i>
+    <span class="text-[13px] text-mc-text font-medium">{{ buttonLabel() }}</span>
+    <i class="ti text-[14px] text-mc-text-dim"
+       [class.ti-chevron-down]="!open()"
+       [class.ti-chevron-up]="open()"></i>
+  </button>
+
+  @if (open()) {
+    <div class="absolute mt-2 w-[280px] bg-mc-surface border border-mc-border rounded-mc shadow-lg p-3 z-50"
+         [class.right-0]="align === 'right'"
+         [class.left-0]="align === 'left'">
+
+      <div class="flex items-center justify-between mb-3">
+        <button type="button" (click)="prevMonth()" aria-label="Previous month"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-mc-text-dim hover:text-mc-text hover:bg-mc-surface-2 transition-colors">
+          <i class="ti ti-chevron-left text-[16px]"></i>
+        </button>
+        <span class="text-[13px] text-mc-text font-medium">{{ monthLabel() }}</span>
+        <button type="button" (click)="nextMonth()" aria-label="Next month"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-mc-text-dim hover:text-mc-text hover:bg-mc-surface-2 transition-colors">
+          <i class="ti ti-chevron-right text-[16px]"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1 mb-1">
+        @for (h of weekdayHeaders; track $index) {
+          <div class="text-center text-[11px] text-mc-text-faint font-medium py-1">{{ h }}</div>
+        }
+      </div>
+
+      <div class="grid grid-cols-7 gap-1">
+        @for (cell of cells(); track cell.iso) {
+          <button type="button"
+                  [disabled]="cell.isDisabled"
+                  (click)="pick(cell)"
+                  class="aspect-square w-full rounded-md text-[12px] font-medium transition-colors flex items-center justify-center"
+                  [class.text-mc-text-faint]="!cell.inMonth && !cell.isSelected"
+                  [class.text-mc-text-dim]="cell.inMonth && !cell.isSelected && !cell.isToday"
+                  [class.text-mc-text]="cell.isToday && !cell.isSelected"
+                  [class.text-white]="cell.isSelected"
+                  [class.bg-mc-accent]="cell.isSelected"
+                  [class.ring-1]="cell.isToday && !cell.isSelected"
+                  [class.ring-mc-accent]="cell.isToday && !cell.isSelected"
+                  [class.hover:bg-mc-surface-2]="!cell.isSelected && !cell.isDisabled"
+                  [class.opacity-30]="cell.isDisabled"
+                  [class.cursor-not-allowed]="cell.isDisabled">
+            {{ cell.day }}
+          </button>
+        }
+      </div>
+
+      <div class="flex items-center justify-between mt-3 pt-3 border-t border-mc-border">
+        <button type="button" (click)="goToday()"
+                class="text-[12px] text-mc-accent hover:text-mc-accent-soft transition-colors">
+          Today
+        </button>
+        <button type="button" (click)="close()"
+                class="text-[12px] text-mc-text-dim hover:text-mc-text transition-colors">
+          Close
+        </button>
+      </div>
+    </div>
+  }
+</div>
