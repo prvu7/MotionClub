@@ -1,5 +1,6 @@
 package com.motionclub.backend.service;
 
+import com.motionclub.backend.dto.response.StreakCalendarDayResponse;
 import com.motionclub.backend.dto.response.StreakResponse;
 import com.motionclub.backend.entity.ActivityType;
 import com.motionclub.backend.entity.RunnerProfile;
@@ -13,6 +14,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -70,6 +75,43 @@ public class StreakService {
         return mapToResponse(streak, streakLog);
     }
 
+    @Transactional(readOnly = true)
+    public List<StreakCalendarDayResponse> getCalendar(Long userId, YearMonth yearMonth) {
+        RunnerProfile runnerProfile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Runner profile not found."));
+
+        LocalDate firstDay = yearMonth.atDay(1);
+        LocalDate lastDay = yearMonth.atEndOfMonth();
+
+        List<StreakLog> logs = streakLogRepository
+                .findByRunnerProfileIdAndLogDateBetween(runnerProfile.getId(), firstDay, lastDay);
+
+        Map<LocalDate, StreakLog> logsByDate = logs.stream()
+                .collect(Collectors.toMap(StreakLog::getLogDate, l -> l));
+
+        return firstDay.datesUntil(lastDay.plusDays(1))
+                .map(date -> {
+                    StreakLog log = logsByDate.get(date);
+                    int count = countLogged(log);
+                    return StreakCalendarDayResponse.builder()
+                            .date(date)
+                            .loggedCount(count)
+                            .isPerfect(count == 4)
+                            .build();
+                })
+                .toList();
+    }
+
+    private int countLogged(StreakLog log) {
+        if (log == null) return 0;
+        int count = 0;
+        if (log.isTrainingLogged()) count++;
+        if (log.isNutritionLogged()) count++;
+        if (log.isSleepLogged()) count++;
+        if (log.isDoseLogged()) count++;
+        return count;
+    }
+
     private void updateStreak(RunnerProfile runnerProfile, LocalDate today) {
         Streak streak = streakRepository.findByRunnerProfileId(runnerProfile.getId())
                 .orElseGet(() -> {
@@ -80,16 +122,17 @@ public class StreakService {
 
         streak.setTotalPerfectDays(streak.getTotalPerfectDays() + 1);
         LocalDate lastPerfectDay = streak.getLastPerfectDate();
-        if (lastPerfectDay != null && lastPerfectDay.equals(today.minusDays(1))) {
-            streak.setCurrentStreak(streak.getCurrentStreak() + 1);
-        } else if (lastPerfectDay == null && lastPerfectDay.isBefore(today.minusDays(1))) {
+        LocalDate yesterday = today.minusDays(1);
+
+        if (lastPerfectDay == null || lastPerfectDay.isBefore(yesterday)) {
             streak.setCurrentStreak(1);
+        } else if (lastPerfectDay.equals(yesterday)) {
+            streak.setCurrentStreak(streak.getCurrentStreak() + 1);
         }
 
         if (streak.getCurrentStreak() > streak.getLongestStreak()) {
             streak.setLongestStreak(streak.getCurrentStreak());
         }
-
         streak.setLastPerfectDate(today);
         streakRepository.save(streak);
     }
@@ -99,6 +142,7 @@ public class StreakService {
                 .currentStreak(streak.getCurrentStreak())
                 .longestStreak(streak.getLongestStreak())
                 .totalPerfectDays(streak.getTotalPerfectDays())
+                .lastPerfectDate(streak.getLastPerfectDate())
                 .trainingLogged(streakLog.isTrainingLogged())
                 .nutritionLogged(streakLog.isNutritionLogged())
                 .sleepLogged(streakLog.isSleepLogged())

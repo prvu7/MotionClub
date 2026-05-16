@@ -8,6 +8,8 @@ import { Profile } from './components/profile/profile';
 import { Training } from './components/training/training';
 import { Nutrition } from './components/nutrition/nutrition';
 import { SleepPage } from './components/sleep/sleep';
+import { StreaksPage } from './components/streak/streak';
+import { Dose } from './components/dose/dose';
 import { Analytics } from './components/analytics/analytics';
 
 export const routes: Routes = [
@@ -23,8 +25,10 @@ export const routes: Routes = [
             { path: 'training', component: Training },
             { path: 'nutrition', component: Nutrition },
             { path: 'sleep', component: SleepPage },
+            { path: 'dose', component: Dose },
             { path: 'analytics', component: Analytics },
             { path: 'profile', component: Profile },
+            { path: 'streaks', component: StreaksPage },
         ]
     },
     {path: '**', redirectTo: '/login' }

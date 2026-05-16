@@ -1,7 +1,9 @@
-import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { Auth } from '../../services/auth.service';
+import { StreakService } from '../../services/streak.service';
+import { catchError, of } from 'rxjs';
 
 @Component({
   selector: 'app-navbar',
@@ -9,11 +11,13 @@ import { Auth } from '../../services/auth.service';
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
 })
-export class Navbar {
+export class Navbar implements OnInit {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
+  private readonly streakService = inject(StreakService);
+
   protected readonly dropdownOpen = signal(false);
-  protected readonly streakCount = signal(12);
+  protected readonly streakCount = signal<number>(0);
   protected readonly currentUser = this.auth.currentUser;
 
   protected readonly userInitials = computed(() => {
@@ -23,6 +27,18 @@ export class Navbar {
     const last = user.lastName?.[0] ?? '';
     return (first + last).toUpperCase() || '?';
   });
+
+  ngOnInit(): void {
+    this.loadStreak();
+  }
+ 
+  private loadStreak(): void {
+    this.streakService.getStreak()
+      .pipe(catchError(() => of(null)))
+      .subscribe(s => {
+        if (s) this.streakCount.set(s.currentStreak);
+      });
+  }
 
   toggleDropdown(event: MouseEvent): void {
     event.stopPropagation();

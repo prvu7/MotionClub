@@ -135,7 +135,6 @@ public class SleepService {
     public List<SleepResponse> getLastWeekSleep(Long userId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Profile not found."));
-        
         LocalDate today = LocalDate.now();
         LocalDate weekAgo = today.minusDays(6);
         return sleepRepository
