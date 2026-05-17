@@ -16,8 +16,9 @@ public class DoseActivity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "hormone_type", nullable = false)
-    private String hormoneType;
+    private HormoneType hormoneType;
 
     @Column(name = "activity_name", nullable = false)
     private String activityName;

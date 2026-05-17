@@ -1,5 +1,6 @@
 package com.motionclub.backend.dto.response;
 
+import com.motionclub.backend.entity.HormoneType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -14,7 +15,7 @@ import java.time.LocalDate;
 public class DoseLogResponse {
     private Long id;
     private Long doseActivityId;
-    private String hormoneType;
+    private HormoneType hormoneType;
     private String activityName;
     private LocalDate logDate;
     private Integer intensity;

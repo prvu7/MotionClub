@@ -10,4 +10,5 @@ import java.util.List;
 @Repository
 public interface DoseLogRepository extends JpaRepository<DoseLog, Long> {
     List<DoseLog> findAllByRunnerProfileIdAndLogDateOrderByLoggedAtAsc(Long runnerProfileId, LocalDate logDate);
+    List<DoseLog> findAllByRunnerProfileIdAndLogDateBetween(Long runnerProfileId, LocalDate from, LocalDate to);
 }

@@ -1,1 +1,379 @@
-<p>dose works!</p>
+<div class="min-h-screen bg-mc-bg text-mc-text">
+  <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- ============ HEADER ============ -->
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">D.O.S.E.</h1>
+        <p class="mt-1 text-sm text-mc-text-faint">{{ selectedDateLabel() }}</p>
+      </div>
+
+      <app-date-picker
+        [value]="selectedDate()"
+        [max]="today"
+        align="right"
+        (valueChange)="onDateChange($event)">
+      </app-date-picker>
+    </div>
+
+    <!-- ============ LOADING ============ -->
+    @if (loading()) {
+      <div class="rounded-mc bg-mc-surface p-8 text-center text-mc-text-faint ring-1 ring-mc-border">
+        <i class="ti ti-loader-2 animate-spin text-2xl"></i>
+        <p class="mt-2 text-sm">Loading…</p>
+      </div>
+    }
+
+    @if (!loading()) {
+
+      <!-- ============ HORMONE BALANCE (2x2) ============ -->
+      <div class="mb-6">
+        <div class="mb-3 flex items-end justify-between">
+          <h2 class="text-lg font-semibold">Last 7 days</h2>
+          @if (weekSummary()) {
+            <p class="text-xs text-mc-text-faint">
+              {{ weekSummary()!.totalLogs }} total
+              log{{ weekSummary()!.totalLogs === 1 ? '' : 's' }}
+            </p>
+          }
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          @for (card of hormoneCards(); track card.type) {
+            <button
+              type="button"
+              (click)="setHormoneFilter(card.type)"
+              class="group relative overflow-hidden rounded-mc bg-mc-surface p-5 text-left ring-1 ring-mc-border transition hover:ring-mc-accent/30"
+              [class.ring-2]="pickerHormoneFilter() === card.type"
+              [class]="pickerHormoneFilter() === card.type ? card.ringClass : ''">
+
+              <!-- Soft hormone color wash -->
+              <div class="absolute inset-0 opacity-50 pointer-events-none" [class]="card.softBgClass"></div>
+
+              <div class="relative">
+                <div class="flex items-start justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-white/5"
+                          [class]="card.softBgClass">
+                      <i class="ti text-xl" [class]="card.icon + ' ' + card.textClass"></i>
+                    </span>
+                    <div>
+                      <p class="text-sm font-semibold" [class]="card.textClass">{{ card.label }}</p>
+                      <p class="text-[11px] text-mc-text-faint">{{ hormoneSubtitle(card.type) }}</p>
+                    </div>
+                  </div>
+
+                  @if (card.isLowest) {
+                    <span class="rounded-full bg-mc-bg/70 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-mc-text-faint ring-1 ring-mc-border">
+                      Low
+                    </span>
+                  }
+                </div>
+
+                <div class="mt-4 flex items-end gap-1.5">
+                  <p class="text-4xl font-semibold leading-none">{{ card.count }}</p>
+                  <p class="pb-1 text-xs text-mc-text-faint">log{{ card.count === 1 ? '' : 's' }}</p>
+                </div>
+              </div>
+            </button>
+          }
+        </div>
+
+        <!-- Suggestion ribbon when one hormone is clearly the lowest -->
+        @if (lowestHormone(); as lowCard) {
+          <div class="mt-3 flex items-start gap-3 rounded-mc p-4 ring-1"
+               [class]="lowCard.softBgClass + ' ' + lowCard.ringClass">
+            <i class="ti ti-bulb text-lg flex-shrink-0 mt-0.5" [class]="lowCard.textClass"></i>
+            <div class="text-sm">
+              <span class="font-medium" [class]="lowCard.textClass">{{ lowCard.label }} is low this week.</span>
+              <span class="text-mc-text-dim"> {{ lowestSuggestion(lowCard) }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- ============ LOG AN ACTIVITY ============ -->
+      <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Log a D.O.S.E. boost</h2>
+          @if (pickerHormoneFilter() !== 'ALL') {
+            <button
+              type="button"
+              (click)="setHormoneFilter('ALL')"
+              class="text-xs text-mc-text-faint hover:text-mc-text transition">
+              <i class="ti ti-x"></i> Clear filter
+            </button>
+          }
+        </div>
+
+        <!-- Hormone chip filter -->
+        <div class="mb-5 flex flex-wrap gap-2">
+          <button
+            type="button"
+            (click)="setHormoneFilter('ALL')"
+            class="rounded-full px-3 py-1.5 text-xs font-medium ring-1 transition"
+            [class.bg-mc-accent]="pickerHormoneFilter() === 'ALL'"
+            [class.text-mc-bg]="pickerHormoneFilter() === 'ALL'"
+            [class.ring-mc-accent]="pickerHormoneFilter() === 'ALL'"
+            [class.bg-mc-bg]="pickerHormoneFilter() !== 'ALL'"
+            [class.text-mc-text-dim]="pickerHormoneFilter() !== 'ALL'"
+            [class.ring-mc-border]="pickerHormoneFilter() !== 'ALL'"
+            [class.hover:text-mc-text]="pickerHormoneFilter() !== 'ALL'">
+            All
+          </button>
+
+          @for (type of hormoneTypes; track type) {
+            <button
+              type="button"
+              (click)="setHormoneFilter(type)"
+              class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ring-1 transition"
+              [class.bg-mc-bg]="pickerHormoneFilter() !== type"
+              [class.text-mc-text-dim]="pickerHormoneFilter() !== type"
+              [class.ring-mc-border]="pickerHormoneFilter() !== type"
+              [class.hover:text-mc-text]="pickerHormoneFilter() !== type"
+              [class]="pickerHormoneFilter() === type ? (hormoneSoftBg(type) + ' ' + hormoneText(type) + ' ' + hormoneRing(type)) : ''">
+              <i class="ti text-sm" [class]="hormoneIcon(type)"></i>
+              {{ hormoneLabel(type) }}
+            </button>
+          }
+        </div>
+
+        <!-- Activity grid grouped by hormone -->
+        @if (groupedActivities().length === 0) {
+          <p class="rounded-mc bg-mc-bg p-6 text-center text-sm text-mc-text-faint ring-1 ring-mc-border">
+            No activities available. Ask an admin to add some.
+          </p>
+        } @else {
+          <div class="space-y-5">
+            @for (group of groupedActivities(); track group.hormone) {
+              <div>
+                @if (pickerHormoneFilter() === 'ALL') {
+                  <div class="mb-2 flex items-center gap-2">
+                    <i class="ti text-base" [class]="hormoneIcon(group.hormone) + ' ' + hormoneText(group.hormone)"></i>
+                    <h3 class="text-xs font-semibold uppercase tracking-wide" [class]="hormoneText(group.hormone)">
+                      {{ hormoneLabel(group.hormone) }}
+                    </h3>
+                  </div>
+                }
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  @for (activity of group.activities; track activity.id) {
+                    <button
+                      type="button"
+                      (click)="selectActivity(activity)"
+                      class="rounded-mc bg-mc-bg p-3 text-left ring-1 transition hover:ring-mc-accent/40"
+                      [class.ring-mc-border]="pickerForm().activityId !== activity.id"
+                      [class]="pickerForm().activityId === activity.id ? (hormoneRing(activity.hormoneType) + ' ring-2') : ''">
+                      <div class="flex items-start justify-between gap-2">
+                        <p class="text-sm font-medium text-mc-text">{{ activity.activityName }}</p>
+                        @if (pickerForm().activityId === activity.id) {
+                          <i class="ti ti-check text-base" [class]="hormoneText(activity.hormoneType)"></i>
+                        }
+                      </div>
+                      @if (activity.description) {
+                        <p class="mt-1 text-xs text-mc-text-faint line-clamp-2">{{ activity.description }}</p>
+                      }
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Intensity + notes — only shown once an activity is picked -->
+        @if (selectedActivity(); as activity) {
+          <div class="mt-5 rounded-mc bg-mc-bg p-4 ring-1 ring-mc-border">
+            <div class="mb-3 flex items-center gap-2">
+              <i class="ti text-base" [class]="hormoneIcon(activity.hormoneType) + ' ' + hormoneText(activity.hormoneType)"></i>
+              <p class="text-sm font-medium">{{ activity.activityName }}</p>
+            </div>
+
+            <!-- Intensity 1–10 -->
+            <div class="mb-4">
+              <div class="mb-2 flex items-center justify-between">
+                <label class="text-xs font-medium uppercase tracking-wide text-mc-text-faint">Intensity</label>
+                <span class="text-sm font-semibold">{{ pickerForm().intensity }}/10</span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="10"
+                step="1"
+                [ngModel]="pickerForm().intensity"
+                (ngModelChange)="patchPicker('intensity', +$event)"
+                class="w-full accent-mc-accent" />
+              <div class="mt-1 flex justify-between text-xs text-mc-text-faint">
+                <span>Light</span>
+                <span>Intense</span>
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="mb-4">
+              <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-mc-text-faint">
+                Notes (optional)
+              </label>
+              <textarea
+                rows="2"
+                [ngModel]="pickerForm().notes"
+                (ngModelChange)="patchPicker('notes', $event)"
+                placeholder="How did it go?"
+                class="w-full resize-none rounded-mc bg-mc-surface px-3 py-2 text-sm ring-1 ring-mc-border focus:ring-mc-accent outline-none transition"></textarea>
+            </div>
+
+            @if (formError()) {
+              <p class="mb-3 text-sm text-rose-400">{{ formError() }}</p>
+            }
+
+            <button
+              type="button"
+              (click)="submitLog()"
+              [disabled]="saving() || !canLog()"
+              class="w-full rounded-mc bg-mc-accent px-4 py-2.5 text-sm font-semibold text-mc-bg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition">
+              {{ saving() ? 'Logging…' : 'Log this boost' }}
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- ============ TODAY'S LOGS ============ -->
+      <div class="mt-6">
+        <h2 class="mb-3 text-lg font-semibold">{{ selectedDateLabel() }}'s boosts</h2>
+
+        @if (logs().length === 0) {
+          <div class="rounded-mc bg-mc-surface p-6 text-center ring-1 ring-mc-border">
+            <i class="ti ti-mood-smile text-3xl text-mc-text-faint"></i>
+            <p class="mt-2 text-sm text-mc-text-faint">No D.O.S.E. boosts logged yet for {{ selectedDateLabel().toLowerCase() }}.</p>
+          </div>
+        } @else {
+          <div class="space-y-2.5">
+            @for (log of logs(); track log.id) {
+              <div class="rounded-mc bg-mc-surface p-4 ring-1 ring-mc-border">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-3 min-w-0 flex-1">
+                    <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ring-1 ring-white/5"
+                          [class]="hormoneSoftBg(log.hormoneType)">
+                      <i class="ti text-lg" [class]="hormoneIcon(log.hormoneType) + ' ' + hormoneText(log.hormoneType)"></i>
+                    </span>
+
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2">
+                        <p class="truncate text-sm font-medium">{{ log.activityName }}</p>
+                        <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                              [class]="hormoneSoftBg(log.hormoneType) + ' ' + hormoneText(log.hormoneType)">
+                          {{ hormoneLabel(log.hormoneType) }}
+                        </span>
+                      </div>
+
+                      <!-- Intensity dots -->
+                      <div class="mt-1.5 flex items-center gap-1.5">
+                        <div class="flex gap-0.5">
+                          @for (i of intensityArray(log.intensity); track i) {
+                            <span
+                              class="h-1.5 w-3 rounded-sm"
+                              [class]="i <= log.intensity ? hormoneBg(log.hormoneType) : 'bg-mc-border'"></span>
+                          }
+                        </div>
+                        <span class="text-xs text-mc-text-faint">{{ log.intensity }}/10</span>
+                      </div>
+
+                      @if (log.notes) {
+                        <p class="mt-2 text-xs text-mc-text-dim whitespace-pre-wrap">{{ log.notes }}</p>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="flex flex-shrink-0 gap-1">
+                    <button
+                      type="button"
+                      (click)="openEditModal(log)"
+                      class="rounded-mc bg-mc-bg p-1.5 text-mc-text-faint ring-1 ring-mc-border hover:text-mc-text hover:ring-mc-accent transition"
+                      aria-label="Edit log">
+                      <i class="ti ti-pencil text-base"></i>
+                    </button>
+                    <button
+                      type="button"
+                      (click)="deleteLog(log)"
+                      class="rounded-mc bg-mc-bg p-1.5 text-mc-text-faint ring-1 ring-mc-border hover:text-rose-400 hover:ring-rose-400/40 transition"
+                      aria-label="Delete log">
+                      <i class="ti ti-trash text-base"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- ============ EDIT MODAL ============ -->
+    @if (editingLog(); as edit) {
+      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" (click)="cancelEdit()">
+        <div class="w-full max-w-md rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border" (click)="$event.stopPropagation()">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Edit boost</h2>
+            <button
+              type="button"
+              (click)="cancelEdit()"
+              class="text-mc-text-faint hover:text-mc-text transition">
+              <i class="ti ti-x text-xl"></i>
+            </button>
+          </div>
+
+          <div class="mb-4 flex items-center gap-2 rounded-mc bg-mc-bg p-3 ring-1 ring-mc-border">
+            <i class="ti text-base" [class]="hormoneIcon(edit.hormoneType) + ' ' + hormoneText(edit.hormoneType)"></i>
+            <p class="text-sm font-medium">{{ edit.activityName }}</p>
+          </div>
+
+          <div class="mb-4">
+            <div class="mb-2 flex items-center justify-between">
+              <label class="text-xs font-medium uppercase tracking-wide text-mc-text-faint">Intensity</label>
+              <span class="text-sm font-semibold">{{ edit.intensity }}/10</span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max="10"
+              step="1"
+              [ngModel]="edit.intensity"
+              (ngModelChange)="patchEdit('intensity', +$event)"
+              class="w-full accent-mc-accent" />
+          </div>
+
+          <div class="mb-4">
+            <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-mc-text-faint">
+              Notes (optional)
+            </label>
+            <textarea
+              rows="3"
+              [ngModel]="edit.notes ?? ''"
+              (ngModelChange)="patchEdit('notes', $event)"
+              class="w-full resize-none rounded-mc bg-mc-bg px-3 py-2 text-sm ring-1 ring-mc-border focus:ring-mc-accent outline-none transition"></textarea>
+          </div>
+
+          @if (formError()) {
+            <p class="mb-3 text-sm text-rose-400">{{ formError() }}</p>
+          }
+
+          <div class="flex justify-end gap-2">
+            <button
+              type="button"
+              (click)="cancelEdit()"
+              class="rounded-mc px-4 py-2 text-sm font-medium text-mc-text-faint hover:text-mc-text transition">
+              Cancel
+            </button>
+            <button
+              type="button"
+              (click)="saveEdit()"
+              [disabled]="saving()"
+              class="rounded-mc bg-mc-accent px-4 py-2 text-sm font-semibold text-mc-bg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition">
+              {{ saving() ? 'Saving…' : 'Save changes' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>
