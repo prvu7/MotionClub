@@ -1,7 +1,7 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { LoginRequest, RegisterRequest, JwtResponse, GoogleAuthRequest, User } from '../models/auth.model';
+import { LoginRequest, RegisterRequest, JwtResponse, GoogleAuthRequest, User, UserRole } from '../models/auth.model';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -9,13 +9,15 @@ import { environment } from '../../environments/environment';
 })
 export class Auth {
 
+  private readonly http = inject(HttpClient);
+
   private readonly API_URL = `${environment.apiUrl}/auth`;
   private readonly TOKEN_KEY = 'auth-token';
   private readonly USER_KEY = 'auth-user';
   private readonly _currentUser = signal<User | null>(this.readUserFromStorage());
   readonly currentUser = this._currentUser.asReadonly();
 
-  constructor(private http: HttpClient) {
+  constructor() {
     if (this._currentUser() && !this.isLoggedIn()) {
       this._currentUser.set(null);
     }
@@ -46,6 +48,14 @@ export class Auth {
 
   getUser(): User | null {
     return this._currentUser();
+  }
+
+  updateUser(partial: Partial<User>): void {
+    const current = this._currentUser();
+    if (!current) return;
+    const merged = { ...current, ...partial };
+    this.saveUser(merged);
+    this._currentUser.set(merged);
   }
 
   logout(): void {
@@ -90,8 +100,12 @@ export class Auth {
   }
 
   private toUser(response: JwtResponse): User {
-    const { token, type, ...user } = response;
-    return user;
+    const { token, type, ...userData } = response;
+    
+    return {
+        ...userData,
+        role: userData.role as UserRole
+    };
   }
 
   private isTokenExpired(token: string): boolean {

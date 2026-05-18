@@ -1,1 +1,240 @@
-<p>profile works!</p>
+<div class="max-w-3xl mx-auto space-y-6">
+
+  <!-- Header card -->
+  <section class="bg-mc-surface border border-mc-border rounded-mc p-6">
+    <div class="flex items-center gap-5">
+      <div class="w-20 h-20 rounded-full bg-mc-muted flex items-center justify-center text-2xl font-semibold text-mc-accent">
+        {{ userInitials() }}
+      </div>
+      <div class="flex-1 min-w-0">
+        <h1 class="text-2xl font-semibold text-mc-text truncate">
+          {{ currentUser()?.firstName }} {{ currentUser()?.lastName }}
+        </h1>
+        <p class="text-mc-text-dim text-sm truncate">{{ currentUser()?.email }}</p>
+        @if (memberSince()) {
+          <p class="text-mc-text-dim text-xs mt-1">
+            Member since {{ memberSince() | date:'mediumDate' }}
+          </p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Personal info -->
+  <section class="bg-mc-surface border border-mc-border rounded-mc p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-mc-text">Personal info</h2>
+      @if (!editingPersonal()) {
+        <button type="button" (click)="startEditPersonal()"
+                class="text-sm text-mc-accent hover:underline">
+          Edit
+        </button>
+      }
+    </div>
+
+    @if (!editingPersonal()) {
+      <dl class="grid grid-cols-2 gap-4 text-sm">
+        <div>
+          <dt class="text-mc-text-dim">First name</dt>
+          <dd class="text-mc-text mt-1">{{ currentUser()?.firstName }}</dd>
+        </div>
+        <div>
+          <dt class="text-mc-text-dim">Last name</dt>
+          <dd class="text-mc-text mt-1">{{ currentUser()?.lastName }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <label class="block">
+            <span class="text-sm text-mc-text-dim">First name</span>
+            <input type="text" name="firstName" [(ngModel)]="personalForm.firstName"
+                   class="mt-1 w-full px-3 py-2 bg-mc-bg border border-mc-border rounded-md text-mc-text focus:outline-none focus:ring-1 focus:ring-mc-accent" />
+          </label>
+          <label class="block">
+            <span class="text-sm text-mc-text-dim">Last name</span>
+            <input type="text" name="lastName" [(ngModel)]="personalForm.lastName"
+                   class="mt-1 w-full px-3 py-2 bg-mc-bg border border-mc-border rounded-md text-mc-text focus:outline-none focus:ring-1 focus:ring-mc-accent" />
+          </label>
+        </div>
+
+        @if (personalError()) {
+          <p class="text-sm text-red-400">{{ personalError() }}</p>
+        }
+
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="savePersonal()" [disabled]="savingPersonal()"
+                  class="px-4 py-2 rounded-md bg-mc-accent text-mc-bg text-sm font-medium hover:opacity-90 disabled:opacity-50">
+            {{ savingPersonal() ? 'Saving...' : 'Save' }}
+          </button>
+          <button type="button" (click)="cancelEditPersonal()" [disabled]="savingPersonal()"
+                  class="px-4 py-2 rounded-md bg-mc-surface-2 text-mc-text text-sm hover:bg-mc-muted disabled:opacity-50">
+            Cancel
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Body & goals -->
+  <section class="bg-mc-surface border border-mc-border rounded-mc p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-mc-text">Body & goals</h2>
+      @if (!editingBody()) {
+        <button type="button" (click)="startEditBody()"
+                class="text-sm text-mc-accent hover:underline">
+          {{ profileExists() ? 'Edit' : 'Set up' }}
+        </button>
+      }
+    </div>
+
+    @if (!editingBody()) {
+      @if (profileExists()) {
+        <dl class="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <dt class="text-mc-text-dim">Gender</dt>
+            <dd class="text-mc-text mt-1">{{ bodyForm.gender ? (bodyForm.gender | titlecase) : '—' }}</dd>
+          </div>
+          <div>
+            <dt class="text-mc-text-dim">Date of birth</dt>
+            <dd class="text-mc-text mt-1">{{ bodyForm.dateOfBirth ? (bodyForm.dateOfBirth | date:'mediumDate') : '—' }}</dd>
+          </div>
+          <div>
+            <dt class="text-mc-text-dim">Height</dt>
+            <dd class="text-mc-text mt-1">{{ bodyForm.heightCm ? bodyForm.heightCm + ' cm' : '—' }}</dd>
+          </div>
+          <div>
+            <dt class="text-mc-text-dim">Weight</dt>
+            <dd class="text-mc-text mt-1">{{ bodyForm.weightKg ? bodyForm.weightKg + ' kg' : '—' }}</dd>
+          </div>
+          <div>
+            <dt class="text-mc-text-dim">Experience</dt>
+            <dd class="text-mc-text mt-1">{{ bodyForm.experienceLevel ? (bodyForm.experienceLevel | titlecase) : '—' }}</dd>
+          </div>
+          <div class="col-span-2">
+            <dt class="text-mc-text-dim">Goals</dt>
+            <dd class="text-mc-text mt-1 whitespace-pre-wrap">{{ bodyForm.goals || '—' }}</dd>
+          </div>
+        </dl>
+      } @else {
+        <p class="text-sm text-mc-text-dim">You haven't set up your runner profile yet.</p>
+      }
+    } @else {
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <label class="block">
+            <span class="text-sm text-mc-text-dim">Gender</span>
+            <select name="gender" [(ngModel)]="bodyForm.gender"
+                    class="mt-1 w-full px-3 py-2 bg-mc-bg border border-mc-border rounded-md text-mc-text focus:outline-none focus:ring-1 focus:ring-mc-accent">
+              <option [ngValue]="null">—</option>
+              @for (opt of genderOptions; track opt.value) {
+                <option [ngValue]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-mc-text-dim">Date of birth</span>
+            <input type="date" name="dateOfBirth" [(ngModel)]="bodyForm.dateOfBirth"
+                   class="mt-1 w-full px-3 py-2 bg-mc-bg border border-mc-border rounded-md text-mc-text focus:outline-none focus:ring-1 focus:ring-mc-accent" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-mc-text-dim">Height (cm)</span>
+            <input type="number" name="heightCm" min="50" max="250" [(ngModel)]="bodyForm.heightCm"
+                   class="mt-1 w-full px-3 py-2 bg-mc-bg border border-mc-border rounded-md text-mc-text focus:outline-none focus:ring-1 focus:ring-mc-accent" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-mc-text-dim">Weight (kg)</span>
+            <input type="number" name="weightKg" min="20" max="300" [(ngModel)]="bodyForm.weightKg"
+                   class="mt-1 w-full px-3 py-2 bg-mc-bg border border-mc-border rounded-md text-mc-text focus:outline-none focus:ring-1 focus:ring-mc-accent" />
+          </label>
+
+          <label class="block col-span-2">
+            <span class="text-sm text-mc-text-dim">Experience level</span>
+            <select name="experienceLevel" [(ngModel)]="bodyForm.experienceLevel"
+                    class="mt-1 w-full px-3 py-2 bg-mc-bg border border-mc-border rounded-md text-mc-text focus:outline-none focus:ring-1 focus:ring-mc-accent">
+              <option [ngValue]="null">—</option>
+              @for (opt of experienceOptions; track opt.value) {
+                <option [ngValue]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="block col-span-2">
+            <span class="text-sm text-mc-text-dim">Goals</span>
+            <textarea name="goals" rows="3" maxlength="500" [(ngModel)]="bodyForm.goals"
+                      class="mt-1 w-full px-3 py-2 bg-mc-bg border border-mc-border rounded-md text-mc-text focus:outline-none focus:ring-1 focus:ring-mc-accent resize-none"></textarea>
+          </label>
+        </div>
+
+        @if (bodyError()) {
+          <p class="text-sm text-red-400">{{ bodyError() }}</p>
+        }
+
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="saveBody()" [disabled]="savingBody()"
+                  class="px-4 py-2 rounded-md bg-mc-accent text-mc-bg text-sm font-medium hover:opacity-90 disabled:opacity-50">
+            {{ savingBody() ? 'Saving...' : 'Save' }}
+          </button>
+          <button type="button" (click)="cancelEditBody()" [disabled]="savingBody()"
+                  class="px-4 py-2 rounded-md bg-mc-surface-2 text-mc-text text-sm hover:bg-mc-muted disabled:opacity-50">
+            Cancel
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Danger zone -->
+  <section class="bg-mc-surface border border-red-500/30 rounded-mc p-6">
+    <h2 class="text-lg font-semibold text-red-400 mb-2">Danger zone</h2>
+    <p class="text-sm text-mc-text-dim mb-4">
+      Permanently delete your account and all associated data. This action cannot be undone.
+    </p>
+    <button type="button" (click)="openDeleteModal()"
+            class="px-4 py-2 rounded-md bg-red-500/10 border border-red-500/40 text-red-400 text-sm font-medium hover:bg-red-500/20">
+      Delete account
+    </button>
+  </section>
+
+</div>
+
+<!-- Delete confirmation modal -->
+@if (deleteModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+       (click)="closeDeleteModal()">
+    <div class="bg-mc-surface border border-mc-border rounded-mc max-w-md w-full p-6"
+         (click)="$event.stopPropagation()">
+      <h3 class="text-lg font-semibold text-mc-text mb-2">Delete account?</h3>
+      <p class="text-sm text-mc-text-dim mb-4">
+        This will permanently delete your account, your runner profile, and all your training,
+        nutrition, sleep, and dose data. This cannot be undone.
+      </p>
+      <p class="text-sm text-mc-text-dim mb-2">
+        Type <span class="text-mc-text font-mono">{{ currentUser()?.email }}</span> to confirm:
+      </p>
+      <input type="text" autocomplete="off"
+             [ngModel]="deleteConfirmInput()" (ngModelChange)="onDeleteInput($event)"
+             name="deleteConfirm"
+             class="w-full px-3 py-2 bg-mc-bg border border-mc-border rounded-md text-mc-text focus:outline-none focus:ring-1 focus:ring-red-400 mb-2 font-mono text-sm" />
+
+      @if (deleteError()) {
+        <p class="text-sm text-red-400 mb-2">{{ deleteError() }}</p>
+      }
+
+      <div class="flex items-center justify-end gap-2 mt-4">
+        <button type="button" (click)="closeDeleteModal()" [disabled]="deletingAccount()"
+                class="px-4 py-2 rounded-md bg-mc-surface-2 text-mc-text text-sm hover:bg-mc-muted disabled:opacity-50">
+          Cancel
+        </button>
+        <button type="button" (click)="confirmDelete()"
+                [disabled]="!deleteConfirmed() || deletingAccount()"
+                class="px-4 py-2 rounded-md bg-red-500 text-white text-sm font-medium hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed">
+          {{ deletingAccount() ? 'Deleting...' : 'Delete account' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
