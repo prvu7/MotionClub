@@ -1,13 +1,11 @@
 package com.motionclub.backend.entity;
 
 import jakarta.persistence.*;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "runner_profiles")
@@ -24,6 +22,7 @@ public class RunnerProfile {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false, unique = true)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;
 
     @Enumerated(EnumType.STRING)
@@ -48,12 +47,4 @@ public class RunnerProfile {
 
     @Column(name = "avatar_url")
     private String avatarUrl;
-
-    @OneToMany(mappedBy = "runnerProfile", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<RunSession> runSessions = new ArrayList<>();
-
-    @OneToMany(mappedBy = "runnerProfile", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<Sleep> sleepLogs = new ArrayList<>();
 }

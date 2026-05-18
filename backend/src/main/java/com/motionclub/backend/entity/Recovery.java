@@ -2,6 +2,8 @@ package com.motionclub.backend.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDate;
 
@@ -20,6 +22,7 @@ public class Recovery {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "runner_profile_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private RunnerProfile runnerProfile;
 
     @Column(nullable = false)

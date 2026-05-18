@@ -65,11 +65,4 @@ public class User {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private RunnerProfile runnerProfile;
-
-    public String getFullName() {
-        return firstName + " " + lastName;
-    }
 }

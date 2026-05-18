@@ -2,6 +2,8 @@ package com.motionclub.backend.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
 @Table(name = "run_intervals")
@@ -18,6 +20,7 @@ public class RunInterval {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "run_session_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private RunSession runSession;
 
     @Column(name = "repeat_number")

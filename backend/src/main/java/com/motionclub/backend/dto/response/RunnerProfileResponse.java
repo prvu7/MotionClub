@@ -22,5 +22,4 @@ public class RunnerProfileResponse {
     private Integer weightKg;
     private ExperienceLevel experienceLevel;
     private String goals;
-    private String avatarUrl;
 }
