@@ -1,0 +1,137 @@
+<div>
+  <!-- ===== Month nav ===== -->
+  <div class="mb-4 flex items-center justify-between">
+    <h3 class="text-base font-semibold">{{ monthLabel() }}</h3>
+    <div class="flex items-center gap-1">
+      <button
+        type="button"
+        (click)="previousMonth()"
+        class="rounded-mc bg-mc-bg p-1.5 text-mc-text-faint ring-1 ring-mc-border hover:text-mc-text hover:ring-mc-accent transition"
+        aria-label="Previous month">
+        <i class="ti ti-chevron-left"></i>
+      </button>
+      <button
+        type="button"
+        (click)="goToToday()"
+        class="rounded-mc bg-mc-bg px-3 py-1.5 text-xs font-semibold text-mc-text-faint ring-1 ring-mc-border hover:text-mc-text hover:ring-mc-accent transition">
+        Today
+      </button>
+      <button
+        type="button"
+        (click)="nextMonth()"
+        class="rounded-mc bg-mc-bg p-1.5 text-mc-text-faint ring-1 ring-mc-border hover:text-mc-text hover:ring-mc-accent transition"
+        aria-label="Next month">
+        <i class="ti ti-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== Weekday header ===== -->
+  <div class="mb-1 grid grid-cols-7 gap-1">
+    @for (label of weekdayLabels; track label) {
+      <div class="px-1 text-center text-[10px] font-medium uppercase tracking-wide text-mc-text-faint">
+        {{ label }}
+      </div>
+    }
+  </div>
+
+  <!-- ===== Grid ===== -->
+  <div class="space-y-1">
+    @for (row of rows(); track $index) {
+      <div class="grid grid-cols-7 gap-1">
+        @for (cell of row.cells; track cell.iso) {
+          <button
+            type="button"
+            [class]="cellClasses(cell)"
+            (click)="onCellClick(cell)">
+            <!-- Day number -->
+            <span
+              class="block text-xs font-medium"
+              [class.text-mc-accent]="cell.isToday"
+              [class.text-mc-text-faint]="!cell.isCurrentMonth"
+              [class.text-mc-text]="cell.isCurrentMonth && !cell.isToday">
+              {{ cell.dayNumber }}
+            </span>
+
+            <!-- Run dots -->
+            @if (cell.statusDots.length > 0) {
+              <div class="absolute bottom-1.5 left-1.5 flex items-center gap-0.5">
+                @for (status of cell.statusDots; track $index) {
+                  <span class="inline-block h-1.5 w-1.5 rounded-full" [class]="statusDotClass(status)"></span>
+                }
+                @if (cell.moreCount > 0) {
+                  <span class="ml-0.5 text-[9px] font-medium text-mc-text-faint">+{{ cell.moreCount }}</span>
+                }
+              </div>
+            } @else if (cell.isFuture || cell.isToday) {
+              <!-- Plan-affordance: faint + on hover for empty future cells -->
+              <span class="absolute bottom-1.5 left-1.5 text-mc-text-faint opacity-0 group-hover:opacity-100 transition">
+                <i class="ti ti-plus text-[10px]"></i>
+              </span>
+            }
+          </button>
+        }
+      </div>
+
+      <!-- ===== Selected day strip (drops below the row containing the selection) ===== -->
+      @if (row.containsSelected && selectedCell(); as cell) {
+        <div class="rounded-mc bg-mc-bg p-4 ring-1 ring-mc-accent/40">
+          <div class="mb-3 flex items-center justify-between">
+            <p class="text-sm font-semibold">{{ formatStripDate(cell.iso) }}</p>
+            <button
+              type="button"
+              (click)="clearSelection()"
+              class="text-mc-text-faint hover:text-mc-text transition"
+              aria-label="Close">
+              <i class="ti ti-x text-sm"></i>
+            </button>
+          </div>
+
+          <ul class="space-y-1.5">
+            @for (run of cell.runs; track run.id) {
+              <li>
+                <button
+                  type="button"
+                  (click)="onRunClick(run.id)"
+                  class="flex w-full items-center gap-3 rounded-md bg-mc-surface p-2.5 ring-1 ring-mc-border hover:ring-mc-accent transition text-left">
+                  <span class="inline-block h-2 w-2 shrink-0 rounded-full" [class]="statusDotClass(run.status)"></span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-medium">{{ runTypeLabel(run) }}</p>
+                    <p class="text-[11px] text-mc-text-faint">{{ formatRunSummary(run) }}</p>
+                  </div>
+                  <span class="text-[11px] text-mc-text-faint">{{ runTimeOfDay(run) }}</span>
+                  <i class="ti ti-chevron-right text-mc-text-faint text-sm"></i>
+                </button>
+              </li>
+            }
+          </ul>
+
+          @if (cell.isFuture || cell.isToday) {
+            <button
+              type="button"
+              (click)="onPlanFromStrip(cell.iso)"
+              class="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-mc-surface px-3 py-2 text-xs font-semibold text-mc-accent ring-1 ring-mc-border ring-dashed hover:ring-mc-accent transition">
+              <i class="ti ti-plus"></i> Plan another run
+            </button>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <!-- ===== Legend ===== -->
+  <div class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[10px] text-mc-text-faint">
+    <span class="flex items-center gap-1">
+      <span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Completed
+    </span>
+    <span class="flex items-center gap-1">
+      <span class="inline-block h-1.5 w-1.5 rounded-full bg-mc-accent"></span> Planned
+    </span>
+    <span class="flex items-center gap-1">
+      <span class="inline-block h-1.5 w-1.5 rounded-full bg-amber-400"></span> Partial
+    </span>
+    <span class="flex items-center gap-1">
+      <span class="inline-block h-1.5 w-1.5 rounded-full bg-mc-text-faint"></span> Skipped
+    </span>
+  </div>
+</div>

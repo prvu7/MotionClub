@@ -15,4 +15,5 @@ public interface RunSessionRepository extends JpaRepository<RunSession, Long> {
     List<RunSession> findAllByRunnerProfileIdOrderByDateTimeDesc(Long runnerProfileId);
     Optional<RunSession> findFirstByRunnerProfileIdAndStatusAndDateTimeBetweenOrderByDateTimeAsc(Long userId, SessionStatus status, LocalDateTime start, LocalDateTime end);
     List<RunSession> findByRunnerProfileIdAndStatusOrderByDateTimeDesc(Long userId, SessionStatus status, Pageable pageable);
+    List<RunSession> findAllByRunnerProfileIdAndDateTimeBetweenOrderByDateTimeAsc(Long userId, LocalDateTime start, LocalDateTime end);
 }

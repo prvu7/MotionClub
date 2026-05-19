@@ -106,7 +106,7 @@
             </span>
           </div>
           <div class="h-[6px] bg-mc-border rounded-sm">
-            <div class="h-full bg-mc-cool rounded-sm"
+            <div class="h-full bg-mc-accent rounded-sm"
                  [style.width.%]="progressClamped(summary()!.fatProgressPct)"></div>
           </div>
         </div>
@@ -128,7 +128,7 @@
     <div class="flex flex-col gap-3">
       <textarea
         rows="2"
-        placeholder="Describe what you ate — e.g. '2 slices of whole wheat toast with peanut butter and a banana'"
+        placeholder="Describe what you ate — e.g. '2 pieces of fried chicken and a bowl of rice'"
         class="w-full bg-mc-bg border border-mc-border rounded-mc px-3.5 py-3 text-[13px] text-mc-text placeholder:text-mc-text-faint resize-none focus:outline-none focus:border-mc-accent transition-colors"
         [ngModel]="estimateQuery()"
         (ngModelChange)="estimateQuery.set($event)"
@@ -270,7 +270,7 @@
             </div>
             <div class="text-[14px] text-mc-text font-medium truncate">{{ meal.foodName }}</div>
             <div class="text-[12px] text-mc-text-dim mt-0.5">
-              {{ meal.calories }} kcal · {{ meal.proteinG }}P / {{ meal.carbsG }}C / {{ meal.fatG }}F
+              {{ meal.calories }} kcal · {{ meal.proteinG }}g protein / {{ meal.carbsG }}g carbs / {{ meal.fatG }}g fat
             </div>
           </div>
           <div class="flex items-center gap-1 shrink-0">

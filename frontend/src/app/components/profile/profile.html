@@ -23,7 +23,7 @@
   <!-- Personal info -->
   <section class="bg-mc-surface border border-mc-border rounded-mc p-6">
     <div class="flex items-center justify-between mb-4">
-      <h2 class="text-lg font-semibold text-mc-text">Personal info</h2>
+      <h2 class="text-lg font-semibold text-mc-text">Personal Info</h2>
       @if (!editingPersonal()) {
         <button type="button" (click)="startEditPersonal()"
                 class="text-sm text-mc-accent hover:underline">
@@ -79,7 +79,7 @@
   <!-- Body & goals -->
   <section class="bg-mc-surface border border-mc-border rounded-mc p-6">
     <div class="flex items-center justify-between mb-4">
-      <h2 class="text-lg font-semibold text-mc-text">Body & goals</h2>
+      <h2 class="text-lg font-semibold text-mc-text">Runner Profile</h2>
       @if (!editingBody()) {
         <button type="button" (click)="startEditBody()"
                 class="text-sm text-mc-accent hover:underline">
@@ -187,12 +187,10 @@
     }
   </section>
 
-  <!-- Danger zone -->
+  <!-- Account deletion -->
   <section class="bg-mc-surface border border-red-500/30 rounded-mc p-6">
-    <h2 class="text-lg font-semibold text-red-400 mb-2">Danger zone</h2>
-    <p class="text-sm text-mc-text-dim mb-4">
-      Permanently delete your account and all associated data. This action cannot be undone.
-    </p>
+    <h2 class="text-lg font-semibold text-red-400 mb-2">Delete this account</h2>
+    <p class="text-sm text-mc-text-dim mb-4">Permanently delete your account and all associated data. This action cannot be undone.</p>
     <button type="button" (click)="openDeleteModal()"
             class="px-4 py-2 rounded-md bg-red-500/10 border border-red-500/40 text-red-400 text-sm font-medium hover:bg-red-500/20">
       Delete account

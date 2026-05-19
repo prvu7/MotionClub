@@ -29,7 +29,7 @@
       <!-- ============ HORMONE BALANCE (2x2) ============ -->
       <div class="mb-6">
         <div class="mb-3 flex items-end justify-between">
-          <h2 class="text-lg font-semibold">Last 7 days</h2>
+          <h2 class="text-lg font-semibold">Week Overview</h2>
           @if (weekSummary()) {
             <p class="text-xs text-mc-text-faint">
               {{ weekSummary()!.totalLogs }} total
@@ -95,7 +95,7 @@
       <!-- ============ LOG AN ACTIVITY ============ -->
       <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
         <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-lg font-semibold">Log a D.O.S.E. boost</h2>
+          <h2 class="text-lg font-semibold">Log a D.O.S.E. Boost</h2>
           @if (pickerHormoneFilter() !== 'ALL') {
             <button
               type="button"
@@ -238,7 +238,7 @@
 
       <!-- ============ TODAY'S LOGS ============ -->
       <div class="mt-6">
-        <h2 class="mb-3 text-lg font-semibold">{{ selectedDateLabel() }}'s boosts</h2>
+        <h2 class="mb-3 text-lg font-semibold">{{ selectedDateLabel() }}'s Boosts</h2>
 
         @if (logs().length === 0) {
           <div class="rounded-mc bg-mc-surface p-6 text-center ring-1 ring-mc-border">

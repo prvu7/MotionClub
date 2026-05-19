@@ -11,6 +11,7 @@ import { SleepPage } from './components/sleep/sleep';
 import { StreaksPage } from './components/streak/streak';
 import { DosePage } from './components/dose/dose';
 import { Analytics } from './components/analytics/analytics';
+import { Recovery } from './components/recovery/recovery';
 
 export const routes: Routes = [
     { path: '', redirectTo: '/login', pathMatch: 'full' },
@@ -29,6 +30,7 @@ export const routes: Routes = [
             { path: 'analytics', component: Analytics },
             { path: 'profile', component: Profile },
             { path: 'streaks', component: StreaksPage },
+            { path: 'recovery', component: Recovery },
         ]
     },
     {path: '**', redirectTo: '/login' }

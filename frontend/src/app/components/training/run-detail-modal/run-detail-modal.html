@@ -1,0 +1,218 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" (click)="close()">
+  <div
+    class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-mc bg-mc-surface ring-1 ring-mc-border"
+    (click)="$event.stopPropagation()">
+
+    <!-- ===== HEADER ===== -->
+    <div class="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-mc-border bg-mc-surface px-6 py-4">
+      <h2 class="text-lg font-semibold">Run details</h2>
+      <button
+        type="button"
+        (click)="close()"
+        class="text-mc-text-faint hover:text-mc-text transition"
+        aria-label="Close">
+        <i class="ti ti-x text-xl"></i>
+      </button>
+    </div>
+
+    <!-- ===== BODY ===== -->
+    <div class="px-6 py-5">
+
+      @if (loading()) {
+        <div class="rounded-mc bg-mc-bg p-8 text-center text-mc-text-faint ring-1 ring-mc-border">
+          <i class="ti ti-loader-2 animate-spin text-2xl"></i>
+          <p class="mt-2 text-sm">Loading run…</p>
+        </div>
+      }
+
+      @if (!loading() && error()) {
+        <div class="rounded-mc bg-rose-500/10 p-4 text-sm text-rose-400 ring-1 ring-rose-500/30">
+          <i class="ti ti-alert-triangle"></i> {{ error() }}
+        </div>
+      }
+
+      @if (!loading() && !error() && run(); as r) {
+
+        <!-- ===== HERO ===== -->
+        <div class="mb-5 flex items-start gap-4">
+          <span class="grid h-14 w-14 shrink-0 place-items-center rounded-mc bg-mc-accent/10 text-mc-accent">
+            <i class="ti ti-{{ runTypeIcon(r.runType) }} text-2xl"></i>
+          </span>
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-xl font-semibold">{{ runTypeLabel(r.runType) }}</h3>
+              <span
+                class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ring-1"
+                [class]="statusBadgeClasses(r.status)">
+                {{ statusLabel(r.status) }}
+              </span>
+            </div>
+            <p class="mt-1 text-sm text-mc-text-faint">{{ formatDateTime(r.dateTime) }}</p>
+            @if (r.routeName) {
+              <p class="mt-0.5 text-sm text-mc-text-dim">
+                <i class="ti ti-map-pin text-mc-text-faint"></i> {{ r.routeName }}
+              </p>
+            }
+          </div>
+        </div>
+
+        <!-- ===== HEADLINE STATS ===== -->
+        <div class="mb-5 grid grid-cols-3 gap-3">
+          <div class="rounded-mc bg-mc-bg p-3 ring-1 ring-mc-border">
+            <p class="text-[10px] font-medium uppercase tracking-wide text-mc-text-faint">Distance</p>
+            <p class="mt-1 text-lg font-semibold">{{ formatDistance(r.distanceM) }}</p>
+          </div>
+          <div class="rounded-mc bg-mc-bg p-3 ring-1 ring-mc-border">
+            <p class="text-[10px] font-medium uppercase tracking-wide text-mc-text-faint">Duration</p>
+            <p class="mt-1 text-lg font-semibold">{{ formatDuration(r.durationSeconds) }}</p>
+          </div>
+          <div class="rounded-mc bg-mc-bg p-3 ring-1 ring-mc-border">
+            <p class="text-[10px] font-medium uppercase tracking-wide text-mc-text-faint">Avg pace</p>
+            <p class="mt-1 text-lg font-semibold">{{ formatPace(r.avgPaceSecondsPerKm) }}</p>
+          </div>
+        </div>
+
+        <!-- ===== PERFORMANCE GRID ===== -->
+        <div class="mb-5">
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wide text-mc-accent">Performance</h4>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div class="rounded-mc bg-mc-bg p-2.5 ring-1 ring-mc-border">
+              <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Best pace</p>
+              <p class="mt-0.5 text-sm font-medium">{{ formatPace(r.bestPaceSecondsPerKm) }}</p>
+            </div>
+            <div class="rounded-mc bg-mc-bg p-2.5 ring-1 ring-mc-border">
+              <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Avg HR</p>
+              <p class="mt-0.5 text-sm font-medium">
+                {{ r.avgHeartRate ? r.avgHeartRate + ' bpm' : '—' }}
+              </p>
+            </div>
+            <div class="rounded-mc bg-mc-bg p-2.5 ring-1 ring-mc-border">
+              <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Max HR</p>
+              <p class="mt-0.5 text-sm font-medium">
+                {{ r.maxHeartRate ? r.maxHeartRate + ' bpm' : '—' }}
+              </p>
+            </div>
+            <div class="rounded-mc bg-mc-bg p-2.5 ring-1 ring-mc-border">
+              <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Cadence</p>
+              <p class="mt-0.5 text-sm font-medium">
+                {{ r.avgCadenceSpm ? r.avgCadenceSpm + ' spm' : '—' }}
+              </p>
+            </div>
+            <div class="rounded-mc bg-mc-bg p-2.5 ring-1 ring-mc-border">
+              <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Calories</p>
+              <p class="mt-0.5 text-sm font-medium">
+                {{ r.caloriesBurned ? r.caloriesBurned + ' kcal' : '—' }}
+              </p>
+            </div>
+            <div class="rounded-mc bg-mc-bg p-2.5 ring-1 ring-mc-border">
+              <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Elev. gain / loss</p>
+              <p class="mt-0.5 text-sm font-medium">
+                @if (r.elevationGainM != null || r.elevationLossM != null) {
+                  +{{ r.elevationGainM ?? 0 }} / −{{ r.elevationLossM ?? 0 }} m
+                } @else { — }
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== CONTEXT ===== -->
+        <div class="mb-5">
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wide text-mc-accent">Context</h4>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div class="rounded-mc bg-mc-bg p-2.5 ring-1 ring-mc-border">
+              <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Weather</p>
+              <p class="mt-0.5 text-sm font-medium">
+                <i class="ti ti-{{ weatherIcon(r.weatherCondition) }} text-mc-text-faint"></i>
+                {{ weatherLabel(r.weatherCondition) }}
+              </p>
+            </div>
+            <div class="rounded-mc bg-mc-bg p-2.5 ring-1 ring-mc-border">
+              <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Surface</p>
+              <p class="mt-0.5 text-sm font-medium">{{ surfaceLabel(r.surfaceType) }}</p>
+            </div>
+            <div class="rounded-mc bg-mc-bg p-2.5 ring-1 ring-mc-border">
+              <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">RPE</p>
+              <p class="mt-0.5 text-sm font-medium">
+                {{ r.rpe != null ? r.rpe + '/10' : '—' }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== NOTES ===== -->
+        @if (r.notes) {
+          <div class="mb-5 rounded-mc bg-mc-bg p-3 ring-1 ring-mc-border">
+            <p class="text-[10px] font-medium uppercase tracking-wide text-mc-text-faint">Notes</p>
+            <p class="mt-1 text-sm whitespace-pre-wrap">{{ r.notes }}</p>
+          </div>
+        }
+
+        <!-- ===== INTERVALS ===== -->
+        @if (hasIntervals()) {
+          <div class="mb-1">
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wide text-mc-accent">
+              Intervals
+              <span class="ml-1 text-mc-text-faint">· {{ r.intervals!.length }} reps</span>
+            </h4>
+            <div class="overflow-hidden rounded-mc ring-1 ring-mc-border">
+              <table class="w-full text-xs">
+                <thead class="bg-mc-bg text-mc-text-faint">
+                  <tr>
+                    <th class="px-2 py-2 text-left font-medium">#</th>
+                    <th class="px-2 py-2 text-right font-medium">Dist</th>
+                    <th class="px-2 py-2 text-right font-medium">Time</th>
+                    <th class="px-2 py-2 text-right font-medium">Pace</th>
+                    <th class="px-2 py-2 text-right font-medium">HR</th>
+                    <th class="px-2 py-2 text-right font-medium">Rest</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-mc-border bg-mc-surface">
+                  @for (iv of r.intervals; track iv.id) {
+                    <tr>
+                      <td class="px-2 py-1.5 font-medium text-mc-accent">{{ iv.repeatNumber }}</td>
+                      <td class="px-2 py-1.5 text-right">{{ formatDistance(iv.distanceM) }}</td>
+                      <td class="px-2 py-1.5 text-right">{{ formatDuration(iv.durationSeconds) }}</td>
+                      <td class="px-2 py-1.5 text-right">{{ formatPace(iv.paceSecondsPerKm) }}</td>
+                      <td class="px-2 py-1.5 text-right">
+                        {{ iv.avgHeartRate ? iv.avgHeartRate : '—' }}
+                      </td>
+                      <td class="px-2 py-1.5 text-right">{{ formatRest(iv.restSeconds) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    @if (!loading() && !error() && run()) {
+      <div class="sticky bottom-0 z-10 flex justify-between gap-2 border-t border-mc-border bg-mc-surface px-6 py-4">
+        <button
+          type="button"
+          (click)="requestDelete()"
+          [disabled]="deleting()"
+          class="inline-flex items-center gap-1.5 rounded-mc px-3 py-2 text-sm font-medium text-rose-400 hover:bg-rose-500/10 disabled:opacity-50 transition">
+          <i class="ti ti-trash"></i> {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+
+        <div class="flex gap-2">
+          <button
+            type="button"
+            (click)="close()"
+            class="rounded-mc px-4 py-2 text-sm font-medium text-mc-text-faint hover:text-mc-text transition">
+            Close
+          </button>
+          <button
+            type="button"
+            (click)="requestEdit()"
+            class="inline-flex items-center gap-1.5 rounded-mc bg-mc-accent px-4 py-2 text-sm font-semibold text-mc-bg hover:opacity-90 transition">
+            <i class="ti ti-pencil"></i> Edit
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

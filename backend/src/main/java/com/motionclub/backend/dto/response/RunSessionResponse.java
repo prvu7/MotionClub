@@ -1,6 +1,5 @@
 package com.motionclub.backend.dto.response;
 
-import com.motionclub.backend.dto.request.RunIntervalRequest;
 import com.motionclub.backend.entity.RunType;
 import com.motionclub.backend.entity.SessionStatus;
 import com.motionclub.backend.entity.SurfaceType;
