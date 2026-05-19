@@ -63,6 +63,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
     }
 
+    @ExceptionHandler(StravaAuthException.class)
+    public ResponseEntity<Map<String, String>> handleStravaAuth(StravaAuthException e) {
+        Map<String, String> errorResponse = new HashMap<>();
+        errorResponse.put("error", "Strava Authorization Failed");
+        errorResponse.put("message", e.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+    }
+
+    @ExceptionHandler(StravaApiException.class)
+    public ResponseEntity<Map<String, String>> handleStravaApi(StravaApiException e) {
+        Map<String, String> errorResponse = new HashMap<>();
+        errorResponse.put("error", "Strava Service Error");
+        errorResponse.put("message", e.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(errorResponse);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidationErrors(MethodArgumentNotValidException e) {
         Map<String, String> fieldErrors = new HashMap<>();

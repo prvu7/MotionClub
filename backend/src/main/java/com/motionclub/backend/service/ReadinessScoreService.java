@@ -21,38 +21,21 @@ public class ReadinessScoreService {
 
     private final ReadinessScoreRepository readinessScoreRepository;
     private final RunnerProfileRepository runnerProfileRepository;
-    private final RunSessionRepository runSessionRepository;
     private final SleepRepository sleepRepository;
     private final RecoveryRepository recoveryRepository;
     private final NutritionPlanRepository nutritionPlanRepository;
     private final MealRepository mealRepository;
 
-    // --- Tunables -------------------------------------------------------------
-    // Daily training load that maps to "completely cooked" (100% fatigue).
-    // Old code used 1000 which made effort score effectively constant.
-    // Hard session ~ 50, extreme day ~ 100.
     private static final double MAX_DAILY_TRAINING_LOAD = 100.0;
 
-    // Target sleep window in minutes. 8h is the textbook number.
     private static final double TARGET_SLEEP_MINUTES = 480.0;
 
-    // Component weights for the total score. Must sum to 1.0.
     private static final double EFFORT_WEIGHT = 0.40;
     private static final double NUTRITION_WEIGHT = 0.40;
     private static final double RECOVERY_WEIGHT = 0.20;
 
-    // Sleep quality is logged on a 0-100 scale (see Sleep entity / sleep.ts).
-    // The previous code divided by 10.0 which assumed a 0-10 scale and pushed
-    // recovery (and therefore total) over 100.
     private static final double SLEEP_QUALITY_MAX = 100.0;
 
-    // --- Public API -----------------------------------------------------------
-
-    /**
-     * Compute readiness for the given date, persist it (upsert), and return.
-     * Returns INCOMPLETE response (with no score saved) when prerequisites
-     * are missing.
-     */
     @Transactional
     public ReadinessResponse calculateAndSave(Long userId, LocalDate date) {
         RunnerProfile runnerProfile = runnerProfileRepository.findByUserId(userId)
@@ -60,7 +43,6 @@ public class ReadinessScoreService {
 
         LocalDate yesterday = date.minusDays(1);
 
-        // Gather inputs. Don't throw on missing data — collect what's absent.
         List<Meal> yesterdaysMeals = mealRepository
                 .findAllByRunnerProfileIdAndLogDateOrderByLoggedAtAsc(runnerProfile.getId(), yesterday);
         Optional<Sleep> lastNightSleep = sleepRepository
@@ -104,14 +86,8 @@ public class ReadinessScoreService {
                     .build();
         }
 
-        int effortScore = computeEffortScore(runnerProfile.getId(), yesterday);
         int nutritionScore = computeNutritionScore(yesterdaysMeals, activePlan.get());
         int recoveryScore = computeRecoveryScore(lastNightSleep.get(), todayRecovery.get());
-
-        int totalScore = (int) Math.round(
-                effortScore * EFFORT_WEIGHT
-                        + nutritionScore * NUTRITION_WEIGHT
-                        + recoveryScore * RECOVERY_WEIGHT);
 
         readinessScoreRepository.findByRunnerProfileIdAndDate(runnerProfile.getId(), date)
                 .ifPresent(readinessScoreRepository::delete);
@@ -119,13 +95,9 @@ public class ReadinessScoreService {
         ReadinessScore score = new ReadinessScore();
         score.setRunnerProfile(runnerProfile);
         score.setDate(date);
-        score.setEffortScore(effortScore);
+
         score.setNutritionScore(nutritionScore);
         score.setRecoveryScore(recoveryScore);
-        score.setTotalScore(totalScore);
-        score.setNotes("Effort: " + effortScore
-                + ", Nutrition: " + nutritionScore
-                + ", Recovery: " + recoveryScore);
 
         ReadinessScore saved = readinessScoreRepository.save(score);
 
@@ -155,31 +127,6 @@ public class ReadinessScoreService {
                                 .message("Readiness hasn't been calculated for this date. Tap 'Refresh' to compute it.")
                                 .build()))
                         .build());
-    }
-
-
-    private int computeEffortScore(Long profileId, LocalDate yesterday) {
-        List<RunSession> yesterdaysRuns = runSessionRepository
-                .findAllByRunnerProfileIdOrderByDateTimeDesc(profileId)
-                .stream()
-                .filter(run -> run.getDateTime() != null
-                        && run.getDateTime().toLocalDate().equals(yesterday))
-                .filter(run -> run.getStatus() == SessionStatus.COMPLETED
-                        || run.getStatus() == SessionStatus.PARTIAL)
-                .toList();
-
-        double totalTrainingLoad = 0.0;
-        for (RunSession run : yesterdaysRuns) {
-            if (run.getDurationSeconds() == null || run.getRpe() == null) continue;
-            if (run.getDurationSeconds() <= 0 || run.getRpe() <= 0) continue;
-
-            double durationHours = run.getDurationSeconds() / 3600.0;
-            totalTrainingLoad += durationHours * run.getRpe();
-        }
-
-        double fatiguePercentage = Math.min(100.0,
-                (totalTrainingLoad / MAX_DAILY_TRAINING_LOAD) * 100.0);
-        return (int) Math.round(100.0 - fatiguePercentage);
     }
 
     private int computeNutritionScore(List<Meal> meals, NutritionPlan plan) {
