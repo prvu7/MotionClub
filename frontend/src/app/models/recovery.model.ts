@@ -5,7 +5,6 @@ export interface Recovery {
   fatigueLevel: number;
   stressLevel: number;
   hydrationLevel: number;
-  recoveryMethod: string | null;
   notes: string | null;
 }
 
@@ -15,6 +14,5 @@ export interface RecoveryRequest {
   fatigueLevel: number;
   stressLevel: number;
   hydrationLevel: number;
-  recoveryMethod: string | null;
   notes: string | null;
 }

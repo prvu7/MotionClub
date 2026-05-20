@@ -7,7 +7,7 @@ import { environment } from '../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class RecoveryService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = `${environment.apiUrl}/api/recovery`;
+  private readonly apiUrl = `${environment.apiUrl}/recovery`;
 
   getByDate(date: string): Observable<Recovery | null> {
     const params = new HttpParams().set('date', date);

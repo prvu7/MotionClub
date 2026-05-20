@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { catchError, finalize, of } from 'rxjs';
-import { RecoveryService } from '../../services/recovery';
+import { RecoveryService } from '../../services/recovery.service';
 import { Recovery, RecoveryRequest } from '../../models/recovery.model';
 import { DatePicker } from '../date-picker/date-picker';
 
@@ -11,7 +11,6 @@ interface RecoveryFormState {
   fatigueLevel: number;
   stressLevel: number;
   hydrationLevel: number;
-  recoveryMethod: string;
   notes: string;
 }
 
@@ -81,7 +80,6 @@ export class RecoveryPage {
       fatigueLevel: f.fatigueLevel,
       stressLevel: f.stressLevel,
       hydrationLevel: f.hydrationLevel,
-      recoveryMethod: f.recoveryMethod.trim() || null,
       notes: f.notes.trim() || null,
     };
 
@@ -109,7 +107,6 @@ export class RecoveryPage {
       fatigueLevel: log.fatigueLevel,
       stressLevel: log.stressLevel,
       hydrationLevel: log.hydrationLevel,
-      recoveryMethod: log.recoveryMethod ?? '',
       notes: log.notes ?? '',
     });
     this.editingLog.set(log);
@@ -130,7 +127,6 @@ export class RecoveryPage {
       fatigueLevel: f.fatigueLevel,
       stressLevel: f.stressLevel,
       hydrationLevel: f.hydrationLevel,
-      recoveryMethod: f.recoveryMethod.trim() || null,
       notes: f.notes.trim() || null,
     };
 
@@ -197,7 +193,6 @@ export class RecoveryPage {
       fatigueLevel: 1,
       stressLevel: 1,
       hydrationLevel: 5,
-      recoveryMethod: '',
       notes: '',
     };
   }

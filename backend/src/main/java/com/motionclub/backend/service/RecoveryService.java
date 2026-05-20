@@ -2,7 +2,6 @@ package com.motionclub.backend.service;
 
 import com.motionclub.backend.dto.request.RecoveryRequest;
 import com.motionclub.backend.dto.response.RecoveryResponse;
-import com.motionclub.backend.entity.ActivityType;
 import com.motionclub.backend.entity.Recovery;
 import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.repository.RecoveryRepository;
@@ -42,7 +41,6 @@ public class RecoveryService {
         recovery.setNotes(request.getNotes());
 
         Recovery savedRecovery = recoveryRepository.save(recovery);
-        streakService.logActivity(profile.getId(), request.getDate(), ActivityType.TRAINING);
         return mapToResponse(savedRecovery);
     }
 
@@ -87,6 +85,7 @@ public class RecoveryService {
             throw new RuntimeException("Unauthorized");
         }
 
+        recovery.setDate(request.getDate());
         recovery.setSorenessLevel(request.getSorenessLevel());
         recovery.setFatigueLevel(request.getFatigueLevel());
         recovery.setStressLevel(request.getStressLevel());
