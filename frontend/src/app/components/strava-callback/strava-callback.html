@@ -1,0 +1,33 @@
+<div class="min-h-screen bg-mc-bg text-mc-text flex items-center justify-center px-4">
+  <div class="w-full max-w-md rounded-mc bg-mc-surface p-8 text-center ring-1 ring-mc-border">
+
+    @if (state() === 'exchanging') {
+      <i class="ti ti-loader-2 animate-spin text-4xl text-mc-accent"></i>
+      <h1 class="mt-4 text-xl font-semibold">Connecting Strava…</h1>
+      <p class="mt-2 text-sm text-mc-text-dim">Finishing up the link to your Strava account.</p>
+    }
+
+    @if (state() === 'denied') {
+      <i class="ti ti-x text-4xl text-amber-400"></i>
+      <h1 class="mt-4 text-xl font-semibold">Strava not connected</h1>
+      <p class="mt-2 text-sm text-mc-text-dim">{{ errorMessage() }}</p>
+      <button type="button"
+              (click)="goBackToTraining()"
+              class="mt-6 inline-flex items-center gap-2 rounded-full bg-mc-surface-2 px-5 py-2.5 text-sm font-medium hover:bg-mc-muted transition-colors">
+        <i class="ti ti-arrow-left"></i> Back to Training
+      </button>
+    }
+
+    @if (state() === 'failed') {
+      <i class="ti ti-alert-triangle text-4xl text-rose-400"></i>
+      <h1 class="mt-4 text-xl font-semibold">Connection failed</h1>
+      <p class="mt-2 text-sm text-mc-text-dim">{{ errorMessage() }}</p>
+      <button type="button"
+              (click)="goBackToTraining()"
+              class="mt-6 inline-flex items-center gap-2 rounded-full bg-mc-surface-2 px-5 py-2.5 text-sm font-medium hover:bg-mc-muted transition-colors">
+        <i class="ti ti-arrow-left"></i> Back to Training
+      </button>
+    }
+
+  </div>
+</div>

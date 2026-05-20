@@ -14,8 +14,6 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.awt.print.Pageable;
-
 @Service
 @RequiredArgsConstructor
 public class CompletedRunService {
@@ -30,7 +28,7 @@ public class CompletedRunService {
         int pageIndex = offset / Math.max(limit, 1);
         Slice<CompletedRun> slice = completedRunRepository
                 .findAllByRunnerProfileIdOrderByStartedAtDesc(
-                        runner.getId(), (Pageable) PageRequest.of(pageIndex, limit));
+                        runner.getId(), PageRequest.of(pageIndex, limit));
 
         return CompletedRunSliceResponse.builder()
                 .items(slice.stream().map(this::mapToResponse).toList())

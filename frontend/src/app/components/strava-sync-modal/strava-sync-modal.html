@@ -1,0 +1,149 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" (click)="onBackdropClick()">
+  <div class="w-full max-w-2xl rounded-mc bg-mc-surface ring-1 ring-mc-border flex flex-col max-h-[90vh]"
+       (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="flex items-start justify-between gap-3 px-6 pt-6 pb-4 border-b border-mc-border">
+      <div>
+        <h2 class="text-lg font-semibold text-mc-text">Import from Strava</h2>
+        <p class="mt-1 text-xs text-mc-text-faint">Last {{ lookbackDays() }} days · Runs only</p>
+      </div>
+      <button type="button"
+              (click)="onCloseClick()"
+              class="text-mc-text-faint hover:text-mc-text transition-colors shrink-0">
+        <i class="ti ti-x text-xl"></i>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 overflow-y-auto px-6 py-4">
+
+      @if (loading()) {
+        <div class="py-8 text-center text-mc-text-faint">
+          <i class="ti ti-loader-2 animate-spin text-2xl"></i>
+          <p class="mt-2 text-sm">Fetching activities from Strava…</p>
+        </div>
+      } @else if (loadError()) {
+        <div class="rounded-mc bg-mc-surface-2 p-6 text-center">
+          <i class="ti ti-alert-triangle text-2xl text-rose-400"></i>
+          <p class="mt-2 text-sm text-mc-text">{{ loadError() }}</p>
+        </div>
+      } @else if (activities().length === 0) {
+        <div class="rounded-mc bg-mc-surface-2 p-6 text-center">
+          <i class="ti ti-mood-empty text-2xl text-mc-text-faint"></i>
+          <p class="mt-2 text-sm text-mc-text">No runs found in the last {{ lookbackDays() }} days.</p>
+          <p class="mt-1 text-xs text-mc-text-dim">Only Run, TrailRun, and VirtualRun activities are imported.</p>
+        </div>
+      } @else {
+
+        <!-- Select-all row -->
+        @if (selectableActivities().length > 0) {
+          <div class="flex items-center justify-between pb-3 mb-1 border-b border-mc-border">
+            <button type="button"
+                    (click)="toggleAll()"
+                    class="inline-flex items-center gap-2 text-xs text-mc-text-dim hover:text-mc-text transition-colors">
+              <span class="inline-flex h-4 w-4 items-center justify-center rounded border"
+                    [class.border-mc-accent]="allSelectableSelected()"
+                    [class.bg-mc-accent]="allSelectableSelected()"
+                    [class.border-mc-border]="!allSelectableSelected()">
+                @if (allSelectableSelected()) {
+                  <i class="ti ti-check text-[10px] text-mc-bg"></i>
+                }
+              </span>
+              {{ allSelectableSelected() ? 'Deselect all' : 'Select all' }}
+            </button>
+            <span class="text-xs text-mc-text-faint">
+              {{ selectedCount() }} of {{ selectableActivities().length }} selected
+            </span>
+          </div>
+        }
+
+        <ul class="space-y-2">
+          @for (activity of activities(); track activity.stravaActivityId) {
+            <li>
+              <button type="button"
+                      (click)="toggle(activity.stravaActivityId, activity.alreadyImported)"
+                      [disabled]="activity.alreadyImported"
+                      class="w-full text-left rounded-mc p-3 ring-1 transition-colors"
+                      [class.bg-mc-surface-2]="!activity.alreadyImported"
+                      [class.ring-mc-border]="!activity.alreadyImported && !selected().has(activity.stravaActivityId)"
+                      [class.ring-mc-accent]="!activity.alreadyImported && selected().has(activity.stravaActivityId)"
+                      [class.hover:ring-mc-accent]="!activity.alreadyImported && !selected().has(activity.stravaActivityId)"
+                      [class.bg-mc-bg]="activity.alreadyImported"
+                      [class.ring-mc-border]="activity.alreadyImported"
+                      [class.opacity-50]="activity.alreadyImported"
+                      [class.cursor-not-allowed]="activity.alreadyImported">
+
+                <div class="flex items-start gap-3">
+                  <!-- Checkbox -->
+                  <span class="mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded border shrink-0"
+                        [class.border-mc-accent]="selected().has(activity.stravaActivityId)"
+                        [class.bg-mc-accent]="selected().has(activity.stravaActivityId)"
+                        [class.border-mc-border]="!selected().has(activity.stravaActivityId)">
+                    @if (selected().has(activity.stravaActivityId)) {
+                      <i class="ti ti-check text-[10px] text-mc-bg"></i>
+                    }
+                  </span>
+
+                  <!-- Activity info -->
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <p class="text-sm font-semibold text-mc-text truncate">{{ activity.name }}</p>
+                      <span class="inline-flex items-center rounded-full bg-mc-bg px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-mc-text-faint">
+                        {{ sportTypeLabel(activity.sportType) }}
+                      </span>
+                      @if (activity.alreadyImported) {
+                        <span class="inline-flex items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-emerald-400">
+                          Already imported
+                        </span>
+                      }
+                    </div>
+                    <p class="mt-1 text-xs text-mc-text-faint">{{ formatDateTime(activity.startedAt) }}</p>
+
+                    <div class="mt-2 flex items-center gap-4 text-xs">
+                      <span class="text-mc-text">
+                        <span class="font-semibold">{{ formatDistance(activity.distanceMeters) }}</span>
+                        <span class="text-mc-text-dim ml-0.5">km</span>
+                      </span>
+                      <span class="text-mc-text-dim">{{ formatDuration(activity.durationSeconds) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (importError()) {
+        <p class="mt-4 text-sm text-rose-400">{{ importError() }}</p>
+      }
+    </div>
+
+    <!-- Footer actions -->
+    <div class="flex items-center justify-end gap-2 px-6 py-4 border-t border-mc-border">
+      <button type="button"
+              (click)="onCloseClick()"
+              [disabled]="importing()"
+              class="rounded-mc px-4 py-2 text-sm font-medium text-mc-text-dim hover:text-mc-text transition-colors">
+        Cancel
+      </button>
+      <button type="button"
+              (click)="importSelected()"
+              [disabled]="loading() || importing() || selectedCount() === 0"
+              class="inline-flex items-center gap-2 rounded-mc bg-mc-accent px-4 py-2 text-sm font-semibold text-mc-bg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity">
+        @if (importing()) {
+          <i class="ti ti-loader-2 animate-spin"></i> Importing…
+        } @else {
+          <i class="ti ti-cloud-download"></i>
+          @if (selectedCount() > 0) {
+            Import {{ selectedCount() }} {{ selectedCount() === 1 ? 'activity' : 'activities' }}
+          } @else {
+            Import selected
+          }
+        }
+      </button>
+    </div>
+
+  </div>
+</div>

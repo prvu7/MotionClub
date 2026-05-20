@@ -1,0 +1,22 @@
+<div class="rounded-mc bg-mc-surface ring-1 ring-mc-border p-5">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-sm font-semibold text-mc-text">Last 7 days</h2>
+  </div>
+
+  <div class="mt-4 grid grid-cols-3 gap-3">
+    <div class="rounded-mc bg-mc-surface-2 p-3">
+      <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Runs</p>
+      <p class="mt-1 text-2xl font-semibold text-mc-text">{{ weekSummary().runCount }}</p>
+    </div>
+    <div class="rounded-mc bg-mc-surface-2 p-3">
+      <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Distance</p>
+      <p class="mt-1 text-2xl font-semibold text-mc-text">
+        {{ weekSummary().totalKm }}<span class="text-base text-mc-text-dim ml-1">km</span>
+      </p>
+    </div>
+    <div class="rounded-mc bg-mc-surface-2 p-3">
+      <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Time</p>
+      <p class="mt-1 text-2xl font-semibold text-mc-text">{{ formatDuration(weekSummary().totalDurationSec) }}</p>
+    </div>
+  </div>
+</div>

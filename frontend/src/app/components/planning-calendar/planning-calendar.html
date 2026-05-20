@@ -1,0 +1,55 @@
+<section class="rounded-mc bg-mc-surface ring-1 ring-mc-border p-5">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-sm font-semibold text-mc-text">Planning</h2>
+    <span class="text-xs text-mc-text-faint">Next 7 days</span>
+  </div>
+
+  <!-- 7-col grid: shrinks tightly on mobile, comfortable on desktop -->
+  <div class="mt-4 grid grid-cols-7 gap-2">
+    @for (cell of cells(); track cell.date) {
+      <button type="button"
+              (click)="onCellClick(cell)"
+              class="group flex flex-col rounded-mc bg-mc-surface-2 p-2 sm:p-3 text-left min-h-[120px] hover:bg-mc-muted/40 transition-colors"
+              [class.ring-1]="cell.isToday"
+              [class.ring-mc-accent]="cell.isToday">
+
+        <!-- Day header -->
+        <div class="flex items-baseline justify-between">
+          <span class="text-[10px] uppercase tracking-wide"
+                [class.text-mc-accent]="cell.isToday"
+                [class.text-mc-text-faint]="!cell.isToday">
+            {{ cell.dayLabel }}
+          </span>
+          <span class="text-sm font-semibold"
+                [class.text-mc-accent]="cell.isToday"
+                [class.text-mc-text]="!cell.isToday">
+            {{ cell.dateLabel }}
+          </span>
+        </div>
+
+        <!-- Body -->
+        @if (cell.run; as run) {
+          <div class="mt-2 flex-1 flex flex-col min-w-0">
+            <span class="inline-flex w-fit items-center rounded-full bg-mc-accent-bg px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-mc-accent">
+              {{ runTypeLabel(run) }}
+            </span>
+            @if (run.targetDistanceM) {
+              <p class="mt-2 text-xs font-semibold text-mc-text">
+                {{ formatDistance(run.targetDistanceM) }}
+              </p>
+            }
+            @if (run.notes) {
+              <p class="mt-1 text-[11px] text-mc-text-dim line-clamp-2">{{ run.notes }}</p>
+            }
+          </div>
+        } @else {
+          <!-- Empty CTA -->
+          <div class="mt-2 flex-1 flex flex-col items-center justify-center text-mc-text-faint group-hover:text-mc-accent transition-colors">
+            <i class="ti ti-plus text-lg"></i>
+            <span class="mt-0.5 text-[10px] hidden sm:inline">Plan run</span>
+          </div>
+        }
+      </button>
+    }
+  </div>
+</section>

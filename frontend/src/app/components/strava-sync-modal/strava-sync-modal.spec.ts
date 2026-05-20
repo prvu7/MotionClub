@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { RunLogModal } from './run-log-modal';
+import { StravaSyncModal } from './strava-sync-modal';
 
-describe('RunLogModal', () => {
-  let component: RunLogModal;
-  let fixture: ComponentFixture<RunLogModal>;
+describe('StravaSyncModal', () => {
+  let component: StravaSyncModal;
+  let fixture: ComponentFixture<StravaSyncModal>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RunLogModal]
+      imports: [StravaSyncModal]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(RunLogModal);
+    fixture = TestBed.createComponent(StravaSyncModal);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

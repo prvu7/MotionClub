@@ -1,0 +1,54 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
+import {
+  StravaAuthorizeUrlResponse,
+  StravaConnectionStatus,
+  StravaSyncImportResponse,
+  StravaSyncPreviewResponse,
+} from '../models/strava.model';
+
+@Injectable({ providedIn: 'root' })
+export class StravaService {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiUrl}/strava`;
+
+  getConnectionStatus(): Observable<StravaConnectionStatus> {
+    return this.http.get<StravaConnectionStatus>(`${this.baseUrl}/connection-status`);
+  }
+
+  getAuthorizeUrl(): Observable<StravaAuthorizeUrlResponse> {
+    return this.http.get<StravaAuthorizeUrlResponse>(`${this.baseUrl}/authorize-url`);
+  }
+
+  redirectToAuthorize(): Observable<StravaAuthorizeUrlResponse> {
+    return this.getAuthorizeUrl().pipe(
+      tap(res => {
+        window.location.href = res.authorizeUrl;
+      })
+    );
+  }
+
+  exchangeCode(code: string): Observable<StravaConnectionStatus> {
+    return this.http.post<StravaConnectionStatus>(
+      `${this.baseUrl}/exchange-code`,
+      { code },
+    );
+  }
+
+  syncPreview(): Observable<StravaSyncPreviewResponse> {
+    return this.http.post<StravaSyncPreviewResponse>(`${this.baseUrl}/sync/preview`, {});
+  }
+
+  syncImport(stravaActivityIds: number[]): Observable<StravaSyncImportResponse> {
+    return this.http.post<StravaSyncImportResponse>(
+      `${this.baseUrl}/sync/import`,
+      { stravaActivityIds },
+    );
+  }
+
+  disconnect(): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/connection`);
+  }
+}

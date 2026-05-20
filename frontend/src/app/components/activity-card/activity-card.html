@@ -1,0 +1,54 @@
+<button type="button"
+        (click)="onClick()"
+        class="group w-full text-left rounded-mc bg-mc-surface ring-1 ring-mc-border p-4 hover:ring-mc-accent/40 transition-all">
+
+  <div class="flex items-start justify-between gap-3">
+    <!-- Left: name + meta -->
+    <div class="min-w-0 flex-1">
+      <p class="text-xs text-mc-text-faint">
+        {{ formatDate(run.startedAt) }} · {{ formatTime(run.startedAt) }}
+      </p>
+      <p class="mt-1 text-sm font-semibold text-mc-text truncate">{{ run.name }}</p>
+
+      <div class="mt-2 flex items-center gap-2 flex-wrap">
+        @if (runTypeLabel(); as label) {
+          <span class="inline-flex items-center gap-1 rounded-full bg-mc-accent-bg px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-mc-accent">
+            {{ label }}
+          </span>
+        } @else {
+          <span class="inline-flex items-center gap-1 rounded-full bg-mc-surface-2 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-mc-text-faint">
+            Untagged
+          </span>
+        }
+        @if (run.rpe) {
+          <span class="text-[10px] uppercase tracking-wide text-mc-text-faint">
+            RPE {{ run.rpe }}/10
+          </span>
+        }
+      </div>
+    </div>
+
+    <!-- Right: chevron hint -->
+    <i class="ti ti-chevron-right text-mc-text-faint group-hover:text-mc-accent text-lg shrink-0 mt-1"></i>
+  </div>
+
+  <!-- Stats strip -->
+  <div class="mt-3 grid grid-cols-3 gap-2 pt-3 border-t border-mc-border">
+    <div>
+      <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Distance</p>
+      <p class="mt-0.5 text-base font-semibold text-mc-text">
+        {{ formatDistance(run.distanceMeters) }}<span class="text-xs text-mc-text-dim ml-0.5">km</span>
+      </p>
+    </div>
+    <div>
+      <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Time</p>
+      <p class="mt-0.5 text-base font-semibold text-mc-text">{{ formatDuration(run.durationSeconds) }}</p>
+    </div>
+    <div>
+      <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Pace</p>
+      <p class="mt-0.5 text-base font-semibold text-mc-text">
+        {{ formatPace(run.avgPaceSecondsPerKm) }}<span class="text-xs text-mc-text-dim ml-0.5">/km</span>
+      </p>
+    </div>
+  </div>
+</button>

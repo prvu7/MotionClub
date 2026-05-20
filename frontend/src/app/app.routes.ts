@@ -12,11 +12,13 @@ import { StreaksPage } from './components/streak/streak';
 import { DosePage } from './components/dose/dose';
 import { Analytics } from './components/analytics/analytics';
 import { Recovery } from './components/recovery/recovery';
+import { StravaCallback } from './components/strava-callback/strava-callback';
 
 export const routes: Routes = [
     { path: '', redirectTo: '/login', pathMatch: 'full' },
     { path: 'login', component: Login },
     { path: 'register', component: Register },
+    { path: 'strava/callback', component: StravaCallback, canActivate: [authGuard] },
     {
         path: '',
         component: Navbar,

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { RunDetailModal } from './run-detail-modal';
+import { StravaConnectionCard } from './strava-connection-card';
 
-describe('RunDetailModal', () => {
-  let component: RunDetailModal;
-  let fixture: ComponentFixture<RunDetailModal>;
+describe('StravaConnectionCard', () => {
+  let component: StravaConnectionCard;
+  let fixture: ComponentFixture<StravaConnectionCard>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RunDetailModal]
+      imports: [StravaConnectionCard]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(RunDetailModal);
+    fixture = TestBed.createComponent(StravaConnectionCard);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
