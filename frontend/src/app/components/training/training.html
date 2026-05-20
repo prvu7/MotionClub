@@ -21,23 +21,19 @@
     @if (!initialLoad()) {
       <div class="space-y-6">
 
-        <!-- 1. Strava connection card -->
         <app-strava-connection-card
           class="block"
           [status]="connectionStatus()"
           (statusChanged)="refreshConnectionStatus()"
           (syncRequested)="onSyncRequested()" />
 
-        <!-- 2. Readiness widget (Phase 1 stub) -->
-        <app-readiness-widget class="block" [recentRuns]="completedRuns()" />
+        <app-readiness-widget class="block" />
 
-        <!-- 3. 7-day planning calendar -->
         <app-planning-calendar
           class="block"
           [plannedRuns]="plannedRuns()"
           (dayClicked)="onCalendarDayClick($event)" />
 
-        <!-- 4. Recent activities -->
         <app-recent-activities-list
           class="block"
           [activities]="completedRuns()"

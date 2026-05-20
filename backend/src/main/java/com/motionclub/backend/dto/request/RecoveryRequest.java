@@ -37,6 +37,5 @@ public class RecoveryRequest {
     @Max(value = 10, message = "Score cannot exceed 10")
     private Integer hydrationLevel;
 
-    private String recoveryMethod;
     private String notes;
 }

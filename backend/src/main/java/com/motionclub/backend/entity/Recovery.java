@@ -25,7 +25,7 @@ public class Recovery {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private RunnerProfile runnerProfile;
 
-    @Column(nullable = false)
+    @Column(name = "date", nullable = false)
     private LocalDate date;
 
     @Column(name = "soreness_level")
@@ -39,9 +39,6 @@ public class Recovery {
 
     @Column(name = "hydration_level")
     private Integer hydrationLevel;
-
-    @Column(name = "recovery_method", length = 255)
-    private String recoveryMethod;
 
     @Column(columnDefinition = "TEXT")
     private String notes;

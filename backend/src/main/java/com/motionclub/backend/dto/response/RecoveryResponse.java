@@ -19,6 +19,5 @@ public class RecoveryResponse {
     private Integer fatigueLevel;
     private Integer stressLevel;
     private Integer hydrationLevel;
-    private String recoveryMethod;
     private String notes;
 }

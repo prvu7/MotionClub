@@ -6,16 +6,19 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Getter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class ReadinessScoreResponse {
+    private ReadinessStatus status;
     private LocalDate date;
-    private Integer effortScore;
-    private Integer nutritionScore;
-    private Integer recoveryScore;
     private Integer totalScore;
-    private String notes;
+    private Integer sleepScore;
+    private Integer recoveryScore;
+    private Integer trainingLoadScore;
+
+    private List<MissingRequirement> missingRequirements;
 }

@@ -1,21 +1,19 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { ReadinessResponse } from '../models/readiness.model';
+import { ReadinessScore } from '../models/readiness.model';
 
 @Injectable({ providedIn: 'root' })
 export class ReadinessService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/readiness`;
 
-  calculate(date?: string): Observable<ReadinessResponse> {
-    let params = new HttpParams();
-    if (date) params = params.set('date', date);
-    return this.http.post<ReadinessResponse>(`${this.baseUrl}/calculate`, null, { params });
+  getToday(): Observable<ReadinessScore> {
+    return this.http.get<ReadinessScore>(`${this.baseUrl}/today`);
   }
 
-  getByDate(date: string): Observable<ReadinessResponse> {
-    return this.http.get<ReadinessResponse>(`${this.baseUrl}/date/${date}`);
+  getHistory(): Observable<ReadinessScore[]> {
+    return this.http.get<ReadinessScore[]>(`${this.baseUrl}/history`);
   }
 }

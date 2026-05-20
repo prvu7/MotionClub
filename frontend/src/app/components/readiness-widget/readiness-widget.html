@@ -1,22 +1,148 @@
-<div class="rounded-mc bg-mc-surface ring-1 ring-mc-border p-5">
-  <div class="flex items-center justify-between gap-3">
-    <h2 class="text-sm font-semibold text-mc-text">Last 7 days</h2>
+<div class="rounded-mc bg-mc-surface ring-1 ring-mc-border p-5 sm:p-6">
+
+  <!-- ============ HEADER ============ -->
+  <div class="flex items-center justify-between gap-3 mb-4">
+    <div class="flex items-center gap-2">
+      <i class="ti ti-bolt text-mc-accent text-xl"></i>
+      <h2 class="text-base sm:text-lg font-semibold text-mc-text">Readiness</h2>
+    </div>
+    <p class="text-xs text-mc-text-faint">Today</p>
   </div>
 
-  <div class="mt-4 grid grid-cols-3 gap-3">
-    <div class="rounded-mc bg-mc-surface-2 p-3">
-      <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Runs</p>
-      <p class="mt-1 text-2xl font-semibold text-mc-text">{{ weekSummary().runCount }}</p>
+  <!-- ============ LOADING ============ -->
+  @if (loading()) {
+    <div class="py-8 text-center text-mc-text-faint">
+      <i class="ti ti-loader-2 animate-spin text-2xl"></i>
+      <p class="mt-2 text-sm">Calculating…</p>
     </div>
-    <div class="rounded-mc bg-mc-surface-2 p-3">
-      <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Distance</p>
-      <p class="mt-1 text-2xl font-semibold text-mc-text">
-        {{ weekSummary().totalKm }}<span class="text-base text-mc-text-dim ml-1">km</span>
-      </p>
+  }
+
+  <!-- ============ ERROR ============ -->
+  @if (!loading() && loadError()) {
+    <div class="py-6 text-center">
+      <i class="ti ti-alert-circle text-red-400 text-2xl"></i>
+      <p class="mt-2 text-sm text-mc-text-dim">Couldn't load your readiness score.</p>
+      <button type="button"
+              (click)="fetchReadiness()"
+              class="mt-3 inline-flex items-center gap-1 rounded-mc bg-mc-surface-2 px-3 py-1.5 text-xs font-medium text-mc-text hover:bg-mc-muted transition-colors">
+        <i class="ti ti-refresh text-sm"></i> Retry
+      </button>
     </div>
-    <div class="rounded-mc bg-mc-surface-2 p-3">
-      <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Time</p>
-      <p class="mt-1 text-2xl font-semibold text-mc-text">{{ formatDuration(weekSummary().totalDurationSec) }}</p>
+  }
+
+  <!-- ============ UNAVAILABLE ============ -->
+  @if (!loading() && !loadError() && readiness() && !isAvailable()) {
+    <div class="py-4">
+      <div class="flex items-start gap-3 rounded-mc bg-mc-surface-2 p-4 ring-1 ring-mc-border">
+        <i class="ti ti-info-circle text-mc-cool text-xl shrink-0 mt-0.5"></i>
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-mc-text">Your readiness score isn't ready yet</p>
+          <p class="mt-1 text-xs text-mc-text-dim">Complete the following to unlock today's score:</p>
+          <ul class="mt-3 space-y-1.5">
+            @for (msg of missingMessages(); track msg) {
+              <li class="flex items-center gap-2 text-xs text-mc-text-dim">
+                <i class="ti ti-circle-dashed text-mc-text-faint text-sm"></i>
+                <span>{{ msg }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
     </div>
-  </div>
+  }
+
+  <!-- ============ AVAILABLE ============ -->
+  @if (!loading() && !loadError() && isAvailable() && readiness(); as r) {
+    <div class="flex flex-col lg:flex-row lg:items-center gap-6">
+
+      <!-- Circular score -->
+      <div class="flex items-center justify-center shrink-0">
+        <div class="relative w-32 h-32">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <!-- Track -->
+            <circle cx="60" cy="60" r="52"
+                    fill="none"
+                    stroke="#1F232B"
+                    stroke-width="10" />
+            <!-- Filled arc -->
+            <circle cx="60" cy="60" r="52"
+                    fill="none"
+                    [attr.stroke]="scoreRingColor(r.totalScore)"
+                    stroke-width="10"
+                    stroke-linecap="round"
+                    [attr.stroke-dasharray]="ringDashArray(r.totalScore)" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="text-3xl font-bold" [class]="scoreColor(r.totalScore)">
+              {{ r.totalScore }}
+            </span>
+            <span class="text-[10px] uppercase tracking-wide text-mc-text-faint">/ 100</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breakdown + recommendation -->
+      <div class="flex-1 min-w-0 space-y-4">
+
+        <!-- Recommendation -->
+        @if (recommendation(); as rec) {
+          <div class="rounded-mc bg-mc-surface-2 p-3 ring-1 ring-mc-border">
+            <p class="text-xs uppercase tracking-wide text-mc-text-faint">Recommendation</p>
+            <p class="mt-1 text-sm font-semibold" [class]="scoreColor(r.totalScore)">{{ rec.title }}</p>
+            <p class="mt-1 text-xs text-mc-text-dim">{{ rec.message }}</p>
+          </div>
+        }
+
+        <!-- Sub-scores -->
+        <div class="space-y-2.5">
+          <!-- Sleep -->
+          <div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="flex items-center gap-1.5 text-mc-text-dim">
+                <i class="ti ti-moon text-mc-cool"></i> Sleep
+              </span>
+              <span class="font-semibold text-mc-text">{{ r.sleepScore }}<span class="text-mc-text-faint font-normal">/100</span></span>
+            </div>
+            <div class="mt-1 h-1.5 w-full rounded-full bg-mc-muted overflow-hidden">
+              <div class="h-full rounded-full transition-all"
+                   [class]="barColor(r.sleepScore)"
+                   [style.width]="barWidth(r.sleepScore)"></div>
+            </div>
+          </div>
+
+          <!-- Recovery -->
+          <div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="flex items-center gap-1.5 text-mc-text-dim">
+                <i class="ti ti-heart text-mc-accent"></i> Recovery
+              </span>
+              <span class="font-semibold text-mc-text">{{ r.recoveryScore }}<span class="text-mc-text-faint font-normal">/100</span></span>
+            </div>
+            <div class="mt-1 h-1.5 w-full rounded-full bg-mc-muted overflow-hidden">
+              <div class="h-full rounded-full transition-all"
+                   [class]="barColor(r.recoveryScore)"
+                   [style.width]="barWidth(r.recoveryScore)"></div>
+            </div>
+          </div>
+
+          <!-- Training load -->
+          <div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="flex items-center gap-1.5 text-mc-text-dim">
+                <i class="ti ti-run text-emerald-400"></i> Training load
+              </span>
+              <span class="font-semibold text-mc-text">{{ r.trainingLoadScore }}<span class="text-mc-text-faint font-normal">/100</span></span>
+            </div>
+            <div class="mt-1 h-1.5 w-full rounded-full bg-mc-muted overflow-hidden">
+              <div class="h-full rounded-full transition-all"
+                   [class]="barColor(r.trainingLoadScore)"
+                   [style.width]="barWidth(r.trainingLoadScore)"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  }
+
 </div>

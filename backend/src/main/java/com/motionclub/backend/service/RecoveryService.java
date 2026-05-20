@@ -39,7 +39,6 @@ public class RecoveryService {
         recovery.setFatigueLevel(request.getFatigueLevel());
         recovery.setStressLevel(request.getStressLevel());
         recovery.setHydrationLevel(request.getHydrationLevel());
-        recovery.setRecoveryMethod(request.getRecoveryMethod());
         recovery.setNotes(request.getNotes());
 
         Recovery savedRecovery = recoveryRepository.save(recovery);
@@ -92,7 +91,6 @@ public class RecoveryService {
         recovery.setFatigueLevel(request.getFatigueLevel());
         recovery.setStressLevel(request.getStressLevel());
         recovery.setHydrationLevel(request.getHydrationLevel());
-        recovery.setRecoveryMethod(request.getRecoveryMethod());
         recovery.setNotes(request.getNotes());
 
         return mapToResponse(recoveryRepository.save(recovery));
@@ -117,7 +115,6 @@ public class RecoveryService {
                 .fatigueLevel(recovery.getFatigueLevel())
                 .stressLevel(recovery.getStressLevel())
                 .hydrationLevel(recovery.getHydrationLevel())
-                .recoveryMethod(recovery.getRecoveryMethod())
                 .notes(recovery.getNotes())
                 .build();
     }

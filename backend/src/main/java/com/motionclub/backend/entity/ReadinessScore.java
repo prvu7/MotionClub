@@ -1,10 +1,7 @@
 package com.motionclub.backend.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -16,6 +13,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class ReadinessScore {
 
     @Id
@@ -30,18 +28,15 @@ public class ReadinessScore {
     @Column(name = "date", nullable = false)
     private LocalDate date;
 
-    @Column(name = "effort_score")
-    private Integer effortScore;
+    @Column(name = "training_load_score")
+    private Integer trainingLoadScore;
 
-    @Column(name = "nutrition_score")
-    private Integer nutritionScore;
+    @Column(name = "sleep_score")
+    private Integer sleepScore;
 
     @Column(name = "recovery_score")
     private Integer recoveryScore;
 
     @Column(name = "total_score", nullable = false)
     private Integer totalScore;
-
-    @Column(columnDefinition = "TEXT")
-    private String notes;
 }

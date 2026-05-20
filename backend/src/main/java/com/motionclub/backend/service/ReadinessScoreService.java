@@ -1,8 +1,6 @@
 package com.motionclub.backend.service;
 
-import com.motionclub.backend.dto.response.MissingComponentResponse;
-import com.motionclub.backend.dto.response.ReadinessResponse;
-import com.motionclub.backend.dto.response.ReadinessScoreResponse;
+import com.motionclub.backend.dto.response.*;
 import com.motionclub.backend.entity.*;
 import com.motionclub.backend.exception.ResourceNotFoundException;
 import com.motionclub.backend.repository.*;
@@ -11,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -23,161 +22,184 @@ public class ReadinessScoreService {
     private final RunnerProfileRepository runnerProfileRepository;
     private final SleepRepository sleepRepository;
     private final RecoveryRepository recoveryRepository;
-    private final NutritionPlanRepository nutritionPlanRepository;
-    private final MealRepository mealRepository;
+    private final CompletedRunRepository completedRunRepository;
 
-    private static final double MAX_DAILY_TRAINING_LOAD = 100.0;
-
-    private static final double TARGET_SLEEP_MINUTES = 480.0;
-
-    private static final double EFFORT_WEIGHT = 0.40;
-    private static final double NUTRITION_WEIGHT = 0.40;
+    private static final double SLEEP_WEIGHT = 0.40;
     private static final double RECOVERY_WEIGHT = 0.20;
-
-    private static final double SLEEP_QUALITY_MAX = 100.0;
+    private static final double TRAINING_LOAD_WEIGHT = 0.40;
+    private static final int SLEEP_5H = 300;
+    private static final int SLEEP_6H = 360;
+    private static final int SLEEP_7H = 420;
+    private static final int SLEEP_8H = 480;
+    private static final int DEFAULT_RPE = 5;
 
     @Transactional
-    public ReadinessResponse calculateAndSave(Long userId, LocalDate date) {
-        RunnerProfile runnerProfile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Athlete Profile not found."));
+    public ReadinessScoreResponse getTodayReadinessScore(Long userId) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Runner Profile not found."));
 
-        LocalDate yesterday = date.minusDays(1);
+        LocalDate today = LocalDate.now();
 
-        List<Meal> yesterdaysMeals = mealRepository
-                .findAllByRunnerProfileIdAndLogDateOrderByLoggedAtAsc(runnerProfile.getId(), yesterday);
-        Optional<Sleep> lastNightSleep = sleepRepository
-                .findByRunnerProfileIdAndLogDate(runnerProfile.getId(), date);
-        Optional<Recovery> todayRecovery = recoveryRepository
-                .findByRunnerProfileIdAndDate(runnerProfile.getId(), date);
-        Optional<NutritionPlan> activePlan = nutritionPlanRepository
-                .findByRunnerProfileIdAndIsActiveTrue(runnerProfile.getId());
-
-        List<MissingComponentResponse> missing = new ArrayList<>();
-        if (yesterdaysMeals.isEmpty()) {
-            missing.add(MissingComponentResponse.builder()
-                    .component("MEALS")
-                    .message("Log your meals for yesterday to factor nutrition into your score.")
-                    .build());
-        }
-        if (lastNightSleep.isEmpty()) {
-            missing.add(MissingComponentResponse.builder()
-                    .component("SLEEP")
-                    .message("Log last night's sleep to factor recovery into your score.")
-                    .build());
-        }
-        if (todayRecovery.isEmpty()) {
-            missing.add(MissingComponentResponse.builder()
-                    .component("RECOVERY")
-                    .message("Log today's recovery (soreness, fatigue, stress, hydration) to refine your score.")
-                    .build());
-        }
-        if (activePlan.isEmpty()) {
-            missing.add(MissingComponentResponse.builder()
-                    .component("NUTRITION_PLAN")
-                    .message("Create an active nutrition plan so meals can be scored against targets.")
-                    .build());
+        Optional<ReadinessScore> existing = readinessScoreRepository
+                .findByRunnerProfileIdAndDate(profile.getId(), today);
+        if (existing.isPresent()) {
+            return mapToAvailableResponse(existing.get());
         }
 
+        List<MissingRequirement> missing = checkPrerequisites(profile.getId(), today);
         if (!missing.isEmpty()) {
-            return ReadinessResponse.builder()
-                    .status("INCOMPLETE")
-                    .score(null)
-                    .missing(missing)
+            return ReadinessScoreResponse.builder()
+                    .status(ReadinessStatus.UNAVAILABLE)
+                    .date(today)
+                    .missingRequirements(missing)
                     .build();
         }
 
-        int nutritionScore = computeNutritionScore(yesterdaysMeals, activePlan.get());
-        int recoveryScore = computeRecoveryScore(lastNightSleep.get(), todayRecovery.get());
-
-        readinessScoreRepository.findByRunnerProfileIdAndDate(runnerProfile.getId(), date)
-                .ifPresent(readinessScoreRepository::delete);
-
-        ReadinessScore score = new ReadinessScore();
-        score.setRunnerProfile(runnerProfile);
-        score.setDate(date);
-
-        score.setNutritionScore(nutritionScore);
-        score.setRecoveryScore(recoveryScore);
-
-        ReadinessScore saved = readinessScoreRepository.save(score);
-
-        return ReadinessResponse.builder()
-                .status("COMPLETE")
-                .score(mapToResponse(saved))
-                .missing(List.of())
-                .build();
+        ReadinessScore computed = computeAndSave(profile, today);
+        return mapToAvailableResponse(computed);
     }
 
     @Transactional(readOnly = true)
-    public ReadinessResponse getSavedScore(Long userId, LocalDate date) {
-        RunnerProfile runnerProfile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Athlete Profile not found."));
+    public List<ReadinessScoreResponse> getHistory(Long userId) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Runner Profile not found."));
 
-        return readinessScoreRepository.findByRunnerProfileIdAndDate(runnerProfile.getId(), date)
-                .map(s -> ReadinessResponse.builder()
-                        .status("COMPLETE")
-                        .score(mapToResponse(s))
-                        .missing(List.of())
-                        .build())
-                .orElseGet(() -> ReadinessResponse.builder()
-                        .status("INCOMPLETE")
-                        .score(null)
-                        .missing(List.of(MissingComponentResponse.builder()
-                                .component("NOT_YET_CALCULATED")
-                                .message("Readiness hasn't been calculated for this date. Tap 'Refresh' to compute it.")
-                                .build()))
-                        .build());
+        return readinessScoreRepository.findAllByRunnerProfileIdOrderByDateDesc(profile.getId())
+                .stream()
+                .map(this::mapToAvailableResponse)
+                .toList();
     }
 
-    private int computeNutritionScore(List<Meal> meals, NutritionPlan plan) {
-        int calories = 0, protein = 0, carbs = 0, fat = 0;
-        for (Meal meal : meals) {
-            calories += nullSafe(meal.getCalories());
-            protein += nullSafeDouble(meal.getProteinG());
-            carbs += nullSafeDouble(meal.getCarbsG());
-            fat += nullSafeDouble(meal.getFatG());
+    private List<MissingRequirement> checkPrerequisites(Long profileId, LocalDate today) {
+        List<MissingRequirement> missing = new ArrayList<>();
+
+        if (sleepRepository.findByRunnerProfileIdAndLogDate(profileId, today).isEmpty()) {
+            missing.add(MissingRequirement.SLEEP_NOT_LOGGED_TODAY);
         }
 
-        double caloriesScore = macroScore(calories, plan.getCaloriesTarget());
-        double proteinScore = macroScore(protein, plan.getProteinTargetG());
-        double carbsScore = macroScore(carbs, plan.getCarbsTargetG());
-        double fatScore = macroScore(fat, plan.getFatTargetG());
+        if (recoveryRepository.findByRunnerProfileIdAndDate(profileId, today).isEmpty()) {
+            missing.add(MissingRequirement.RECOVERY_NOT_LOGGED_TODAY);
+        }
 
-        return (int) Math.round((caloriesScore + proteinScore + carbsScore + fatScore) / 4.0);
+        LocalDateTime sevenDaysAgo = today.minusDays(6).atStartOfDay();
+        LocalDateTime endOfToday = today.atTime(23, 59, 59);
+        List<CompletedRun> recentRuns = completedRunRepository
+                .findByRunnerProfileIdAndStartedAtBetween(profileId, sevenDaysAgo, endOfToday);
+        if (recentRuns.isEmpty()) {
+            missing.add(MissingRequirement.NO_RUNS_IN_LAST_7_DAYS);
+        }
+
+        return missing;
     }
 
-    private int computeRecoveryScore(Sleep sleep, Recovery recovery) {
-        double sleepDurationPercentage = Math.min(100.0, (sleep.getDurationMinutes() / TARGET_SLEEP_MINUTES) * 100.0);
-        double sleepScore = sleepDurationPercentage * (sleep.getSleepQuality() / SLEEP_QUALITY_MAX);
-        double subjectivePoints = (10.0 - recovery.getSorenessLevel()) + (10.0 - recovery.getFatigueLevel()) + (10.0 - recovery.getStressLevel()) + recovery.getHydrationLevel();
-        double subjectiveScore = (subjectivePoints / 40.0) * 100.0;
+    private ReadinessScore computeAndSave(RunnerProfile profile, LocalDate today) {
+        Sleep sleep = sleepRepository.findByRunnerProfileIdAndLogDate(profile.getId(), today)
+                .orElseThrow(() -> new ResourceNotFoundException("Sleep not found."));
+        Recovery recovery = recoveryRepository.findByRunnerProfileIdAndDate(profile.getId(), today)
+                .orElseThrow(() -> new ResourceNotFoundException("Recovery not found."));
 
-        return (int) Math.round((sleepScore * 0.6) + (subjectiveScore * 0.4));
+        LocalDateTime sevenDaysAgo = today.minusDays(6).atStartOfDay();
+        LocalDateTime endOfToday = today.atTime(23, 59, 59);
+        List<CompletedRun> recentRuns = completedRunRepository
+                .findByRunnerProfileIdAndStartedAtBetween(profile.getId(), sevenDaysAgo, endOfToday);
+
+        int sleepScore = computeSleepScore(sleep);
+        int recoveryScore = computeRecoveryScore(recovery);
+        int trainingLoadScore = computeTrainingLoadScore(recentRuns);
+
+        int totalScore = (int) Math.round(
+                SLEEP_WEIGHT * sleepScore
+                        + RECOVERY_WEIGHT * recoveryScore
+                        + TRAINING_LOAD_WEIGHT * trainingLoadScore
+        );
+
+        ReadinessScore score = ReadinessScore.builder()
+                .runnerProfile(profile)
+                .date(today)
+                .sleepScore(sleepScore)
+                .recoveryScore(recoveryScore)
+                .trainingLoadScore(trainingLoadScore)
+                .totalScore(totalScore)
+                .build();
+
+        return readinessScoreRepository.save(score);
     }
 
-    private double macroScore(double actual, double target) {
-        if (target == 0) return 0;
-        double percentage = (actual / target) * 100.0;
-        if (percentage <= 100.0) return percentage;
-        double overage = percentage - 100.0;
-        return Math.max(0.0, 100.0 - overage);
+    int computeSleepScore(Sleep sleep) {
+        int durationScore = computeSleepDurationScore(sleep.getDurationMinutes());
+        int qualityScore = sleep.getSleepQuality();
+
+        return (int) Math.round(0.60 * durationScore + 0.40 * qualityScore);
     }
 
-    private int nullSafe(Integer v) {
-        return v == null ? 0 : v;
-    }
-    private double nullSafeDouble(Double v) {
-        return v == null ? 0.0 : v;
+    private int computeSleepDurationScore(Integer durationMinutes) {
+        if (durationMinutes == null || durationMinutes <= 0) {
+            return 0;
+        }
+        int d = durationMinutes;
+
+        if (d >= SLEEP_8H) {
+            return 100;
+        } else if (d >= SLEEP_7H) {
+            return (int) Math.round(85 + (d - SLEEP_7H) * (100.0 - 85.0) / (SLEEP_8H - SLEEP_7H));
+        } else if (d >= SLEEP_6H) {
+            return (int) Math.round(60 + (d - SLEEP_6H) * (85.0 - 60.0) / (SLEEP_7H - SLEEP_6H));
+        } else if (d >= SLEEP_5H) {
+            return (int) Math.round(30 + (d - SLEEP_5H) * (60.0 - 30.0) / (SLEEP_6H - SLEEP_5H));
+        } else {
+            return (int) Math.round((d / (double) SLEEP_5H) * 30);
+        }
     }
 
-    private ReadinessScoreResponse mapToResponse(ReadinessScore score) {
+    int computeRecoveryScore(Recovery recovery) {
+        int soreness = nullSafe(recovery.getSorenessLevel());
+        int fatigue = nullSafe(recovery.getFatigueLevel());
+        int stress = nullSafe(recovery.getStressLevel());
+        int hydration = nullSafe(recovery.getHydrationLevel());
+
+        double avg = ((10 - soreness) + (10 - fatigue) + (10 - stress) + hydration) / 4.0;
+        return (int) Math.round(avg * 10);
+    }
+
+    int computeTrainingLoadScore(List<CompletedRun> runs) {
+        double totalLoad = 0.0;
+        for (CompletedRun run : runs) {
+            double minutes = run.getDurationSeconds() / 60.0;
+            int rpe = run.getRpe() != null ? run.getRpe() : DEFAULT_RPE;
+            totalLoad += minutes * (rpe / 10.0);
+        }
+        double avgDailyLoad = totalLoad / 7.0;
+
+        return mapLoadToScore(avgDailyLoad);
+    }
+
+    private int mapLoadToScore(double avgDailyLoad) {
+        if (avgDailyLoad <= 10) {
+            return (int) Math.round(100 - (avgDailyLoad / 10.0) * (100 - 85));
+        } else if (avgDailyLoad <= 25) {
+            return (int) Math.round(85 - ((avgDailyLoad - 10) / 15.0) * (85 - 65));
+        } else if (avgDailyLoad <= 40) {
+            return (int) Math.round(65 - ((avgDailyLoad - 25) / 15.0) * (65 - 40));
+        } else if (avgDailyLoad <= 60) {
+            return (int) Math.round(40 - ((avgDailyLoad - 40) / 20.0) * (40 - 15));
+        } else {
+            int score = (int) Math.round(15 - ((avgDailyLoad - 60) / 20.0) * 15);
+            return Math.max(score, 0);
+        }
+    }
+
+    private int nullSafe(Integer value) {
+        return value != null ? value : 5;
+    }
+
+    private ReadinessScoreResponse mapToAvailableResponse(ReadinessScore score) {
         return ReadinessScoreResponse.builder()
+                .status(ReadinessStatus.AVAILABLE)
                 .date(score.getDate())
-                .effortScore(score.getEffortScore())
-                .recoveryScore(score.getRecoveryScore())
-                .nutritionScore(score.getNutritionScore())
                 .totalScore(score.getTotalScore())
-                .notes(score.getNotes())
+                .sleepScore(score.getSleepScore())
+                .recoveryScore(score.getRecoveryScore())
+                .trainingLoadScore(score.getTrainingLoadScore())
                 .build();
     }
 }

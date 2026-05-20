@@ -11,6 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/readiness")
@@ -19,22 +20,17 @@ public class ReadinessScoreController {
 
     private final ReadinessScoreService readinessScoreService;
 
-    @PostMapping("/calculate")
-    public ResponseEntity<ReadinessResponse> calculate(
-            @AuthenticationPrincipal UserDetailsImpl userDetails,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-
-        LocalDate effectiveDate = (date != null) ? date : LocalDate.now();
-        ReadinessResponse response = readinessScoreService.calculateAndSave(userDetails.getId(), effectiveDate);
+    @GetMapping("/today")
+    public ResponseEntity<ReadinessScoreResponse> getTodayScore(
+            @AuthenticationPrincipal UserDetailsImpl userDetails) {
+        ReadinessScoreResponse response = readinessScoreService.getTodayReadinessScore(userDetails.getId());
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/date/{date}")
-    public ResponseEntity<ReadinessResponse> getReadinessScore(
-            @AuthenticationPrincipal UserDetailsImpl userDetails,
-            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-
-        ReadinessResponse response = readinessScoreService.getSavedScore(userDetails.getId(), date);
+    @GetMapping("/history")
+    public ResponseEntity<List<ReadinessScoreResponse>> getHistory(
+            @AuthenticationPrincipal UserDetailsImpl userDetails) {
+        List<ReadinessScoreResponse> response = readinessScoreService.getHistory(userDetails.getId());
         return ResponseEntity.ok(response);
     }
 }

@@ -1,41 +1,139 @@
-import { Component, Input, computed } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CompletedRun } from '../../models/completed-run.model';
-import { parseUtcDate } from '../../utils/date-utils';
+import { catchError, finalize, of } from 'rxjs';
+
+import { ReadinessService } from '../../services/readiness.service';
+import { MissingRequirement, ReadinessScore } from '../../models/readiness.model';
+
+interface Recommendation {
+  title: string;
+  message: string;
+}
 
 @Component({
   selector: 'app-readiness-widget',
   imports: [CommonModule],
   templateUrl: './readiness-widget.html',
 })
-export class ReadinessWidget {
-  @Input() recentRuns: CompletedRun[] = [];
+export class ReadinessWidget implements OnInit {
+  private readonly readinessService = inject(ReadinessService);
 
-  protected readonly weekSummary = computed(() => {
-    const cutoff = new Date();
-    cutoff.setHours(0, 0, 0, 0);
-    cutoff.setDate(cutoff.getDate() - 6);
+  protected readonly loading = signal<boolean>(true);
+  protected readonly readiness = signal<ReadinessScore | null>(null);
+  protected readonly loadError = signal<boolean>(false);
 
-    const eligible = this.recentRuns.filter(r => {
-      const started = parseUtcDate(r.startedAt);
-      return started >= cutoff;
-    });
+  protected readonly isAvailable = computed(
+    () => this.readiness()?.status === 'AVAILABLE',
+  );
 
-    const totalMeters = eligible.reduce((s, r) => s + r.distanceMeters, 0);
-    const totalSeconds = eligible.reduce((s, r) => s + r.durationSeconds, 0);
-
-    return {
-      runCount: eligible.length,
-      totalKm: Math.round(totalMeters / 100) / 10,
-      totalDurationSec: totalSeconds,
-    };
+  protected readonly missingMessages = computed<string[]>(() => {
+    const reqs = this.readiness()?.missingRequirements ?? [];
+    return reqs.map(r => this.missingMessage(r));
   });
 
-  protected formatDuration(seconds: number): string {
-    if (!seconds || seconds <= 0) return '—';
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    if (h === 0) return `${m}m`;
-    return `${h}h ${String(m).padStart(2, '0')}m`;
+  protected readonly recommendation = computed<Recommendation | null>(() => {
+    const r = this.readiness();
+    if (!r || r.status !== 'AVAILABLE' || r.totalScore === null) return null;
+    return this.recommendationFor(r.totalScore);
+  });
+
+  ngOnInit(): void {
+    this.fetchReadiness();
+  }
+
+  protected fetchReadiness(): void {
+    this.loading.set(true);
+    this.loadError.set(false);
+    this.readinessService.getToday()
+      .pipe(
+        catchError(() => {
+          this.loadError.set(true);
+          return of<ReadinessScore | null>(null);
+        }),
+        finalize(() => this.loading.set(false)),
+      )
+      .subscribe(r => this.readiness.set(r));
+  }
+
+  protected scoreColor(score: number | null): string {
+    if (score === null) return 'text-mc-text-faint';
+    if (score >= 85) return 'text-emerald-400';
+    if (score >= 70) return 'text-mc-accent-soft';
+    if (score >= 55) return 'text-mc-accent';
+    if (score >= 40) return 'text-amber-400';
+    return 'text-red-400';
+  }
+
+  protected scoreRingColor(score: number | null): string {
+    if (score === null) return '#5C6370';
+    if (score >= 85) return '#34D399';
+    if (score >= 70) return '#FF9A4D';
+    if (score >= 55) return '#FF7A1A';
+    if (score >= 40) return '#FBBF24';
+    return '#F87171';
+  }
+
+  protected ringDashArray(score: number | null): string {
+    const circumference = 2 * Math.PI * 52; // radius 52
+    const value = score ?? 0;
+    const filled = (value / 100) * circumference;
+    return `${filled} ${circumference}`;
+  }
+
+  protected barWidth(score: number | null): string {
+    return `${score ?? 0}%`;
+  }
+
+  protected barColor(score: number | null): string {
+    if (score === null) return 'bg-mc-muted';
+    if (score >= 85) return 'bg-emerald-400';
+    if (score >= 70) return 'bg-mc-accent-soft';
+    if (score >= 55) return 'bg-mc-accent';
+    if (score >= 40) return 'bg-amber-400';
+    return 'bg-red-400';
+  }
+
+  private missingMessage(req: MissingRequirement): string {
+    switch (req) {
+      case 'SLEEP_NOT_LOGGED_TODAY':
+        return 'Log your sleep for last night';
+      case 'RECOVERY_NOT_LOGGED_TODAY':
+        return "Log today's recovery";
+      case 'NO_RUNS_IN_LAST_7_DAYS':
+        return 'Log at least one run from the past 7 days';
+      default:
+        return req;
+    }
+  }
+
+  private recommendationFor(score: number): Recommendation {
+    if (score >= 85) {
+      return {
+        title: 'Go hard',
+        message: 'Your body is primed for quality training. Great day for intervals or a long run.',
+      };
+    }
+    if (score >= 70) {
+      return {
+        title: 'Solid day',
+        message: 'Stick to your plan. Steady training is appropriate today.',
+      };
+    }
+    if (score >= 55) {
+      return {
+        title: 'Easy day',
+        message: "Recovery isn't complete. Keep it conversational and avoid hard efforts.",
+      };
+    }
+    if (score >= 40) {
+      return {
+        title: 'Active recovery',
+        message: 'Light jog, walk, or mobility work only. Avoid intensity today.',
+      };
+    }
+    return {
+      title: 'Rest',
+      message: 'Take a full rest day. Pushing through now risks injury or illness.',
+    };
   }
 }
