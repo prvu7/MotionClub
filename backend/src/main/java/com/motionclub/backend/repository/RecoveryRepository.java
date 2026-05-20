@@ -12,4 +12,5 @@ import java.util.Optional;
 public interface RecoveryRepository extends JpaRepository<Recovery, Long> {
     List<Recovery> findAllByRunnerProfileIdOrderByDateDesc(Long runnerProfileId);
     Optional<Recovery> findByRunnerProfileIdAndDate(Long runnerProfileId, LocalDate date);
+    List<Recovery> findAllByRunnerProfileIdAndDateBetweenOrderByDateAsc(Long runnerProfileId, LocalDate startDate, LocalDate endDate);
 }

@@ -1,1 +1,191 @@
-<p>recovery works!</p>
+<div class="min-h-screen bg-mc-bg text-mc-text">
+  <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Recovery</h1>
+        <p class="mt-1 text-sm text-mc-text-faint">{{ selectedDateLabel() }}</p>
+      </div>
+
+      <app-date-picker
+        [value]="selectedDate()"
+        [max]="today"
+        align="right"
+        (valueChange)="onDateChange($event)">
+      </app-date-picker>
+    </div>
+
+    @if (loading()) {
+      <div class="rounded-mc bg-mc-surface p-8 text-center text-mc-text-faint ring-1 ring-mc-border">
+        <i class="ti ti-loader-2 animate-spin text-2xl"></i>
+        <p class="mt-2 text-sm">Loading…</p>
+      </div>
+    }
+
+    @if (!loading()) {
+      @if (dayLog()) {
+        <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-medium uppercase tracking-wide text-mc-accent">Recovery Score</p>
+              <p class="mt-2 text-4xl font-semibold sm:text-5xl" [class]="scoreTint(overallScore())">
+                {{ overallScore() }}<span class="text-xl text-mc-text-faint">/100</span>
+              </p>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="button" (click)="openEditModal()" class="rounded-mc bg-mc-bg p-2 text-mc-text-faint ring-1 ring-mc-border hover:text-mc-text hover:ring-mc-accent transition">
+                <i class="ti ti-pencil text-lg"></i>
+              </button>
+              <button type="button" (click)="deleteLog()" class="rounded-mc bg-mc-bg p-2 text-mc-text-faint ring-1 ring-mc-border hover:text-rose-400 hover:ring-rose-400/40 transition">
+                <i class="ti ti-trash text-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div class="rounded-mc bg-mc-bg p-3 ring-1 ring-mc-border">
+              <p class="text-xs font-medium uppercase tracking-wide text-mc-text-faint">Soreness</p>
+              <p class="mt-1 text-lg font-semibold">{{ dayLog()!.sorenessLevel }}/10</p>
+            </div>
+            <div class="rounded-mc bg-mc-bg p-3 ring-1 ring-mc-border">
+              <p class="text-xs font-medium uppercase tracking-wide text-mc-text-faint">Fatigue</p>
+              <p class="mt-1 text-lg font-semibold">{{ dayLog()!.fatigueLevel }}/10</p>
+            </div>
+            <div class="rounded-mc bg-mc-bg p-3 ring-1 ring-mc-border">
+              <p class="text-xs font-medium uppercase tracking-wide text-mc-text-faint">Stress</p>
+              <p class="mt-1 text-lg font-semibold">{{ dayLog()!.stressLevel }}/10</p>
+            </div>
+            <div class="rounded-mc bg-mc-bg p-3 ring-1 ring-mc-border">
+              <p class="text-xs font-medium uppercase tracking-wide text-mc-text-faint">Hydration</p>
+              <p class="mt-1 text-lg font-semibold">{{ dayLog()!.hydrationLevel }}/10</p>
+            </div>
+          </div>
+
+          @if (dayLog()!.recoveryMethod || dayLog()!.notes) {
+            <div class="mt-6 space-y-4">
+              @if (dayLog()!.recoveryMethod) {
+                <div>
+                  <p class="text-xs font-medium uppercase tracking-wide text-mc-text-faint">Protocol Used</p>
+                  <p class="mt-1 text-sm">{{ dayLog()!.recoveryMethod }}</p>
+                </div>
+              }
+              @if (dayLog()!.notes) {
+                <div class="rounded-mc bg-mc-bg p-4 ring-1 ring-mc-border">
+                  <p class="text-xs font-medium uppercase tracking-wide text-mc-text-faint">Notes</p>
+                  <p class="mt-1 text-sm whitespace-pre-wrap">{{ dayLog()!.notes }}</p>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      } @else if (logFormOpen()) {
+        <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Log recovery for {{ selectedDateLabel() }}</h2>
+            <button type="button" (click)="cancelLogForm()" class="text-mc-text-faint hover:text-mc-text transition">
+              <i class="ti ti-x text-xl"></i>
+            </button>
+          </div>
+
+          <ng-container *ngTemplateOutlet="recoveryFormFields"></ng-container>
+
+          @if (formError()) {
+            <p class="mt-3 text-sm text-rose-400">{{ formError() }}</p>
+          }
+
+          <div class="mt-5 flex justify-end gap-2">
+            <button type="button" (click)="cancelLogForm()" class="rounded-mc px-4 py-2 text-sm font-medium text-mc-text-faint hover:text-mc-text transition">Cancel</button>
+            <button type="button" (click)="saveLog()" [disabled]="saving()" class="rounded-mc bg-mc-accent px-4 py-2 text-sm font-semibold text-mc-bg hover:opacity-90 disabled:opacity-50 transition">
+              {{ saving() ? 'Saving…' : 'Save log' }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="rounded-mc bg-mc-surface p-8 text-center ring-1 ring-mc-border">
+          <i class="ti ti-heartbeat text-4xl text-mc-accent"></i>
+          <p class="mt-3 text-lg font-medium">No recovery logged for {{ selectedDateLabel() }}</p>
+          <p class="mt-1 text-sm text-mc-text-faint">Track how your body is responding to training.</p>
+          <button type="button" (click)="openLogForm()" class="mt-5 inline-flex items-center gap-2 rounded-mc bg-mc-accent px-5 py-2.5 text-sm font-semibold text-mc-bg hover:opacity-90 transition">
+            <i class="ti ti-plus"></i> Log recovery
+          </button>
+        </div>
+      }
+    }
+
+    @if (editingLog()) {
+      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" (click)="cancelEdit()">
+        <div class="w-full max-w-lg rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border" (click)="$event.stopPropagation()">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Edit recovery log</h2>
+            <button type="button" (click)="cancelEdit()" class="text-mc-text-faint hover:text-mc-text transition">
+              <i class="ti ti-x text-xl"></i>
+            </button>
+          </div>
+
+          <ng-container *ngTemplateOutlet="recoveryFormFields"></ng-container>
+
+          <div class="mt-5 flex justify-end gap-2">
+            <button type="button" (click)="cancelEdit()" class="rounded-mc px-4 py-2 text-sm font-medium text-mc-text-faint hover:text-mc-text transition">Cancel</button>
+            <button type="button" (click)="saveEdit()" [disabled]="saving()" class="rounded-mc bg-mc-accent px-4 py-2 text-sm font-semibold text-mc-bg hover:opacity-90 disabled:opacity-50 transition">
+              {{ saving() ? 'Saving…' : 'Save changes' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>
+
+<ng-template #recoveryFormFields>
+  <div class="space-y-5">
+    
+    <div class="space-y-4 rounded-mc bg-mc-bg p-4 ring-1 ring-mc-border">
+      
+      <div>
+        <div class="mb-1.5 flex justify-between text-sm">
+          <label class="font-medium">Soreness <span class="text-xs font-normal text-mc-text-faint">(1 = Fresh, 10 = Very sore)</span></label>
+          <span class="font-semibold">{{ form().sorenessLevel }}</span>
+        </div>
+        <input type="range" min="1" max="10" step="1" [ngModel]="form().sorenessLevel" (ngModelChange)="patchForm('sorenessLevel', +$event)" class="w-full accent-mc-accent" />
+      </div>
+
+      <div>
+        <div class="mb-1.5 flex justify-between text-sm">
+          <label class="font-medium">Fatigue <span class="text-xs font-normal text-mc-text-faint">(1 = Energized, 10 = Exhausted)</span></label>
+          <span class="font-semibold">{{ form().fatigueLevel }}</span>
+        </div>
+        <input type="range" min="1" max="10" step="1" [ngModel]="form().fatigueLevel" (ngModelChange)="patchForm('fatigueLevel', +$event)" class="w-full accent-mc-accent" />
+      </div>
+
+      <div>
+        <div class="mb-1.5 flex justify-between text-sm">
+          <label class="font-medium">Stress <span class="text-xs font-normal text-mc-text-faint">(1 = Relaxed, 10 = High stress)</span></label>
+          <span class="font-semibold">{{ form().stressLevel }}</span>
+        </div>
+        <input type="range" min="1" max="10" step="1" [ngModel]="form().stressLevel" (ngModelChange)="patchForm('stressLevel', +$event)" class="w-full accent-mc-accent" />
+      </div>
+
+      <div class="pt-2 border-t border-mc-border">
+        <div class="mb-1.5 flex justify-between text-sm">
+          <label class="font-medium text-blue-400">Hydration <span class="text-xs font-normal text-mc-text-faint">(1 = Dehydrated, 10 = Optimal)</span></label>
+          <span class="font-semibold">{{ form().hydrationLevel }}</span>
+        </div>
+        <input type="range" min="1" max="10" step="1" [ngModel]="form().hydrationLevel" (ngModelChange)="patchForm('hydrationLevel', +$event)" class="w-full accent-blue-500" />
+      </div>
+
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-mc-text-faint">Recovery Method (Optional)</label>
+      <input type="text" [ngModel]="form().recoveryMethod" (ngModelChange)="patchForm('recoveryMethod', $event)" placeholder="e.g., Ice bath, Stretching, Massage" class="w-full rounded-mc bg-mc-bg px-3 py-2 text-sm ring-1 ring-mc-border focus:ring-mc-accent outline-none transition" />
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-mc-text-faint">Notes (Optional)</label>
+      <textarea rows="2" [ngModel]="form().notes" (ngModelChange)="patchForm('notes', $event)" placeholder="Any specific niggles or thoughts?" class="w-full resize-none rounded-mc bg-mc-bg px-3 py-2 text-sm ring-1 ring-mc-border focus:ring-mc-accent outline-none transition"></textarea>
+    </div>
+
+  </div>
+</ng-template>

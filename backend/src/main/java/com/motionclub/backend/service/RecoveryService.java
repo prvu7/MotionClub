@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -55,6 +56,57 @@ public class RecoveryService {
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public RecoveryResponse getRecoveryByDate(Long userId, LocalDate date) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Profile not found."));
+
+        return recoveryRepository.findByRunnerProfileIdAndDate(profile.getId(), date)
+                .map(this::mapToResponse)
+                .orElse(null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<RecoveryResponse> getRecoveryByDateRange(Long userId, LocalDate startDate, LocalDate endDate) {
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Profile not found."));
+
+        return recoveryRepository.findAllByRunnerProfileIdAndDateBetweenOrderByDateAsc(profile.getId(), startDate, endDate)
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public RecoveryResponse updateRecovery(Long userId, Long recoveryId, RecoveryRequest request) {
+        Recovery recovery = recoveryRepository.findById(recoveryId)
+                .orElseThrow(() -> new RuntimeException("Recovery log not found."));
+
+        if (!recovery.getRunnerProfile().getUser().getId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        recovery.setSorenessLevel(request.getSorenessLevel());
+        recovery.setFatigueLevel(request.getFatigueLevel());
+        recovery.setStressLevel(request.getStressLevel());
+        recovery.setHydrationLevel(request.getHydrationLevel());
+        recovery.setRecoveryMethod(request.getRecoveryMethod());
+        recovery.setNotes(request.getNotes());
+
+        return mapToResponse(recoveryRepository.save(recovery));
+    }
+
+    @Transactional
+    public void deleteRecovery(Long userId, Long recoveryId) {
+        Recovery recovery = recoveryRepository.findById(recoveryId)
+                .orElseThrow(() -> new RuntimeException("Recovery log not found."));
+
+        if (!recovery.getRunnerProfile().getUser().getId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+        recoveryRepository.delete(recovery);
     }
 
     private RecoveryResponse mapToResponse(Recovery recovery) {
