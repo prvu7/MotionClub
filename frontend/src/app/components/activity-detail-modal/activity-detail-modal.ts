@@ -2,17 +2,11 @@ import { Component, EventEmitter, Input, OnInit, Output, computed, inject, signa
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { catchError, finalize, of } from 'rxjs';
-import {
-  CompletedRun,
-  CompletedRunUpdateRequest,
-} from '../../models/completed-run.model';
+import { CompletedRun, CompletedRunUpdateRequest } from '../../models/completed-run.model';
 import { CompletedRunService } from '../../services/completed-run.service';
-import {
-  RUN_TYPES,
-  RUN_TYPE_LABELS,
-  RunType,
-} from '../../models/planned-run.model';
+import { RUN_TYPES, RUN_TYPE_LABELS, RunType } from '../../models/planned-run.model';
 import { parseUtcDate } from '../../utils/date-utils';
+import { RoutePreview } from '../route-preview/route-preview';
 
 interface EditState {
   runType: RunType | null;
@@ -22,7 +16,7 @@ interface EditState {
 
 @Component({
   selector: 'app-activity-detail-modal',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RoutePreview],
   templateUrl: './activity-detail-modal.html',
 })
 export class ActivityDetailModal implements OnInit {
@@ -178,11 +172,25 @@ export class ActivityDetailModal implements OnInit {
     return `${m}m ${String(s).padStart(2, '0')}s`;
   }
 
-  protected formatPace(secondsPerKm: number): string {
+  protected formatPace(secondsPerKm: number | null): string {
     if (!secondsPerKm || secondsPerKm <= 0) return '—';
     const m = Math.floor(secondsPerKm / 60);
     const s = secondsPerKm % 60;
     return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  protected elevationLine(): string | null {
+    const r = this.run();
+    if (!r) return null;
+    const gain = r.elevationGainMeters;
+    const high = r.elevHighMeters;
+    const low = r.elevLowMeters;
+    const hasGain = gain !== null && gain > 0;
+    const hasRange = high !== null && low !== null;
+    if (!hasGain && !hasRange) return null;
+    if (hasGain && hasRange) return `+${gain}m  ·  ${low}–${high}m`;
+    if (hasGain) return `+${gain}m`;
+    return `${low}–${high}m`;
   }
 
   private extractError(e: any, fallback: string): string {

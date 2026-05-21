@@ -8,6 +8,11 @@
         @if (run(); as r) {
           <p class="text-xs text-mc-text-faint">{{ formatDateTime(r.startedAt) }}</p>
           <h2 class="mt-1 text-lg font-semibold text-mc-text break-words">{{ r.name }}</h2>
+          @if (r.manual) {
+            <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-mc-surface-2 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-mc-text-dim">
+              <i class="ti ti-keyboard text-[11px]"></i> Manual entry
+            </span>
+          }
         } @else {
           <h2 class="text-lg font-semibold text-mc-text">Activity details</h2>
         }
@@ -31,8 +36,18 @@
       </div>
     } @else if (run(); as r) {
 
-      <!-- Stats grid (read-only) -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <!-- Route preview map (only when polyline is present) -->
+      @if (r.mapPolyline) {
+        <div class="rounded-mc bg-mc-surface-2 p-3 mb-4">
+          <p class="text-[10px] uppercase tracking-wide text-mc-text-faint mb-2">Route</p>
+          <div class="flex items-center justify-center text-mc-accent">
+            <app-route-preview [polyline]="r.mapPolyline" [width]="520" [height]="180" />
+          </div>
+        </div>
+      }
+
+      <!-- Primary stats grid (always shown - distance/time/pace are required fields) -->
+      <div class="grid grid-cols-3 gap-3">
         <div class="rounded-mc bg-mc-surface-2 p-3">
           <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Distance</p>
           <p class="mt-1 text-xl font-semibold text-mc-text">
@@ -49,13 +64,22 @@
             {{ formatPace(r.avgPaceSecondsPerKm) }}<span class="text-sm text-mc-text-dim ml-1">/km</span>
           </p>
         </div>
+      </div>
 
-        @if (r.elevationGainMeters !== null) {
+      <!-- Secondary stats grid (conditional rendering) -->
+      <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3">
+        @if (r.maxPaceSecondsPerKm !== null) {
+          <div class="rounded-mc bg-mc-surface-2 p-3">
+            <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Best pace</p>
+            <p class="mt-1 text-xl font-semibold text-mc-text">
+              {{ formatPace(r.maxPaceSecondsPerKm) }}<span class="text-sm text-mc-text-dim ml-1">/km</span>
+            </p>
+          </div>
+        }
+        @if (elevationLine(); as elev) {
           <div class="rounded-mc bg-mc-surface-2 p-3">
             <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Elevation</p>
-            <p class="mt-1 text-xl font-semibold text-mc-text">
-              {{ r.elevationGainMeters }}<span class="text-sm text-mc-text-dim ml-1">m</span>
-            </p>
+            <p class="mt-1 text-base font-semibold text-mc-text">{{ elev }}</p>
           </div>
         }
         @if (r.avgHr !== null) {
@@ -67,12 +91,6 @@
                 <span class="text-xs text-mc-text-faint ml-2">max {{ r.maxHr }}</span>
               }
             </p>
-          </div>
-        }
-        @if (r.calories !== null) {
-          <div class="rounded-mc bg-mc-surface-2 p-3">
-            <p class="text-[10px] uppercase tracking-wide text-mc-text-faint">Calories</p>
-            <p class="mt-1 text-xl font-semibold text-mc-text">{{ r.calories }}</p>
           </div>
         }
       </div>
@@ -151,7 +169,7 @@
       </div>
 
       @if (formError()) {
-        <p class="mt-3 text-sm text-rose-400">{{ formError() }}</p>
+        <p class="mt-4 text-sm text-rose-400">{{ formError() }}</p>
       }
 
       <!-- Actions -->

@@ -48,8 +48,7 @@ public class CompletedRunService {
     }
 
     @Transactional
-    public CompletedRunResponse update(Long userId, Long completedRunId,
-                                       CompletedRunUpdateRequest request) {
+    public CompletedRunResponse update(Long userId, Long completedRunId, CompletedRunUpdateRequest request) {
         RunnerProfile runner = getRunnerProfile(userId);
 
         CompletedRun completedRun = completedRunRepository
@@ -90,10 +89,14 @@ public class CompletedRunService {
                 .distanceMeters(run.getDistanceMeters())
                 .durationSeconds(run.getDurationSeconds())
                 .avgPaceSecondsPerKm(run.getAvgPaceSecondsPerKm())
+                .maxPaceSecondsPerKm(run.getMaxPaceSecondsPerKm())
                 .elevationGainMeters(run.getElevationGainMeters())
+                .elevHighMeters(run.getElevHighMeters())
+                .elevLowMeters(run.getElevLowMeters())
                 .avgHr(run.getAvgHr())
                 .maxHr(run.getMaxHr())
-                .calories(run.getCalories())
+                .mapPolyline(run.getMapPolyline())
+                .manual(run.getManual())
                 .rpe(run.getRpe())
                 .notes(run.getNotes())
                 .importedAt(run.getImportedAt())

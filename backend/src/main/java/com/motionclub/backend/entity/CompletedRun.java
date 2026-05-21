@@ -49,6 +49,15 @@ public class CompletedRun {
     @Column(name = "avg_pace_seconds_per_km", nullable = false)
     private Integer avgPaceSecondsPerKm;
 
+    @Column(name = "max_pace_seconds_per_km", nullable = false)
+    private Integer maxPaceSecondsPerKm;
+
+    @Column(name = "elev_high_meters")
+    private Integer elevHighMeters;
+
+    @Column(name = "elev_low_meters")
+    private Integer elevLowMeters;
+
     @Column(name = "elevation_gain_meters")
     private Integer elevationGainMeters;
 
@@ -58,7 +67,12 @@ public class CompletedRun {
     @Column(name = "max_hr")
     private Integer maxHr;
 
-    private Integer calories;
+    @Column(name = "map_polyline", columnDefinition = "TEXT")
+    private String mapPolyline;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean manual = false;
 
     private Integer rpe;
 

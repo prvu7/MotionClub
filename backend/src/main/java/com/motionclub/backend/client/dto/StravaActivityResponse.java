@@ -34,8 +34,17 @@ public class StravaActivityResponse {
     @JsonProperty("average_speed")
     private Double averageSpeed;
 
+    @JsonProperty("max_speed")
+    private Double maxSpeed;
+
     @JsonProperty("total_elevation_gain")
     private Double totalElevationGain;
+
+    @JsonProperty("elev_high")
+    private Double elevHigh;
+
+    @JsonProperty("elev_low")
+    private Double elevLow;
 
     @JsonProperty("average_heartrate")
     private Double averageHeartRate;
@@ -43,5 +52,15 @@ public class StravaActivityResponse {
     @JsonProperty("max_heartrate")
     private Double maxHeartRate;
 
-    private Double calories;
+    private Boolean manual;
+    private MapSummary map;
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class MapSummary {
+        @JsonProperty("summary_polyline")
+        private String summaryPolyline;
+    }
 }

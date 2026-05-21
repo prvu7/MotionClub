@@ -17,10 +17,14 @@ public class CompletedRunResponse {
     private Integer distanceMeters;
     private Integer durationSeconds;
     private Integer avgPaceSecondsPerKm;
+    private Integer maxPaceSecondsPerKm;
     private Integer elevationGainMeters;
+    private Integer elevHighMeters;
+    private Integer elevLowMeters;
     private Integer avgHr;
     private Integer maxHr;
-    private Integer calories;
+    private String mapPolyline;
+    private Boolean manual;
     private Integer rpe;
     private String notes;
     private LocalDateTime importedAt;

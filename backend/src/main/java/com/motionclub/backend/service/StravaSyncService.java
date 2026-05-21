@@ -157,6 +157,7 @@ public class StravaSyncService {
     }
 
     private CompletedRun buildCompletedRun(RunnerProfile runner, StravaActivityResponse activity) {
+        String polyline = activity.getMap() == null ? null : activity.getMap().getSummaryPolyline();
         return CompletedRun.builder()
                 .runnerProfile(runner)
                 .stravaActivityId(activity.getId())
@@ -164,11 +165,15 @@ public class StravaSyncService {
                 .startedAt(toUtcLocalDateTime(activity.getStartDate()))
                 .distanceMeters(roundOrZero(activity.getDistance()))
                 .durationSeconds(activity.getMovingTime() == null ? 0 : activity.getMovingTime())
-                .avgPaceSecondsPerKm(computePaceSecondsPerKm(activity.getAverageSpeed()))
+                .avgPaceSecondsPerKm(computePaceOrZero(activity.getAverageSpeed()))
+                .maxPaceSecondsPerKm(computePaceSecondsPerKm(activity.getMaxSpeed()))
                 .elevationGainMeters(roundOrNull(activity.getTotalElevationGain()))
+                .elevHighMeters(roundOrNull(activity.getElevHigh()))
+                .elevLowMeters(roundOrNull(activity.getElevLow()))
                 .avgHr(roundOrNull(activity.getAverageHeartRate()))
                 .maxHr(roundOrNull(activity.getMaxHeartRate()))
-                .calories(roundOrNull(activity.getCalories()))
+                .mapPolyline(polyline == null || polyline.isBlank() ? null : polyline)
+                .manual(Boolean.TRUE.equals(activity.getManual()))
                 // runType, rpe, notes left null - user fills in post-import.
                 .build();
     }
@@ -184,11 +189,14 @@ public class StravaSyncService {
         return instant.atZone(ZoneOffset.UTC).toLocalDateTime();
     }
 
-    private Integer computePaceSecondsPerKm(Double avgSpeedMps) {
-        if (avgSpeedMps == null || avgSpeedMps <= 0.0) {
-            return 0;
-        }
-        return (int) Math.round(1000.0 / avgSpeedMps);
+    private Integer computePaceSecondsPerKm(Double speedMps) {
+        if (speedMps == null || speedMps <= 0.0) return null;
+        return (int) Math.round(1000.0 / speedMps);
+    }
+
+    private int computePaceOrZero(Double speedMps) {
+        Integer pace = computePaceSecondsPerKm(speedMps);
+        return pace == null ? 0 : pace;
     }
 
     private Integer roundOrNull(Double value) {
