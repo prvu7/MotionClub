@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { Auth } from '../../services/auth.service';
 import { StreakService } from '../../services/streak.service';
-import { catchError, of } from 'rxjs';
 
 @Component({
   selector: 'app-navbar',
@@ -17,8 +16,10 @@ export class Navbar implements OnInit {
   private readonly streakService = inject(StreakService);
 
   protected readonly dropdownOpen = signal(false);
-  protected readonly streakCount = signal<number>(0);
   protected readonly currentUser = this.auth.currentUser;
+  protected readonly streakCount = computed(
+    () => this.streakService.streak()?.currentStreak ?? 0,
+  );
 
   protected readonly userInitials = computed(() => {
     const user = this.currentUser();
@@ -29,15 +30,7 @@ export class Navbar implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadStreak();
-  }
- 
-  private loadStreak(): void {
-    this.streakService.getStreak()
-      .pipe(catchError(() => of(null)))
-      .subscribe(s => {
-        if (s) this.streakCount.set(s.currentStreak);
-      });
+    this.streakService.refresh();
   }
 
   toggleDropdown(event: MouseEvent): void {

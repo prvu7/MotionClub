@@ -1,5 +1,6 @@
 package com.motionclub.backend.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -18,5 +19,6 @@ public class StreakResponse {
     private boolean nutritionLogged;
     private boolean sleepLogged;
     private boolean doseLogged;
+    @JsonProperty("isTodayCompleted")
     private boolean isTodayCompleted;
 }

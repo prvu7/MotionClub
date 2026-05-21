@@ -1,13 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Sleep, SleepRequest } from '../models/sleep.model';
+import { StreakService } from './streak.service';
 
 @Injectable({ providedIn: 'root' })
 export class SleepService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/sleep`;
+  private readonly streakService = inject(StreakService);
 
   getHistory(): Observable<Sleep[]> {
     return this.http.get<Sleep[]>(this.baseUrl);
@@ -26,7 +28,7 @@ export class SleepService {
   }
 
   create(request: SleepRequest): Observable<Sleep> {
-    return this.http.post<Sleep>(this.baseUrl, request);
+    return this.http.post<Sleep>(this.baseUrl, request).pipe(tap(() => this.streakService.refresh()));
   }
 
   update(id: number, request: SleepRequest): Observable<Sleep> {

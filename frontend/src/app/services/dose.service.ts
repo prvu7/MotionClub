@@ -1,14 +1,16 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Dose, DoseActivity, DoseRequest, DoseWeekSummary } from '../models/dose.model';
+import { StreakService } from './streak.service';
 
 @Injectable({ providedIn: 'root' })
 export class DoseService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/dose`;
-
+  private readonly streakService = inject(StreakService);
+  
   getActivities(): Observable<DoseActivity[]> {
     return this.http.get<DoseActivity[]>(`${this.baseUrl}/activities`);
   }
@@ -22,7 +24,7 @@ export class DoseService {
   }
 
   create(request: DoseRequest): Observable<Dose> {
-    return this.http.post<Dose>(this.baseUrl, request);
+    return this.http.post<Dose>(this.baseUrl, request).pipe(tap(() => this.streakService.refresh()));
   }
 
   update(id: number, request: DoseRequest): Observable<Dose> {

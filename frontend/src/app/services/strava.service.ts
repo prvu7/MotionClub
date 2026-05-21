@@ -2,17 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import {
-  StravaAuthorizeUrlResponse,
-  StravaConnectionStatus,
-  StravaSyncImportResponse,
-  StravaSyncPreviewResponse,
-} from '../models/strava.model';
+import { StravaAuthorizeUrlResponse, StravaConnectionStatus, StravaSyncImportResponse, StravaSyncPreviewResponse } from '../models/strava.model';
+import { StreakService } from './streak.service';
 
 @Injectable({ providedIn: 'root' })
 export class StravaService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/strava`;
+  private readonly streakService = inject(StreakService);
 
   getConnectionStatus(): Observable<StravaConnectionStatus> {
     return this.http.get<StravaConnectionStatus>(`${this.baseUrl}/connection-status`);
@@ -45,7 +42,7 @@ export class StravaService {
     return this.http.post<StravaSyncImportResponse>(
       `${this.baseUrl}/sync/import`,
       { stravaActivityIds },
-    );
+    ).pipe(tap(() => this.streakService.refresh()));
   }
 
   disconnect(): Observable<void> {

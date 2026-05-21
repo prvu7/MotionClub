@@ -1,13 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Meal, MealEstimateResponse, MealRequest, NutritionPlan, NutritionPlanRequest, NutritionSummary } from '../models/nutrition.model';
+import { StreakService } from './streak.service';
 
 @Injectable({ providedIn: 'root' })
 export class NutritionService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.apiUrl;
+  private readonly streakService = inject(StreakService);
 
   getDailySummary(date: string): Observable<NutritionSummary> {
     return this.http.get<NutritionSummary>(`${this.baseUrl}/nutrition/summary/${date}`);
@@ -26,7 +28,7 @@ export class NutritionService {
   }
 
   logMeal(request: MealRequest): Observable<Meal> {
-    return this.http.post<Meal>(`${this.baseUrl}/meals`, request);
+    return this.http.post<Meal>(`${this.baseUrl}/meals`, request).pipe(tap(() => this.streakService.refresh()));
   }
 
   updateMeal(mealId: number, request: MealRequest): Observable<Meal> {

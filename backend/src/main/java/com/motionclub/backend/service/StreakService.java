@@ -29,7 +29,6 @@ public class StreakService {
 
     @Transactional
     public void logActivity(Long runnerProfileId, LocalDate date, ActivityType activityType) {
-
         RunnerProfile runnerProfile = runnerProfileRepository.findById(runnerProfileId)
                 .orElseThrow(() -> new RuntimeException("Runner profile not found."));
 
@@ -72,7 +71,7 @@ public class StreakService {
         StreakLog streakLog = streakLogRepository.findByRunnerProfileIdAndLogDate(runnerProfile.getId(), today)
                 .orElseGet(StreakLog::new);
 
-        return mapToResponse(streak, streakLog);
+        return mapToResponse(streak, streakLog, today);
     }
 
     @Transactional(readOnly = true)
@@ -137,9 +136,16 @@ public class StreakService {
         streakRepository.save(streak);
     }
 
-    private StreakResponse mapToResponse(Streak streak, StreakLog streakLog) {
+    private int effectiveCurrentStreak(Streak streak, LocalDate today) {
+        LocalDate lastPerfect = streak.getLastPerfectDate();
+        if (lastPerfect == null) return 0;
+        if (lastPerfect.isBefore(today.minusDays(1))) return 0;
+        return streak.getCurrentStreak();
+    }
+
+    private StreakResponse mapToResponse(Streak streak, StreakLog streakLog, LocalDate today) {
         return StreakResponse.builder()
-                .currentStreak(streak.getCurrentStreak())
+                .currentStreak(effectiveCurrentStreak(streak, today))
                 .longestStreak(streak.getLongestStreak())
                 .totalPerfectDays(streak.getTotalPerfectDays())
                 .lastPerfectDate(streak.getLastPerfectDate())

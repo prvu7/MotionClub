@@ -1,5 +1,6 @@
 package com.motionclub.backend.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -12,5 +13,6 @@ import java.time.LocalDate;
 public class StreakCalendarDayResponse {
     private LocalDate date;
     private int loggedCount;
+    @JsonProperty("isPerfect")
     private boolean isPerfect;
 }
