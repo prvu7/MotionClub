@@ -24,8 +24,15 @@
       </div>
     }
 
+    @if (!loading() && error()) {
+      <div class="rounded-mc bg-mc-surface p-8 text-center ring-1 ring-mc-border">
+        <i class="ti ti-alert-circle text-red-400 text-2xl"></i>
+        <p class="mt-2 text-sm text-mc-text-dim">Couldn't load your sleep data. Please set up your Runner profile first.</p>
+      </div>
+}
+
     <!-- ============ MAIN CONTENT ============ -->
-    @if (!loading()) {
+    @if (!loading() && !error()) {
       @if (dayLog()) {
         <!-- Existing log view -->
         <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">

@@ -21,7 +21,7 @@
   @if (!loading() && loadError()) {
     <div class="py-6 text-center">
       <i class="ti ti-alert-circle text-red-400 text-2xl"></i>
-      <p class="mt-2 text-sm text-mc-text-dim">Couldn't load your readiness score.</p>
+      <p class="mt-2 text-sm text-mc-text-dim">Couldn't load your readiness score. Please set up your Runner profile first.</p>
       <button type="button"
               (click)="fetchReadiness()"
               class="mt-3 inline-flex items-center gap-1 rounded-mc bg-mc-surface-2 px-3 py-1.5 text-xs font-medium text-mc-text hover:bg-mc-muted transition-colors">

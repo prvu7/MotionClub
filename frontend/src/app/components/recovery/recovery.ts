@@ -32,6 +32,7 @@ export class RecoveryPage {
   protected readonly editingLog = signal<Recovery | null>(null);
   protected readonly saving = signal<boolean>(false);
   protected readonly formError = signal<string | null>(null);
+  protected readonly loadError = signal<boolean>(false);
 
   protected readonly form = signal<RecoveryFormState>(this.emptyForm());
 
@@ -161,12 +162,10 @@ export class RecoveryPage {
   }
 
   protected calculateScore(soreness: number, fatigue: number, stress: number, hydration: number): number {
-    // Invert bad metrics so 10 is good for math purposes: (11 - metric)
     const invSoreness = 11 - soreness;
     const invFatigue = 11 - fatigue;
     const invStress = 11 - stress;
     
-    // Max possible points is 40. 
     const total = invSoreness + invFatigue + invStress + hydration;
     return Math.round((total / 40) * 100);
   }
@@ -177,15 +176,19 @@ export class RecoveryPage {
     return 'text-rose-500';
   }
 
-  private refreshDay(): void {
-    this.loading.set(true);
-    this.recoveryService.getByDate(this.selectedDate())
-      .pipe(
-        catchError(() => of(null)),
-        finalize(() => this.loading.set(false))
-      )
-      .subscribe(log => this.dayLog.set(log));
-  }
+  protected refreshDay(): void {
+  this.loading.set(true);
+  this.loadError.set(false);
+  this.recoveryService.getByDate(this.selectedDate())
+    .pipe(
+      catchError(() => {
+        this.loadError.set(true);
+        return of(null);
+      }),
+      finalize(() => this.loading.set(false))
+    )
+    .subscribe(log => this.dayLog.set(log));
+}
 
   private emptyForm(): RecoveryFormState {
     return {

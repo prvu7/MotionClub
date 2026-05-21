@@ -22,7 +22,14 @@
       </div>
     }
 
-    @if (!loading()) {
+    @if (!loading() && loadError()) {
+  <div class="rounded-mc bg-mc-surface p-8 text-center ring-1 ring-mc-border">
+    <i class="ti ti-alert-circle text-red-400 text-2xl"></i>
+    <p class="mt-2 text-sm text-mc-text-dim">Couldn't load your recovery log. Please set up your Runner profile first.</p>
+  </div>
+}
+
+    @if (!loading() && !loadError()) {
       @if (dayLog()) {
         <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
           <div class="flex items-start justify-between gap-4">

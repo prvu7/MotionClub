@@ -15,7 +15,10 @@
   @if (loadingSummary()) {
     <div class="h-full flex items-center justify-center text-[13px] text-mc-text-dim py-10">Loading…</div>
   } @else if (errorSummary()) {
-    <div class="h-full flex items-center justify-center text-[13px] text-mc-text-dim py-10">Couldn't load nutrition summary</div>
+    <div class="py-6 text-center">
+      <i class="ti ti-alert-circle text-red-400 text-2xl"></i>
+      <p class="mt-2 text-sm text-mc-text-dim">Couldn't load your nutrition summary. Please set up your Runner profile first.</p>
+    </div>
   } @else if (!hasPlan()) {
     <!-- No plan effective on this date -->
     <div class="flex flex-col items-center justify-center text-center py-8 gap-3">

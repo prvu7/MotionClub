@@ -124,11 +124,11 @@ export class SleepPage implements OnInit {
 
   ngOnInit(): void {
     this.refreshAll();
+    this.error.set(false);
   }
 
   protected onDateChange(value: string): void {
     if (!value) return;
-    // Don't allow future dates — selecting today max
     if (value > this.today) value = this.today;
     this.selectedDate.set(value);
     this.logFormOpen.set(false);
@@ -280,13 +280,13 @@ export class SleepPage implements OnInit {
     return 'bg-rose-500/80';
   }
 
-  private refreshAll(): void {
+  protected refreshAll(): void {
     this.loading.set(true);
     this.error.set(false);
 
     forkJoin({
-      day: this.sleepService.getByDate(this.selectedDate()).pipe(catchError(() => of(null))),
-      week: this.sleepService.getLastWeek().pipe(catchError(() => of([] as Sleep[]))),
+      day: this.sleepService.getByDate(this.selectedDate()).pipe(catchError(() => { this.error.set(true); return of(null); })),
+      week: this.sleepService.getLastWeek().pipe(catchError(() => { this.error.set(true); return of([] as Sleep[]); })),
     })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe(({ day, week }) => {
