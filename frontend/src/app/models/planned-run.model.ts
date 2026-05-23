@@ -4,7 +4,8 @@ export type RunType =
   | 'INTERVAL'
   | 'LONG'
   | 'RECOVERY'
-  | 'RACE';
+  | 'RACE'
+  | 'TRAIL';
 
 export const RUN_TYPES: RunType[] = [
   'EASY',
@@ -13,6 +14,7 @@ export const RUN_TYPES: RunType[] = [
   'LONG',
   'RECOVERY',
   'RACE',
+  'TRAIL',
 ];
 
 export const RUN_TYPE_LABELS: Record<RunType, string> = {
@@ -22,6 +24,7 @@ export const RUN_TYPE_LABELS: Record<RunType, string> = {
   LONG: 'Long',
   RECOVERY: 'Recovery',
   RACE: 'Race',
+  TRAIL: 'Trail',
 };
 
 export interface PlannedRun {

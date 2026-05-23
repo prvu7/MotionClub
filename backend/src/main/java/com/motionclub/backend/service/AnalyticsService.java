@@ -1,0 +1,208 @@
+package com.motionclub.backend.service;
+
+import com.motionclub.backend.dto.response.CumulativeDistanceResponse;
+import com.motionclub.backend.dto.response.CumulativePoint;
+import com.motionclub.backend.dto.response.HeatmapCell;
+import com.motionclub.backend.dto.response.HeatmapResponse;
+import com.motionclub.backend.dto.response.PaceTrendPoint;
+import com.motionclub.backend.dto.response.PaceTrendResponse;
+import com.motionclub.backend.dto.response.PeriodVolume;
+import com.motionclub.backend.dto.response.RunTypeBreakdownResponse;
+import com.motionclub.backend.dto.response.RunTypeBucket;
+import com.motionclub.backend.dto.response.VolumeComparisonResponse;
+import com.motionclub.backend.entity.CompletedRun;
+import com.motionclub.backend.entity.RunnerProfile;
+import com.motionclub.backend.exception.ResourceNotFoundException;
+import com.motionclub.backend.repository.AnalyticsRepository;
+import com.motionclub.backend.repository.RunnerProfileRepository;
+import com.motionclub.backend.repository.projection.DailyDistanceProjection;
+import com.motionclub.backend.repository.projection.RunTypeBucketProjection;
+import com.motionclub.backend.repository.projection.VolumeTotalsProjection;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+@RequiredArgsConstructor
+public class AnalyticsService {
+
+    private static final int PACE_TREND_WEEKS = 4;
+    private static final int RUN_TYPE_BREAKDOWN_WEEKS = 4;
+    private static final int HEATMAP_DAYS = 56;
+
+    private final AnalyticsRepository analyticsRepository;
+    private final RunnerProfileRepository runnerProfileRepository;
+
+    @Transactional(readOnly = true)
+    public VolumeComparisonResponse getVolumeComparison(Long userId, int windowDays) {
+        RunnerProfile runner = getRunnerProfile(userId);
+        LocalDate today = LocalDate.now();
+
+        LocalDate currentStartDate = today.minusDays(windowDays - 1L);
+        LocalDate previousEndDate = currentStartDate.minusDays(1);
+        LocalDate previousStartDate = previousEndDate.minusDays(windowDays - 1L);
+
+        PeriodVolume current = computePeriodVolume(runner.getId(), currentStartDate, today);
+        PeriodVolume previous = computePeriodVolume(runner.getId(), previousStartDate, previousEndDate);
+
+        return VolumeComparisonResponse.builder()
+                .windowDays(windowDays)
+                .current(current)
+                .previous(previous)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public CumulativeDistanceResponse getCumulativeDistance(Long userId, int windowDays) {
+        RunnerProfile runner = getRunnerProfile(userId);
+        LocalDate today = LocalDate.now();
+
+        LocalDate currentStartDate = today.minusDays(windowDays - 1L);
+        LocalDate previousEndDate = currentStartDate.minusDays(1);
+        LocalDate previousStartDate = previousEndDate.minusDays(windowDays - 1L);
+
+        List<CumulativePoint> current = buildCumulativeSeries(
+                runner.getId(), currentStartDate, today, windowDays);
+        List<CumulativePoint> previous = buildCumulativeSeries(
+                runner.getId(), previousStartDate, previousEndDate, windowDays);
+
+        return CumulativeDistanceResponse.builder()
+                .windowDays(windowDays)
+                .current(current)
+                .previous(previous)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public PaceTrendResponse getPaceTrend(Long userId) {
+        RunnerProfile runner = getRunnerProfile(userId);
+        LocalDate today = LocalDate.now();
+        LocalDate startDate = today.minusWeeks(PACE_TREND_WEEKS).plusDays(1);
+
+        List<CompletedRun> runs = analyticsRepository.findPaceTrendRunsInRange(
+                runner.getId(),
+                startDate.atStartOfDay(),
+                today.plusDays(1).atStartOfDay());
+
+        List<PaceTrendPoint> points = runs.stream()
+                .map(run -> PaceTrendPoint.builder()
+                        .runId(run.getId())
+                        .startedAt(run.getStartedAt())
+                        .distanceMeters(run.getDistanceMeters())
+                        .avgPaceSecondsPerKm(run.getAvgPaceSecondsPerKm())
+                        .runType(run.getRunType())
+                        .build())
+                .toList();
+
+        return PaceTrendResponse.builder()
+                .points(points)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public RunTypeBreakdownResponse getRunTypeBreakdown(Long userId) {
+        RunnerProfile runner = getRunnerProfile(userId);
+        LocalDate today = LocalDate.now();
+        LocalDate startDate = today.minusWeeks(RUN_TYPE_BREAKDOWN_WEEKS).plusDays(1);
+
+        List<RunTypeBucketProjection> projections = analyticsRepository.aggregateRunTypeBucketsInRange(
+                runner.getId(),
+                startDate.atStartOfDay(),
+                today.plusDays(1).atStartOfDay());
+
+        List<RunTypeBucket> buckets = projections.stream()
+                .map(p -> RunTypeBucket.builder()
+                        .runType(p.getRunType())
+                        .runCount(p.getRunCount().intValue())
+                        .totalDistanceMeters(p.getTotalDistanceMeters())
+                        .build())
+                .toList();
+
+        return RunTypeBreakdownResponse.builder()
+                .windowDays(RUN_TYPE_BREAKDOWN_WEEKS * 7)
+                .buckets(buckets)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public HeatmapResponse getHeatmap(Long userId) {
+        RunnerProfile runner = getRunnerProfile(userId);
+        LocalDate today = LocalDate.now();
+        LocalDate startDate = today.minusDays(HEATMAP_DAYS - 1L);
+
+        List<DailyDistanceProjection> projections = analyticsRepository.aggregateDailyDistanceInRange(
+                runner.getId(),
+                startDate.atStartOfDay(),
+                today.plusDays(1).atStartOfDay());
+
+        List<HeatmapCell> cells = projections.stream()
+                .map(p -> HeatmapCell.builder()
+                        .date(p.getRunDate())
+                        .totalDistanceMeters(p.getTotalDistanceMeters())
+                        .runCount(p.getRunCount().intValue())
+                        .build())
+                .toList();
+
+        return HeatmapResponse.builder()
+                .startDate(startDate)
+                .endDate(today)
+                .cells(cells)
+                .build();
+    }
+
+    private PeriodVolume computePeriodVolume(Long runnerProfileId, LocalDate startDate, LocalDate endDate) {
+        LocalDateTime startInclusive = startDate.atStartOfDay();
+        LocalDateTime endExclusive = endDate.plusDays(1).atStartOfDay();
+
+        VolumeTotalsProjection totals = analyticsRepository.sumVolumeTotalsInRange(
+                runnerProfileId, startInclusive, endExclusive);
+
+        return PeriodVolume.builder()
+                .startDate(startDate)
+                .endDate(endDate)
+                .totalDistanceMeters(totals.getTotalDistanceMeters())
+                .totalDurationSeconds(totals.getTotalDurationSeconds())
+                .runCount(totals.getRunCount().intValue())
+                .totalElevationGainMeters(totals.getTotalElevationGainMeters().intValue())
+                .build();
+    }
+
+    private List<CumulativePoint> buildCumulativeSeries(
+            Long runnerProfileId, LocalDate startDate, LocalDate endDate, int windowDays) {
+
+        List<DailyDistanceProjection> dailyTotals = analyticsRepository.aggregateDailyDistanceInRange(
+                runnerProfileId,
+                startDate.atStartOfDay(),
+                endDate.plusDays(1).atStartOfDay());
+
+        Map<LocalDate, Long> distanceByDate = new HashMap<>();
+        for (DailyDistanceProjection p : dailyTotals) {
+            distanceByDate.put(p.getRunDate(), p.getTotalDistanceMeters());
+        }
+
+        List<CumulativePoint> series = new ArrayList<>(windowDays);
+        long runningTotal = 0L;
+        for (int dayIndex = 0; dayIndex < windowDays; dayIndex++) {
+            LocalDate date = startDate.plusDays(dayIndex);
+            runningTotal += distanceByDate.getOrDefault(date, 0L);
+            series.add(CumulativePoint.builder()
+                    .dayIndex(dayIndex)
+                    .cumulativeDistanceMeters(runningTotal)
+                    .build());
+        }
+        return series;
+    }
+
+    private RunnerProfile getRunnerProfile(Long userId) {
+        return runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Runner profile not found for user: " + userId));
+    }
+}

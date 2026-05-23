@@ -10,7 +10,7 @@ import { Nutrition } from './components/nutrition/nutrition';
 import { SleepPage } from './components/sleep/sleep';
 import { StreaksPage } from './components/streak/streak';
 import { DosePage } from './components/dose/dose';
-import { Analytics } from './components/analytics/analytics';
+import { AnalyticsPage } from './components/analytics/analytics';
 import { RecoveryPage } from './components/recovery/recovery';
 import { StravaCallback } from './components/strava-callback/strava-callback';
 
@@ -29,7 +29,7 @@ export const routes: Routes = [
             { path: 'nutrition', component: Nutrition },
             { path: 'sleep', component: SleepPage },
             { path: 'dose', component: DosePage },
-            { path: 'analytics', component: Analytics },
+            { path: 'analytics', component: AnalyticsPage },
             { path: 'profile', component: Profile },
             { path: 'streaks', component: StreaksPage },
             { path: 'recovery', component: RecoveryPage },
