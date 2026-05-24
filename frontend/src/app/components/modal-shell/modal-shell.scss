@@ -1,0 +1,30 @@
+.mc-modal-backdrop {
+  animation: mcModalBackdropIn 200ms ease-out;
+}
+
+.mc-modal-panel {
+  animation: mcModalPanelIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes mcModalBackdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes mcModalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-modal-backdrop,
+  .mc-modal-panel {
+    animation: none;
+  }
+}

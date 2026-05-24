@@ -1,67 +1,69 @@
-<div class="min-h-screen flex items-center justify-center bg-[#F4F7FB] p-4 font-sans">
+<div class="text-mc-text">
 
-  <div class="flex flex-col md:flex-row w-full max-w-5xl bg-white rounded-[2rem] shadow-xl overflow-hidden min-h-[600px] p-2">
+  <h2 id="login-title" class="text-2xl font-bold tracking-tight">Welcome back</h2>
+  <p class="mt-1 text-sm text-mc-text-dim">Sign in to keep your training on track.</p>
 
-    <div class="hidden md:flex flex-col justify-end w-1/2 bg-gradient-to-br from-blue-700 via-indigo-500 to-purple-400 rounded-[1.5rem] p-10 text-white relative">
-       <div class="relative z-10">
-         <p class="text-sm font-semibold mb-2 opacity-90 tracking-wide">Elevate your training</p>
-         <h2 class="text-4xl font-bold leading-tight">Your central hub to track workouts, analyze performance, and crush goals</h2>
-       </div>
-    </div>
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" autocomplete="off" class="mt-6">
+    <fieldset [disabled]="isLoading()" class="space-y-4 disabled:opacity-70 disabled:pointer-events-none">
 
-    <div class="w-full md:w-1/2 p-8 sm:p-12 flex flex-col justify-center">
-
-      <div class="mb-8 inline-flex items-center justify-center w-12 h-12 rounded-xl bg-mc-bg text-mc-accent font-black text-lg tracking-tight">
-        MC
+      <div>
+        <label class="block text-sm font-semibold text-mc-text mb-1.5">Email</label>
+        <input
+          type="email"
+          autocomplete="off"
+          formControlName="email"
+          placeholder="athlete@motionclub.com"
+          class="w-full rounded-mc bg-mc-surface-2 px-4 py-2.5 text-sm font-medium text-mc-text placeholder-mc-text-faint ring-1 transition-all focus:outline-none focus:ring-2"
+          [class.ring-mc-border]="!errorMessage()"
+          [class.focus:ring-mc-accent]="!errorMessage()"
+          [class.ring-red-500]="!!errorMessage()"
+          [class.focus:ring-red-500]="!!errorMessage()">
       </div>
 
-      <h1 class="text-3xl font-bold text-gray-900 mb-2">Welcome back</h1>
-      <p class="text-sm text-gray-500 mb-8">Access your workouts and stats, anytime, anywhere.</p>
-
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" autocomplete="off">
-        <fieldset [disabled]="isLoading()" class="space-y-5 disabled:opacity-70 disabled:pointer-events-none">
-
-          <div>
-            <label class="block text-sm font-bold text-gray-900 mb-1.5">Your email</label>
-            <input type="email" autocomplete="off" formControlName="email" placeholder="athlete@motionclub.com"
-                   class="w-full px-4 py-2.5 rounded-xl border transition-all font-medium text-gray-700 focus:outline-none focus:ring-2"
-                   [ngClass]="errorMessage() ? 'border-red-500 focus:ring-red-500' : 'border-gray-200 focus:ring-blue-600'">
-          </div>
-
-          <div>
-            <label class="block text-sm font-bold text-gray-900 mb-1.5">Password</label>
-            <input type="password" formControlName="password" autocomplete="current-password" placeholder="********"
-                   class="w-full px-4 py-2.5 rounded-xl border transition-all font-medium text-gray-700 focus:outline-none focus:ring-2"
-                   [ngClass]="errorMessage() ? 'border-red-500 focus:ring-red-500' : 'border-gray-200 focus:ring-blue-600'">
-          </div>
-
-          @if (errorMessage()) {
-            <div class="text-red-500 text-sm font-semibold text-center mt-2">
-              {{ errorMessage() }}
-            </div>
-          }
-
-          <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3.5 rounded-xl hover:bg-blue-700 active:scale-[0.98] transition-all shadow-[0_4px_14px_0_rgba(37,99,235,0.39)] mt-2">
-            {{ isLoading() ? 'Signing in...' : 'Get Started' }}
-          </button>
-
-        </fieldset>
-      </form>
-
-      <div class="flex items-center my-6">
-        <div class="flex-grow border-t border-gray-200"></div>
-        <span class="px-4 text-[11px] uppercase tracking-wider font-semibold text-gray-400 bg-white">or continue with</span>
-        <div class="flex-grow border-t border-gray-200"></div>
+      <div>
+        <label class="block text-sm font-semibold text-mc-text mb-1.5">Password</label>
+        <input
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="********"
+          class="w-full rounded-mc bg-mc-surface-2 px-4 py-2.5 text-sm font-medium text-mc-text placeholder-mc-text-faint ring-1 transition-all focus:outline-none focus:ring-2"
+          [class.ring-mc-border]="!errorMessage()"
+          [class.focus:ring-mc-accent]="!errorMessage()"
+          [class.ring-red-500]="!!errorMessage()"
+          [class.focus:ring-red-500]="!!errorMessage()">
       </div>
 
-      <div class="flex justify-center">
-        <div #googleButtonHost></div>
-      </div>
+      @if (errorMessage()) {
+        <div class="text-sm font-semibold text-red-400 text-center">
+          {{ errorMessage() }}
+        </div>
+      }
 
-      <p class="text-center text-sm text-gray-500 mt-8 font-medium">
-        Don't have an account? <a routerLink="/register" class="text-blue-600 font-bold hover:underline">Sign up</a>
-      </p>
+      <button
+        type="submit"
+        class="w-full rounded-mc bg-mc-accent py-3 text-sm font-semibold text-mc-bg transition-all hover:bg-mc-accent-soft active:scale-[0.98]">
+        {{ isLoading() ? 'Signing in…' : 'Sign in' }}
+      </button>
 
-    </div>
+    </fieldset>
+  </form>
+
+  <div class="my-5 flex items-center">
+    <div class="flex-grow border-t border-mc-border"></div>
+    <span class="px-3 text-[11px] uppercase tracking-wider font-semibold text-mc-text-faint">or continue with</span>
+    <div class="flex-grow border-t border-mc-border"></div>
   </div>
+
+  <div class="flex justify-center">
+    <div #googleButtonHost></div>
+  </div>
+
+  <p class="mt-6 text-center text-sm text-mc-text-dim">
+    Don't have an account?
+    <button type="button" (click)="switchToRegister.emit()" class="font-semibold text-mc-accent hover:underline">
+      Sign up
+    </button>
+  </p>
+
 </div>

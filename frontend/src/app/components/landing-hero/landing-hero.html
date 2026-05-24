@@ -1,0 +1,80 @@
+<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+  <div class="grid items-center gap-12 py-20 lg:grid-cols-2 lg:gap-8 lg:py-32">
+
+    <div class="text-center lg:text-left">
+      <h1 class="text-4xl font-bold tracking-tight text-mc-text sm:text-5xl lg:text-6xl">
+        Your running,
+        <span class="block text-mc-accent">fully connected.</span>
+      </h1>
+
+      <p class="mt-6 text-lg leading-relaxed text-mc-text-dim sm:text-xl">
+        Plan workouts, sync from Strava, track sleep, nutrition, and the small habits that keep you running.
+      </p>
+
+      <div class="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+        <button
+          type="button"
+          (click)="primaryClicked.emit()"
+          class="inline-flex w-full items-center justify-center gap-2 rounded-mc bg-mc-accent px-6 py-3.5 text-sm font-semibold text-mc-bg transition-all hover:bg-mc-accent-soft active:scale-[0.98] sm:w-auto">
+          Get started
+          <i class="ti ti-arrow-right text-base"></i>
+        </button>
+        <button
+          type="button"
+          (click)="secondaryClicked.emit()"
+          class="inline-flex w-full items-center justify-center rounded-mc px-6 py-3.5 text-sm font-semibold text-mc-text-dim ring-1 ring-mc-border transition-all hover:bg-mc-surface hover:text-mc-text sm:w-auto">
+          I have an account
+        </button>
+      </div>
+    </div>
+
+    <div class="relative aspect-[4/3] w-full" aria-hidden="true">
+      <svg
+        viewBox="0 0 680 520"
+        preserveAspectRatio="xMidYMid meet"
+        class="absolute inset-0 h-full w-full"
+        xmlns="http://www.w3.org/2000/svg">
+
+        <defs>
+          <radialGradient id="mcRunnerGlow" cx="50%" cy="50%" r="45%">
+            <stop offset="0%"   stop-color="#FF7A1A" stop-opacity="0.16"/>
+            <stop offset="60%"  stop-color="#FF7A1A" stop-opacity="0.04"/>
+            <stop offset="100%" stop-color="#FF7A1A" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- orange glow background -->
+        <rect x="0" y="0" width="680" height="520" fill="url(#mcRunnerGlow)"/>
+
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+
+          <!-- ground line-->
+          <line x1="120" y1="430" x2="560" y2="430" stroke="#2A3140" stroke-width="1.5"/>
+
+          <!-- Speed lines -->
+          <line x1="190" y1="220" x2="260" y2="220" stroke="#2A3140" stroke-width="2"/>
+          <line x1="170" y1="265" x2="245" y2="265" stroke="#2A3140" stroke-width="2"/>
+          <line x1="210" y1="310" x2="275" y2="310" stroke="#2A3140" stroke-width="2"/>
+
+          <!-- Runner -->
+          <g stroke="#FF7A1A" stroke-width="3.5">
+            <!-- Head -->
+            <circle cx="380" cy="150" r="20"/>
+            <!-- Spine: head to hip -->
+            <path d="M 378 172 C 372 200, 360 240, 350 280"/>
+            <!-- Front arm: shoulder to elbow to hand, swinging forward -->
+            <path d="M 370 200 L 405 230 L 440 215"/>
+            <!-- Back arm: shoulder back and up -->
+            <path d="M 365 195 L 320 175 L 295 200"/>
+            <!-- Front leg: hip down to knee to planted foot -->
+            <path d="M 350 280 L 395 340 L 430 410"/>
+            <!-- Back leg: hip back and up, kicked behind -->
+            <path d="M 350 280 L 305 320 L 260 290"/>
+          </g>
+
+        </g>
+      </svg>
+    </div>
+
+  </div>
+</div>

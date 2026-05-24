@@ -74,7 +74,7 @@ export class ReadinessWidget implements OnInit {
   }
 
   protected ringDashArray(score: number | null): string {
-    const circumference = 2 * Math.PI * 52; // radius 52
+    const circumference = 2 * Math.PI * 52;
     const value = score ?? 0;
     const filled = (value / 100) * circumference;
     return `${filled} ${circumference}`;
@@ -122,13 +122,13 @@ export class ReadinessWidget implements OnInit {
     if (score >= 55) {
       return {
         title: 'Easy day',
-        message: "Recovery isn't complete. Keep it conversational and avoid hard efforts.",
+        message: "Recovery isn't complete. Keep it light and focus on some active recovery.",
       };
     }
     if (score >= 40) {
       return {
-        title: 'Active recovery',
-        message: 'Light jog, walk, or mobility work only. Avoid intensity today.',
+        title: 'Prioritize recovery',
+        message: 'Your body needs a break. Light jog, walk, or stretching. Avoid intensity today.',
       };
     }
     return {

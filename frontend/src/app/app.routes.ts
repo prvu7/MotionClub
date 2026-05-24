@@ -1,8 +1,7 @@
-import { Routes } from '@angular/router';
-import { Login } from "./components/login/login";
-import { Register } from './components/register/register';
+import { Routes, Router } from '@angular/router';
+import { inject } from '@angular/core';
+import { Landing } from './components/landing/landing';
 import { authGuard } from './guards/auth-guard';
-import { Dashboard } from './components/dashboard/dashboard';
 import { Navbar } from './components/navbar/navbar';
 import { Profile } from './components/profile/profile';
 import { Training } from './components/training/training';
@@ -15,16 +14,23 @@ import { RecoveryPage } from './components/recovery/recovery';
 import { StravaCallback } from './components/strava-callback/strava-callback';
 
 export const routes: Routes = [
-    { path: '', redirectTo: '/login', pathMatch: 'full' },
-    { path: 'login', component: Login },
-    { path: 'register', component: Register },
+    { path: '', component: Landing, pathMatch: 'full' },
+    {
+        path: 'login',
+        pathMatch: 'full',
+        redirectTo: () => inject(Router).createUrlTree(['/'], { queryParams: { auth: 'login' } }),
+    },
+    {
+        path: 'register',
+        pathMatch: 'full',
+        redirectTo: () => inject(Router).createUrlTree(['/'], { queryParams: { auth: 'register' } }),
+    },
     { path: 'strava/callback', component: StravaCallback, canActivate: [authGuard] },
     {
         path: '',
         component: Navbar,
         canActivate: [authGuard],
         children: [
-            { path: 'dashboard', component: Dashboard },
             { path: 'training', component: Training },
             { path: 'nutrition', component: Nutrition },
             { path: 'sleep', component: SleepPage },
@@ -35,5 +41,5 @@ export const routes: Routes = [
             { path: 'recovery', component: RecoveryPage },
         ]
     },
-    {path: '**', redirectTo: '/login' }
+    {path: '**', redirectTo: '' }
 ];

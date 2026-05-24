@@ -1,0 +1,30 @@
+<header
+  class="fixed inset-x-0 top-0 z-40 transition-all duration-200"
+  [class.bg-mc-bg/80]="scrolled()"
+  [class.backdrop-blur-md]="scrolled()"
+  [class.ring-1]="scrolled()"
+  [class.ring-mc-border]="scrolled()">
+
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+
+    <a routerLink="/" class="flex items-center text-[18px] font-bold tracking-tight leading-none">
+          <span class="text-mc-accent">Motion</span><span class="text-mc-text">Club</span>
+    </a>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        (click)="loginClicked.emit()"
+        class="rounded-mc px-4 py-2 text-sm font-semibold text-mc-text-dim hover:text-mc-text transition-colors">
+        Log in
+      </button>
+      <button
+        type="button"
+        (click)="signupClicked.emit()"
+        class="rounded-mc bg-mc-accent px-4 py-2 text-sm font-semibold text-mc-bg hover:bg-mc-accent-soft transition-colors">
+        Sign up
+      </button>
+    </div>
+
+  </div>
+</header>

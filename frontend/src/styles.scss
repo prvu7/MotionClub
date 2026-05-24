@@ -10,3 +10,15 @@ html, body {
     margin: 0;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
+
+.mc-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 600ms ease-out, transform 600ms ease-out;
+  will-change: opacity, transform;
+}
+ 
+.mc-reveal--visible {
+  opacity: 1;
+  transform: translateY(0);
+}

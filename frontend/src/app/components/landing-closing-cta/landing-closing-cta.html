@@ -1,0 +1,23 @@
+<div class="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6 sm:py-32 lg:px-8">
+
+  <div [mcReveal]="0">
+    <h2 class="text-3xl font-bold tracking-tight text-mc-text sm:text-4xl lg:text-5xl">
+      Your training,
+      <span class="block text-mc-accent">finally in one place.</span>
+    </h2>
+    <p class="mx-auto mt-5 max-w-xl text-base text-mc-text-dim sm:text-lg">
+      MotionClub helps you run better.
+    </p>
+  </div>
+
+  <div [mcReveal]="200" class="mt-10">
+    <button
+      type="button"
+      (click)="ctaClicked.emit()"
+      class="inline-flex items-center justify-center gap-2 rounded-mc bg-mc-accent px-7 py-4 text-base font-semibold text-mc-bg transition-all hover:bg-mc-accent-soft active:scale-[0.98]">
+      Create your free account
+      <i class="ti ti-arrow-right text-lg"></i>
+    </button>
+  </div>
+
+</div>

@@ -305,10 +305,10 @@ export class DosePage implements OnInit {
 
   protected lowestSuggestion(card: HormoneCard): string {
     switch (card.type) {
-      case 'DOPAMINE':  return 'Try a small win — finish a task, hit a personal best, or set a goal.';
-      case 'OXYTOCIN':  return 'Reach out — call a friend, share a meal, or hug someone.';
+      case 'DOPAMINE':  return 'Try a small win — finish a task, work hard or just take a cold shower.';
+      case 'OXYTOCIN':  return 'Reach out — call a friend, spend time with someone, or hug your pet.';
       case 'SEROTONIN': return 'Get some sunlight, walk mindfully, or write down a few gratitudes.';
-      case 'ENDORPHIN': return 'Move hard — interval run, strength session, or a cold shower.';
+      case 'ENDORPHIN': return 'Move hard — go for a run, stretch a bit, or just listen to hyped music.';
     }
   }
 

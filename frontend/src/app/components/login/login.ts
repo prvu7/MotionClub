@@ -1,38 +1,36 @@
-import { Component, AfterViewInit, ViewChild, ElementRef, DestroyRef, inject, signal } from '@angular/core';
+import {Component, AfterViewInit, ViewChild, ElementRef,DestroyRef, inject, signal, output} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { Auth } from '../../services/auth.service';
 import { GoogleAuth } from '../../services/google-auth.service';
-import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-login',
-  imports: [
-    CommonModule,ReactiveFormsModule, RouterLink
-  ],
+  standalone: true,
+  imports: [ReactiveFormsModule],
   templateUrl: './login.html',
-  styleUrl: './login.scss',
 })
 export class Login implements AfterViewInit {
   @ViewChild('googleButtonHost') googleButtonHost!: ElementRef<HTMLDivElement>;
+
+  readonly switchToRegister = output<void>();
 
   private readonly destroyRef = inject(DestroyRef);
   loginForm: FormGroup;
   errorMessage = signal('');
   isLoading = signal(false);
-  showPassword = signal(false);
 
   constructor(
     private fb: FormBuilder,
     private authService: Auth,
     private googleAuth: GoogleAuth,
-    private router: Router
+    private router: Router,
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required]]
+      password: ['', [Validators.required]],
     });
   }
 
@@ -50,40 +48,40 @@ export class Login implements AfterViewInit {
       this.errorMessage.set('Please fill in all required fields correctly.');
       return;
     }
- 
+
     this.isLoading.set(true);
     this.errorMessage.set('');
- 
+
     this.authService.login(this.loginForm.value)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.isLoading.set(false);
-          this.router.navigate(['/dashboard'], { replaceUrl: true });
+          this.router.navigate(['/training'], { replaceUrl: true });
         },
         error: (err: HttpErrorResponse) => {
           this.errorMessage.set(this.mapLoginError(err));
           this.isLoading.set(false);
           this.loginForm.get('password')?.reset();
-        }
+        },
       });
   }
 
   private handleGoogleLogin(idToken: string): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
- 
+
     this.authService.loginWithGoogle(idToken)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.isLoading.set(false);
-          this.router.navigate(['/dashboard'], { replaceUrl: true });
+          this.router.navigate(['/training'], { replaceUrl: true });
         },
         error: (err: HttpErrorResponse) => {
           this.errorMessage.set(this.mapGoogleError(err));
           this.isLoading.set(false);
-        }
+        },
       });
   }
 

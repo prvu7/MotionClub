@@ -1,0 +1,25 @@
+@if (open()) {
+  <div
+    class="mc-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+    (click)="onBackdropClick($event)">
+
+    <div
+      #panel
+      class="mc-modal-panel relative w-full max-w-md rounded-mc bg-mc-surface p-6 shadow-2xl ring-1 ring-mc-border sm:p-8"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="labelledBy()">
+
+      <button
+        type="button"
+        (click)="closed.emit()"
+        aria-label="Close"
+        class="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-mc text-mc-text-faint transition-colors hover:bg-mc-surface-2 hover:text-mc-text">
+        <i class="ti ti-x text-lg"></i>
+      </button>
+
+      <ng-content></ng-content>
+
+    </div>
+  </div>
+}

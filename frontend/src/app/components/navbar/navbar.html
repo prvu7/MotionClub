@@ -5,19 +5,11 @@
     <div class="max-w-7xl mx-auto flex items-center justify-between px-7 py-4">
 
       <div class="flex items-center gap-9">
-        <div class="flex items-center gap-2.5">
-          <div class="inline-flex items-center justify-center w-[30px] h-[30px] rounded-md bg-mc-surface-2 text-mc-accent font-black text-[12px] tracking-tight">
-            MC
-          </div>
-          <span class="text-[17px] font-semibold text-mc-text">MotionClub</span>
-        </div>
+        <a routerLink="/" class="flex items-center text-[18px] font-bold tracking-tight leading-none">
+          <span class="text-mc-accent">Motion</span><span class="text-mc-text">Club</span>
+        </a>
 
         <nav class="flex items-center gap-1 text-[14px]">
-          <a routerLink="/dashboard" routerLinkActive="bg-mc-surface-2 text-mc-text"
-             [routerLinkActiveOptions]="{ exact: true }"
-             class="px-4 py-2 rounded-full text-mc-text-dim hover:text-mc-text transition-colors font-medium">
-            Dashboard
-          </a>
           <a routerLink="/training" routerLinkActive="bg-mc-surface-2 text-mc-text"
              class="px-4 py-2 rounded-full text-mc-text-dim hover:text-mc-text transition-colors font-medium">
             Training

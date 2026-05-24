@@ -1,15 +1,14 @@
-import { Component, AfterViewInit, ViewChild, ElementRef, DestroyRef, computed, inject, signal } from '@angular/core';
+import {Component, AfterViewInit, ViewChild, ElementRef,DestroyRef, computed, inject, signal, output} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Auth } from '../../services/auth.service';
 import { GoogleAuth } from '../../services/google-auth.service';
-import { CommonModule } from '@angular/common';
 import { startWith } from 'rxjs';
 
 interface PasswordStrength {
-  score: 0 | 1 | 2 | 3 | 4;    
+  score: 0 | 1 | 2 | 3 | 4;
   label: '' | 'Too weak' | 'Weak' | 'Okay' | 'Strong';
   barClass: string;
   labelClass: string;
@@ -17,12 +16,14 @@ interface PasswordStrength {
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, CommonModule, RouterLink],
+  standalone: true,
+  imports: [ReactiveFormsModule],
   templateUrl: './register.html',
-  styleUrl: './register.scss',
 })
 export class Register implements AfterViewInit {
   @ViewChild('googleButtonHost') googleButtonHost!: ElementRef<HTMLDivElement>;
+
+  readonly switchToLogin = output<void>();
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -32,26 +33,28 @@ export class Register implements AfterViewInit {
   private readonly passwordValue;
 
   readonly passwordStrength = computed<PasswordStrength>(() =>
-    this.computeStrength(this.passwordValue() ?? '')
+    this.computeStrength(this.passwordValue() ?? ''),
   );
+
+  readonly bars = [1, 2, 3, 4];
 
   constructor(
     private fb: FormBuilder,
     private authService: Auth,
     private googleAuth: GoogleAuth,
-    private router: Router
+    private router: Router,
   ) {
     this.registerForm = this.fb.group({
       firstName: ['', [Validators.required]],
-      lastName: ['', [Validators.required]],
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(8)]]
+      lastName:  ['', [Validators.required]],
+      email:     ['', [Validators.required, Validators.email]],
+      password:  ['', [Validators.required, Validators.minLength(8)]],
     });
 
     const pwdControl = this.registerForm.get('password')!;
     this.passwordValue = toSignal(
       pwdControl.valueChanges.pipe(startWith(pwdControl.value)),
-      { initialValue: '' }
+      { initialValue: '' },
     );
   }
 
@@ -78,12 +81,12 @@ export class Register implements AfterViewInit {
       .subscribe({
         next: () => {
           this.isLoading.set(false);
-          this.router.navigate(['/dashboard'], { replaceUrl: true });
+          this.router.navigate(['/training'], { replaceUrl: true });
         },
         error: (err: HttpErrorResponse) => {
           this.errorMessage.set(this.mapRegisterError(err));
           this.isLoading.set(false);
-        }
+        },
       });
   }
 
@@ -96,12 +99,12 @@ export class Register implements AfterViewInit {
       .subscribe({
         next: () => {
           this.isLoading.set(false);
-          this.router.navigate(['/dashboard'], { replaceUrl: true });
+          this.router.navigate(['/training'], { replaceUrl: true });
         },
         error: (err: HttpErrorResponse) => {
           this.errorMessage.set(this.mapGoogleError(err));
           this.isLoading.set(false);
-        }
+        },
       });
   }
 
@@ -134,7 +137,7 @@ export class Register implements AfterViewInit {
 
   private computeStrength(password: string): PasswordStrength {
     if (!password) {
-      return { score: 0, label: '', barClass: 'bg-transparent', labelClass: 'text-gray-400' };
+      return { score: 0, label: '', barClass: 'bg-transparent', labelClass: 'text-mc-text-faint' };
     }
 
     let raw = 0;
@@ -147,11 +150,11 @@ export class Register implements AfterViewInit {
     const score = Math.min(raw, 4) as 0 | 1 | 2 | 3 | 4;
 
     const presets = [
-      { label: 'Too weak' as const, barClass: 'bg-red-500',    labelClass: 'text-red-500' },
-      { label: 'Too weak' as const, barClass: 'bg-red-500',    labelClass: 'text-red-500' },
-      { label: 'Weak'     as const, barClass: 'bg-orange-500', labelClass: 'text-orange-500' },
-      { label: 'Okay'     as const, barClass: 'bg-yellow-500', labelClass: 'text-yellow-600' },
-      { label: 'Strong'   as const, barClass: 'bg-green-500',  labelClass: 'text-green-600' },
+      { label: 'Too weak' as const, barClass: 'bg-red-500',    labelClass: 'text-red-400' },
+      { label: 'Too weak' as const, barClass: 'bg-red-500',    labelClass: 'text-red-400' },
+      { label: 'Weak'     as const, barClass: 'bg-orange-500', labelClass: 'text-orange-400' },
+      { label: 'Okay'     as const, barClass: 'bg-yellow-500', labelClass: 'text-yellow-400' },
+      { label: 'Strong'   as const, barClass: 'bg-emerald-500',labelClass: 'text-emerald-400' },
     ];
     return { score, ...presets[score] };
   }

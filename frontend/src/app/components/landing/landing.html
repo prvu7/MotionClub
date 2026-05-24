@@ -1,0 +1,35 @@
+<div class="min-h-screen bg-mc-bg text-mc-text">
+
+  <app-landing-nav
+    (loginClicked)="openLogin()"
+    (signupClicked)="openRegister()" />
+
+  <main class="pt-16">
+    <app-landing-hero
+      (primaryClicked)="openRegister()"
+      (secondaryClicked)="openLogin()" />
+
+    <app-landing-strava-strip />
+    <app-landing-features />
+    <app-landing-how-it-works />
+    <app-landing-stats />
+    <app-landing-closing-cta (ctaClicked)="openRegister()" />
+  </main>
+
+  <app-landing-footer />
+
+  <app-modal-shell
+    [open]="loginModalOpen()"
+    labelledBy="login-title"
+    (closed)="closeLogin()">
+    <app-login (switchToRegister)="openRegister()" />
+  </app-modal-shell>
+
+  <app-modal-shell
+    [open]="registerModalOpen()"
+    labelledBy="register-title"
+    (closed)="closeRegister()">
+    <app-register (switchToLogin)="openLogin()" />
+  </app-modal-shell>
+
+</div>

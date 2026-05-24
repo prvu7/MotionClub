@@ -53,6 +53,6 @@ export class Navbar implements OnInit {
   logout(): void {
     this.dropdownOpen.set(false);
     this.auth.logout();
-    this.router.navigate(['/login'], { replaceUrl: true });
+    this.router.navigate(['/'], { replaceUrl: true });
   }
 }
