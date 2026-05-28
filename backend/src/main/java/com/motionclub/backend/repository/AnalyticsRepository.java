@@ -74,4 +74,23 @@ public interface AnalyticsRepository extends JpaRepository<CompletedRun, Long> {
             @Param("runnerProfileId") Long runnerProfileId,
             @Param("startInclusive") LocalDateTime startInclusive,
             @Param("endExclusive") LocalDateTime endExclusive);
+
+    @Query("""
+           SELECT COALESCE(SUM(COALESCE(c.rpe, 5) * c.durationSeconds / 60.0), 0.0)
+           FROM CompletedRun c
+           WHERE c.runnerProfile.id = :runnerProfileId
+             AND c.startedAt >= :startInclusive
+             AND c.startedAt < :endExclusive
+           """)
+    Double sumSessionRpeLoadInRange(
+            @Param("runnerProfileId") Long runnerProfileId,
+            @Param("startInclusive") LocalDateTime startInclusive,
+            @Param("endExclusive") LocalDateTime endExclusive);
+
+    @Query("""
+           SELECT MIN(c.startedAt)
+           FROM CompletedRun c
+           WHERE c.runnerProfile.id = :runnerProfileId
+           """)
+    LocalDateTime findEarliestStartedAt(@Param("runnerProfileId") Long runnerProfileId);
 }

@@ -21,6 +21,9 @@ import com.motionclub.backend.repository.projection.VolumeTotalsProjection;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.motionclub.backend.dto.response.AcwrMaturity;
+import com.motionclub.backend.dto.response.AcwrResponse;
+import com.motionclub.backend.dto.response.AcwrZone;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,6 +31,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.time.temporal.ChronoUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -56,6 +60,63 @@ public class AnalyticsService {
                 .windowDays(windowDays)
                 .current(current)
                 .previous(previous)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public AcwrResponse getAcwr(Long userId) {
+        RunnerProfile runner = getRunnerProfile(userId);
+        LocalDate today = LocalDate.now();
+
+        LocalDateTime earliest = analyticsRepository.findEarliestStartedAt(runner.getId());
+        int daysOfHistory = earliest == null
+                ? 0
+                : (int) ChronoUnit.DAYS.between(earliest.toLocalDate(), today) + 1;
+
+        LocalDate acuteStart = today.minusDays(6);
+        LocalDate acuteEnd = today;
+        LocalDate chronicStart = today.minusDays(27);
+        LocalDate chronicEnd = today.minusDays(7);
+
+        double acuteLoad = analyticsRepository.sumSessionRpeLoadInRange(
+                runner.getId(),
+                acuteStart.atStartOfDay(),
+                acuteEnd.plusDays(1).atStartOfDay());
+
+        double chronicLoad = analyticsRepository.sumSessionRpeLoadInRange(
+                runner.getId(),
+                chronicStart.atStartOfDay(),
+                chronicEnd.plusDays(1).atStartOfDay());
+
+        double avgDailyAcute = acuteLoad / 7.0;
+
+        int effectiveChronicDays = Math.min(21, Math.max(0, daysOfHistory - 7));
+        double avgDailyChronic = effectiveChronicDays > 0
+                ? chronicLoad / effectiveChronicDays
+                : 0.0;
+
+        AcwrMaturity maturity = determineMaturity(daysOfHistory);
+
+        Double acwr = null;
+        AcwrZone zone = null;
+        if (maturity != AcwrMaturity.WARMING_UP && avgDailyChronic > 0) {
+            acwr = avgDailyAcute / avgDailyChronic;
+            zone = determineZone(acwr);
+        }
+
+        return AcwrResponse.builder()
+                .maturity(maturity)
+                .zone(zone)
+                .acwr(acwr)
+                .acuteLoad(acuteLoad)
+                .chronicLoad(chronicLoad)
+                .avgDailyAcute(avgDailyAcute)
+                .avgDailyChronic(avgDailyChronic)
+                .daysOfHistory(daysOfHistory)
+                .acuteWindowStart(acuteStart)
+                .acuteWindowEnd(acuteEnd)
+                .chronicWindowStart(chronicStart)
+                .chronicWindowEnd(chronicEnd)
                 .build();
     }
 
@@ -198,6 +259,19 @@ public class AnalyticsService {
                     .build());
         }
         return series;
+    }
+
+    private AcwrMaturity determineMaturity(int daysOfHistory) {
+        if (daysOfHistory < 8) return AcwrMaturity.WARMING_UP;
+        if (daysOfHistory < 28) return AcwrMaturity.PRELIMINARY;
+        return AcwrMaturity.STABLE;
+    }
+
+    private AcwrZone determineZone(double acwr) {
+        if (acwr < 0.8) return AcwrZone.UNDERTRAINING;
+        if (acwr <= 1.3) return AcwrZone.OPTIMAL;
+        if (acwr <= 1.5) return AcwrZone.CAUTION;
+        return AcwrZone.HIGH_RISK;
     }
 
     private RunnerProfile getRunnerProfile(Long userId) {

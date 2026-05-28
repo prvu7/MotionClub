@@ -67,6 +67,67 @@
         </div>
       }
 
+      <!-- ===== ACUTE:CHRONIC WORKLOAD RATIO ===== -->
+      @if (acwrCard(); as card) {
+        <div class="mt-6 rounded-mc bg-mc-surface p-4 ring-1 ring-mc-border sm:p-6">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium uppercase tracking-wide text-mc-accent">Acute:Chronic Workload Ratio</p>
+            <i class="ti ti-activity text-mc-text-faint"></i>
+          </div>
+
+          <p class="mt-2 text-xs text-mc-text-dim">
+            Compares your last 7 days of training load to your 4-week baseline. Sudden spikes are linked to higher injury risk.
+          </p>
+
+          <div class="mt-4 flex items-baseline gap-3">
+            <p class="text-3xl font-semibold sm:text-4xl">{{ card.ratioText }}</p>
+            @if (card.hasRatio) {
+              <p class="text-sm font-medium {{ card.zoneTextClass }}">{{ card.zoneLabel }}</p>
+            }
+          </div>
+
+          <div class="mt-5">
+            <!-- Bar + indicator line container (taller than the bar so the line extends above/below) -->
+            <div class="relative h-5 w-full">
+              <div class="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 overflow-hidden rounded-full">
+                <div class="flex h-full">
+                  <div class="bg-rose-400/70" style="width: 40%"></div>
+                  <div class="bg-emerald-500/70" style="width: 25%"></div>
+                  <div class="bg-amber-500/70" style="width: 10%"></div>
+                  <div class="bg-rose-600/80" style="width: 25%"></div>
+                </div>
+              </div>
+              @if (card.hasRatio) {
+                <div
+                  class="absolute top-0 bottom-0 w-0.5 -translate-x-1/2 bg-mc-text"
+                  [style.left.%]="card.indicatorLeftPercent">
+                </div>
+              }
+            </div>
+
+            <!-- Score label under the indicator -->
+            @if (card.hasRatio) {
+              <div class="relative mt-1 h-4">
+                <span
+                  class="absolute -translate-x-1/2 text-xs font-medium text-mc-text"
+                  [style.left.%]="card.indicatorLeftPercent">
+                  {{ card.ratioText }}
+                </span>
+              </div>
+            }
+
+            <!-- Zone boundary tick labels (slightly bigger now) -->
+            <div class="relative mt-1 h-4 text-xs text-mc-text-faint">
+              <span class="absolute -translate-x-1/2" style="left: 40%">0.8</span>
+              <span class="absolute -translate-x-1/2" style="left: 65%">1.3</span>
+              <span class="absolute -translate-x-1/2" style="left: 75%">1.5</span>
+            </div>
+          </div>
+
+          <p class="mt-4 text-xs text-mc-text-faint">{{ card.maturityNote }}</p>
+        </div>
+      }
+
       <!-- ===== CUMULATIVE OVERLAY CHART ===== -->
       @if (cumulative()) {
         <div class="mt-6 rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">

@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { AnalyticsService } from '../../services/analytics.service';
-import { CumulativeDistance, Heatmap, PaceTrend, RunTypeBreakdown, VolumeComparison } from '../../models/analytics.model';
+import { Acwr, AcwrZone, CumulativeDistance, Heatmap, PaceTrend, RunTypeBreakdown, VolumeComparison } from '../../models/analytics.model';
 import { CumulativeChartComponent } from '../../components/cumulative-chart/cumulative-chart';
 import { PaceTrendChartComponent } from '../../components/pace-trend-chart/pace-trend-chart';
 import { RunTypeChartComponent } from '../../components/run-type-chart/run-type-chart';
@@ -21,6 +21,15 @@ interface VolumeCardModel {
   icon: string;
 }
 
+interface AcwrCardModel {
+  hasRatio: boolean;
+  ratioText: string;
+  zoneLabel: string;
+  zoneTextClass: string;
+  indicatorLeftPercent: number;
+  maturityNote: string;
+}
+
 @Component({
   selector: 'app-analytics',
   imports: [CommonModule, CumulativeChartComponent, PaceTrendChartComponent, RunTypeChartComponent, HeatmapChartComponent],
@@ -32,6 +41,7 @@ export class AnalyticsPage implements OnInit {
   protected readonly windowDays = signal<number>(7);
 
   protected readonly volume = signal<VolumeComparison | null>(null);
+  protected readonly acwr = signal<Acwr | null>(null);
   protected readonly cumulative = signal<CumulativeDistance | null>(null);
   protected readonly paceTrend = signal<PaceTrend | null>(null);
   protected readonly runTypeBreakdown = signal<RunTypeBreakdown | null>(null);
@@ -82,6 +92,34 @@ export class AnalyticsPage implements OnInit {
     ];
   });
 
+  protected readonly acwrCard = computed<AcwrCardModel | null>(() => {
+    const a = this.acwr();
+    if (!a) return null;
+
+    const hasRatio = a.acwr !== null && a.zone !== null;
+    const ratioText = hasRatio ? a.acwr!.toFixed(2) : '—';
+    const zoneLabel = hasRatio ? this.zoneLabel(a.zone!) : '';
+    const zoneTextClass = hasRatio ? this.zoneTextClass(a.zone!) : '';
+    const indicatorLeftPercent = hasRatio
+      ? Math.min(100, Math.max(0, (a.acwr! / 2.0) * 100))
+      : 0;
+
+    let maturityNote: string;
+    if (a.maturity === 'WARMING_UP') {
+      maturityNote = a.daysOfHistory === 0
+        ? 'No runs logged yet — your workload ratio will appear once you have at least a week of training history.'
+        : `Logging your baseline — ${a.daysOfHistory} of 28 days of training history. The ratio will appear once you reach a full week.`;
+    } else if (!hasRatio) {
+      maturityNote = 'No load in your chronic window yet — log a few runs over the next weeks to build a baseline.';
+    } else if (a.maturity === 'PRELIMINARY') {
+      maturityNote = `Preliminary — the workload was computed on ${a.daysOfHistory} days of training history. It stabilizes once you reach 28 days.`;
+    } else {
+      maturityNote = 'Based on a full 28 days of training history.';
+    }
+
+    return { hasRatio, ratioText, zoneLabel, zoneTextClass, indicatorLeftPercent, maturityNote };
+  });
+
   ngOnInit(): void {
     this.refreshAll();
   }
@@ -94,6 +132,9 @@ export class AnalyticsPage implements OnInit {
 
     forkJoin({
       volume: this.analyticsService.getVolumeComparison(window).pipe(
+        catchError(() => { this.error.set(true); return of(null); }),
+      ),
+      acwr: this.analyticsService.getAcwr().pipe(
         catchError(() => { this.error.set(true); return of(null); }),
       ),
       cumulative: this.analyticsService.getCumulativeDistance(window).pipe(
@@ -110,8 +151,9 @@ export class AnalyticsPage implements OnInit {
       ),
     })
       .pipe(finalize(() => this.loading.set(false)))
-      .subscribe(({ volume, cumulative, paceTrend, runTypeBreakdown, heatmap }) => {
+      .subscribe(({ volume, acwr, cumulative, paceTrend, runTypeBreakdown, heatmap }) => {
         this.volume.set(volume);
+        this.acwr.set(acwr);
         this.cumulative.set(cumulative);
         this.paceTrend.set(paceTrend);
         this.runTypeBreakdown.set(runTypeBreakdown);
@@ -177,6 +219,24 @@ export class AnalyticsPage implements OnInit {
       text: `${sign}${diff}${suffix}`,
       tone: diff > 0 ? 'positive' : 'negative',
     };
+  }
+
+  private zoneLabel(zone: AcwrZone): string {
+    switch (zone) {
+      case 'OPTIMAL':       return 'Optimal';
+      case 'CAUTION':       return 'Caution';
+      case 'HIGH_RISK':     return 'High risk';
+      case 'UNDERTRAINING': return 'Undertraining';
+    }
+  }
+
+  private zoneTextClass(zone: AcwrZone): string {
+    switch (zone) {
+      case 'OPTIMAL':       return 'text-emerald-400';
+      case 'CAUTION':       return 'text-amber-400';
+      case 'HIGH_RISK':     return 'text-rose-500';
+      case 'UNDERTRAINING': return 'text-rose-400';
+    }
   }
 
   private parseIso(iso: string): Date {

@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CumulativeDistance, Heatmap,PaceTrend, RunTypeBreakdown, VolumeComparison } from '../models/analytics.model';
+import { Acwr, CumulativeDistance, Heatmap,PaceTrend, RunTypeBreakdown, VolumeComparison } from '../models/analytics.model';
 
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {
@@ -12,6 +12,10 @@ export class AnalyticsService {
   getVolumeComparison(windowDays: number): Observable<VolumeComparison> {
     const params = new HttpParams().set('windowDays', String(windowDays));
     return this.http.get<VolumeComparison>(`${this.baseUrl}/volume`, { params });
+  }
+
+  getAcwr(): Observable<Acwr> {
+    return this.http.get<Acwr>(`${this.baseUrl}/acwr`);
   }
 
   getCumulativeDistance(windowDays: number): Observable<CumulativeDistance> {

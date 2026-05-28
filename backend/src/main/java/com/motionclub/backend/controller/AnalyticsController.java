@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.motionclub.backend.dto.response.AcwrResponse;
 
 @RestController
 @RequestMapping("/api/analytics")
@@ -31,6 +32,11 @@ public class AnalyticsController {
             @AuthenticationPrincipal UserDetailsImpl userDetails,
             @RequestParam(defaultValue = "7") @Min(7) @Max(7) int windowDays) {
         return ResponseEntity.ok(analyticsService.getVolumeComparison(userDetails.getId(), windowDays));
+    }
+
+    @GetMapping("/acwr")
+    public ResponseEntity<AcwrResponse> getAcwr(@AuthenticationPrincipal UserDetailsImpl userDetails) {
+        return ResponseEntity.ok(analyticsService.getAcwr(userDetails.getId()));
     }
 
     @GetMapping("/cumulative")

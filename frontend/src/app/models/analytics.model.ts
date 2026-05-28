@@ -60,3 +60,22 @@ export interface Heatmap {
   endDate: string;
   cells: HeatmapCell[];
 }
+
+export type AcwrMaturity = 'WARMING_UP' | 'PRELIMINARY' | 'STABLE';
+
+export type AcwrZone = 'UNDERTRAINING' | 'OPTIMAL' | 'CAUTION' | 'HIGH_RISK';
+
+export interface Acwr {
+  maturity: AcwrMaturity;
+  zone: AcwrZone | null;
+  acwr: number | null;
+  acuteLoad: number;
+  chronicLoad: number;
+  avgDailyAcute: number;
+  avgDailyChronic: number;
+  daysOfHistory: number;
+  acuteWindowStart: string;
+  acuteWindowEnd: string;
+  chronicWindowStart: string;
+  chronicWindowEnd: string;
+}
