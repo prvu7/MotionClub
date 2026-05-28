@@ -157,8 +157,8 @@ public class ReadinessScoreService {
         int stress = nullSafe(recovery.getStressLevel());
         int hydration = nullSafe(recovery.getHydrationLevel());
 
-        double avg = ((10 - soreness) + (10 - fatigue) + (10 - stress) + hydration) / 4.0;
-        return (int) Math.round(avg * 10);
+        int total = (11 - soreness) + (11 - fatigue) + (11 - stress) + hydration;
+        return (int) Math.round((total / 40.0) * 100);
     }
 
     int computeTrainingLoadScore(List<CompletedRun> runs) {

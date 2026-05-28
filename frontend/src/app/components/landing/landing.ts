@@ -28,11 +28,6 @@ export class Landing implements OnInit {
   readonly registerModalOpen = signal(false);
 
   ngOnInit(): void {
-    if (this.authService.isLoggedIn()) {
-      this.router.navigate(['/training'], { replaceUrl: true });
-      return;
-    }
-
     const auth = this.route.snapshot.queryParamMap.get('auth');
     if (auth === 'login')    this.loginModalOpen.set(true);
     if (auth === 'register') this.registerModalOpen.set(true);
