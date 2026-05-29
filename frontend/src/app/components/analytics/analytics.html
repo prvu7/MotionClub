@@ -76,7 +76,7 @@
           </div>
 
           <p class="mt-2 text-xs text-mc-text-dim">
-            Compares your last 7 days of training load to your 4-week baseline. Sudden spikes are linked to higher injury risk.
+            Compares your last 7 days of training load to your 4-week baseline. Keep your score in the green zone to minimize injury risk.
           </p>
 
           <div class="mt-4 flex items-baseline gap-3">
@@ -206,24 +206,44 @@
         </div>
       }
 
-      <!-- ===== RUN TYPE BREAKDOWN ===== -->
-      @if (runTypeBreakdown()) {
-        <div class="mt-6 rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
-          <div class="mb-5">
-            <h2 class="text-lg font-semibold">Comparison by run type</h2>
+      <!-- ===== RUN TYPE + ACTIVITY CALENDAR (same row) ===== -->
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
+        @if (runTypeBreakdown()) {
+          <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border lg:col-span-3">
+            <div class="mb-5">
+              <h2 class="text-lg font-semibold">Comparison by run type</h2>
+            </div>
+            <app-run-type-chart [data]="runTypeBreakdown()!"></app-run-type-chart>
           </div>
-          <app-run-type-chart [data]="runTypeBreakdown()!"></app-run-type-chart>
-        </div>
-      }
+        }
 
-      <!-- ===== HEATMAP ===== -->
-      @if (heatmap()) {
-        <div class="mt-6 rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
-          <div class="mb-5">
-            <h2 class="text-lg font-semibold">Activity calendar</h2>
-            <p class="text-xs text-mc-text-faint">Intensity based on daily distance</p>
+        @if (heatmap()) {
+          <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border lg:col-span-2">
+            <div class="mb-5">
+              <h2 class="text-lg font-semibold">Activity calendar</h2>
+              <p class="text-xs text-mc-text-faint">Intensity based on daily distance</p>
+            </div>
+            <app-heatmap-chart [data]="heatmap()!"></app-heatmap-chart>
           </div>
-          <app-heatmap-chart [data]="heatmap()!"></app-heatmap-chart>
+        }
+      </div>
+
+      <!-- ===== Milestones ===== -->
+      @if (milestoneCards(); as cards) {
+        <div class="mt-6">
+          <h2 class="mb-3 text-lg font-semibold">All-time totals</h2>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            @for (card of cards; track card.label) {
+              <div class="rounded-mc bg-mc-surface p-4 ring-1 ring-mc-border">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-medium uppercase tracking-wide text-mc-accent">{{ card.label }}</p>
+                  <i class="ti {{ card.icon }} text-mc-text-faint"></i>
+                </div>
+                <p class="mt-2 text-2xl font-semibold sm:text-3xl">{{ card.value }}</p>
+                <p class="mt-1 text-xs text-mc-text-faint">{{ card.subtitle }}</p>
+              </div>
+            }
+          </div>
         </div>
       }
 

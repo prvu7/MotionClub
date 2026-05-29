@@ -27,9 +27,9 @@ import com.motionclub.backend.dto.response.AcwrZone;
 import com.motionclub.backend.dto.response.SleepDurationBucket;
 import com.motionclub.backend.dto.response.SleepRpeBucketStat;
 import com.motionclub.backend.dto.response.SleepRpeCorrelationResponse;
-import com.motionclub.backend.dto.response.SleepRpeMaturity;
 import com.motionclub.backend.entity.Sleep;
 import com.motionclub.backend.repository.SleepRepository;
+import com.motionclub.backend.dto.response.CareerMilestonesResponse;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -211,7 +211,6 @@ public class AnalyticsService {
         }
 
         return SleepRpeCorrelationResponse.builder()
-                .maturity(determineSleepRpeMaturity(totalPairedRuns))
                 .buckets(buckets)
                 .totalPairedRuns(totalPairedRuns)
                 .totalRunsInWindow(runs.size())
@@ -220,6 +219,18 @@ public class AnalyticsService {
                 .windowDays(SLEEP_RPE_WINDOW_DAYS)
                 .windowStart(windowStart)
                 .windowEnd(windowEnd)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public CareerMilestonesResponse getCareerMilestones(Long userId) {
+        RunnerProfile runner = getRunnerProfile(userId);
+        VolumeTotalsProjection totals = analyticsRepository.sumVolumeTotalsAllTime(runner.getId());
+
+        return CareerMilestonesResponse.builder()
+                .totalDistanceMeters(totals.getTotalDistanceMeters())
+                .totalDurationSeconds(totals.getTotalDurationSeconds())
+                .totalRuns(totals.getRunCount().intValue())
                 .build();
     }
 
@@ -361,12 +372,6 @@ public class AnalyticsService {
         if (durationMinutes < 420) return SleepDurationBucket.SIX_TO_SEVEN;
         if (durationMinutes < 480) return SleepDurationBucket.SEVEN_TO_EIGHT;
         return SleepDurationBucket.MORE_THAN_8H;
-    }
-
-    private SleepRpeMaturity determineSleepRpeMaturity(int totalPairedRuns) {
-        if (totalPairedRuns == 0) return SleepRpeMaturity.WARMING_UP;
-        if (totalPairedRuns < 20) return SleepRpeMaturity.PRELIMINARY;
-        return SleepRpeMaturity.STABLE;
     }
 
     private RunnerProfile getRunnerProfile(Long userId) {

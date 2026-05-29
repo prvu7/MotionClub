@@ -82,8 +82,6 @@ export interface Acwr {
 
 export type SleepDurationBucket = 'LESS_THAN_6H' | 'SIX_TO_SEVEN' | 'SEVEN_TO_EIGHT' | 'MORE_THAN_8H';
 
-export type SleepRpeMaturity = 'WARMING_UP' | 'PRELIMINARY' | 'STABLE';
-
 export interface SleepRpeBucketStat {
   bucket: SleepDurationBucket;
   avgRpe: number | null;
@@ -91,7 +89,6 @@ export interface SleepRpeBucketStat {
 }
 
 export interface SleepRpeCorrelation {
-  maturity: SleepRpeMaturity;
   buckets: SleepRpeBucketStat[];
   totalPairedRuns: number;
   totalRunsInWindow: number;
@@ -100,4 +97,10 @@ export interface SleepRpeCorrelation {
   windowDays: number;
   windowStart: string;
   windowEnd: string;
+}
+
+export interface CareerMilestones {
+  totalDistanceMeters: number;
+  totalDurationSeconds: number;
+  totalRuns: number;
 }

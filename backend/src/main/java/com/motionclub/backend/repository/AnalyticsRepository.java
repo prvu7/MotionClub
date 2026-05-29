@@ -93,4 +93,14 @@ public interface AnalyticsRepository extends JpaRepository<CompletedRun, Long> {
            WHERE c.runnerProfile.id = :runnerProfileId
            """)
     LocalDateTime findEarliestStartedAt(@Param("runnerProfileId") Long runnerProfileId);
+
+    @Query("""
+           SELECT COALESCE(SUM(c.distanceMeters), 0)        AS totalDistanceMeters,
+                  COALESCE(SUM(c.durationSeconds), 0)       AS totalDurationSeconds,
+                  COUNT(c)                                  AS runCount,
+                  COALESCE(SUM(c.elevationGainMeters), 0)   AS totalElevationGainMeters
+           FROM CompletedRun c
+           WHERE c.runnerProfile.id = :runnerProfileId
+           """)
+    VolumeTotalsProjection sumVolumeTotalsAllTime(@Param("runnerProfileId") Long runnerProfileId);
 }

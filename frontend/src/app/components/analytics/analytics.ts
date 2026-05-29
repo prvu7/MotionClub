@@ -1,8 +1,8 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+  import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { AnalyticsService } from '../../services/analytics.service';
-import { Acwr, AcwrZone, CumulativeDistance, Heatmap, PaceTrend, RunTypeBreakdown, VolumeComparison, SleepDurationBucket, SleepRpeBucketStat, SleepRpeCorrelation } from '../../models/analytics.model';
+import { Acwr, AcwrZone, CareerMilestones, CumulativeDistance, Heatmap, PaceTrend, RunTypeBreakdown, VolumeComparison, SleepDurationBucket, SleepRpeCorrelation } from '../../models/analytics.model';
 import { CumulativeChartComponent } from '../../components/cumulative-chart/cumulative-chart';
 import { PaceTrendChartComponent } from '../../components/pace-trend-chart/pace-trend-chart';
 import { RunTypeChartComponent } from '../../components/run-type-chart/run-type-chart';
@@ -45,6 +45,13 @@ interface SleepRpeCardModel {
   exclusionsNote: string | null;
 }
 
+interface MilestoneCardModel {
+  label: string;
+  value: string;
+  subtitle: string;
+  icon: string;
+}
+
 @Component({
   selector: 'app-analytics',
   imports: [CommonModule, CumulativeChartComponent, PaceTrendChartComponent, RunTypeChartComponent, HeatmapChartComponent],
@@ -62,6 +69,7 @@ export class AnalyticsPage implements OnInit {
   protected readonly runTypeBreakdown = signal<RunTypeBreakdown | null>(null);
   protected readonly heatmap = signal<Heatmap | null>(null);
   protected readonly sleepRpe = signal<SleepRpeCorrelation | null>(null);
+  protected readonly careerMilestones = signal<CareerMilestones | null>(null);
 
   protected readonly loading = signal<boolean>(true);
   protected readonly error = signal<boolean>(false);
@@ -149,15 +157,9 @@ export class AnalyticsPage implements OnInit {
       hasData: b.avgRpe !== null,
     }));
 
-    let maturityNote: string;
-    if (s.maturity === 'WARMING_UP') {
-      maturityNote = 'Log sleep and RPE on the same day to see how your effort tracks with rest. No matched runs yet.';
-    } else if (s.maturity === 'PRELIMINARY') {
-      const runWord = s.totalPairedRuns === 1 ? 'run' : 'runs';
-      maturityNote = `Preliminary — based on ${s.totalPairedRuns} matched ${runWord} over the last 8 weeks. Patterns stabilize past 20 matched runs.`;
-    } else {
-      maturityNote = `Based on ${s.totalPairedRuns} matched runs over the last 8 weeks.`;
-    }
+    const maturityNote = s.totalPairedRuns === 0
+      ? 'Log sleep and RPE on the same day to see how your effort tracks with rest. No matched runs yet.'
+      : `Based on ${s.totalPairedRuns} matched ${s.totalPairedRuns === 1 ? 'run' : 'runs'} over the last 8 weeks.`;
 
     const parts: string[] = [];
     if (s.runsExcludedNoRpe > 0) {
@@ -169,6 +171,32 @@ export class AnalyticsPage implements OnInit {
     const exclusionsNote = parts.length > 0 ? parts.join(' · ') : null;
 
     return { bars, maturityNote, exclusionsNote };
+  });
+
+  protected readonly milestoneCards = computed<MilestoneCardModel[] | null>(() => {
+    const m = this.careerMilestones();
+    if (!m) return null;
+
+    return [
+      {
+        label: 'Total distance',
+        value: this.formatKm(m.totalDistanceMeters),
+        subtitle: 'All time',
+        icon: 'ti-route',
+      },
+      {
+        label: 'Total runs',
+        value: String(m.totalRuns),
+        subtitle: m.totalRuns === 1 ? 'Run completed' : 'Runs completed',
+        icon: 'ti-flag',
+      },
+      {
+        label: 'Total time',
+        value: this.formatHoursMinutes(m.totalDurationSeconds),
+        subtitle: 'Time spent running',
+        icon: 'ti-clock',
+      },
+    ];
   });
 
   ngOnInit(): void {
@@ -203,9 +231,12 @@ export class AnalyticsPage implements OnInit {
       sleepRpe: this.analyticsService.getSleepRpeCorrelation().pipe(
         catchError(() => { this.error.set(true); return of(null); }),
       ),
+      milestones: this.analyticsService.getCareerMilestones().pipe(
+        catchError(() => { this.error.set(true); return of(null); }),
+      ),
     })
       .pipe(finalize(() => this.loading.set(false)))
-      .subscribe(({ volume, acwr, cumulative, paceTrend, runTypeBreakdown, heatmap, sleepRpe }) => {
+      .subscribe(({ volume, acwr, cumulative, paceTrend, runTypeBreakdown, heatmap, sleepRpe, milestones }) => {
         this.volume.set(volume);
         this.acwr.set(acwr);
         this.cumulative.set(cumulative);
@@ -213,6 +244,7 @@ export class AnalyticsPage implements OnInit {
         this.runTypeBreakdown.set(runTypeBreakdown);
         this.heatmap.set(heatmap);
         this.sleepRpe.set(sleepRpe);
+        this.careerMilestones.set(milestones);
       });
   }
 

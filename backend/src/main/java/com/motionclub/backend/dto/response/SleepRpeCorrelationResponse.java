@@ -9,7 +9,6 @@ import java.util.List;
 @Getter
 @Builder
 public class SleepRpeCorrelationResponse {
-    private SleepRpeMaturity maturity;
     private List<SleepRpeBucketStat> buckets;
     private int totalPairedRuns;
     private int totalRunsInWindow;

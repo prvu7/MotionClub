@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.motionclub.backend.dto.response.AcwrResponse;
 import com.motionclub.backend.dto.response.SleepRpeCorrelationResponse;
+import com.motionclub.backend.dto.response.CareerMilestonesResponse;
 
 @RestController
 @RequestMapping("/api/analytics")
@@ -65,5 +66,10 @@ public class AnalyticsController {
     @GetMapping("/heatmap")
     public ResponseEntity<HeatmapResponse> getHeatmap(@AuthenticationPrincipal UserDetailsImpl userDetails) {
         return ResponseEntity.ok(analyticsService.getHeatmap(userDetails.getId()));
+    }
+
+    @GetMapping("/milestones")
+    public ResponseEntity<CareerMilestonesResponse> getCareerMilestones(@AuthenticationPrincipal UserDetailsImpl userDetails) {
+        return ResponseEntity.ok(analyticsService.getCareerMilestones(userDetails.getId()));
     }
 }
