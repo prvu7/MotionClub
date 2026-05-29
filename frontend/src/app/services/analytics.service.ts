@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Acwr, CumulativeDistance, Heatmap,PaceTrend, RunTypeBreakdown, VolumeComparison } from '../models/analytics.model';
+import { Acwr, CumulativeDistance, Heatmap,PaceTrend, RunTypeBreakdown, VolumeComparison, SleepRpeCorrelation } from '../models/analytics.model';
 
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {
@@ -33,5 +33,9 @@ export class AnalyticsService {
 
   getHeatmap(): Observable<Heatmap> {
     return this.http.get<Heatmap>(`${this.baseUrl}/heatmap`);
+  }
+
+  getSleepRpeCorrelation(): Observable<SleepRpeCorrelation> {
+    return this.http.get<SleepRpeCorrelation>(`${this.baseUrl}/sleep-rpe`);
   }
 }

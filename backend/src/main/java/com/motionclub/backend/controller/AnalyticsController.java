@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.motionclub.backend.dto.response.AcwrResponse;
+import com.motionclub.backend.dto.response.SleepRpeCorrelationResponse;
 
 @RestController
 @RequestMapping("/api/analytics")
@@ -37,6 +38,11 @@ public class AnalyticsController {
     @GetMapping("/acwr")
     public ResponseEntity<AcwrResponse> getAcwr(@AuthenticationPrincipal UserDetailsImpl userDetails) {
         return ResponseEntity.ok(analyticsService.getAcwr(userDetails.getId()));
+    }
+
+    @GetMapping("/sleep-rpe")
+    public ResponseEntity<SleepRpeCorrelationResponse> getSleepRpeCorrelation(@AuthenticationPrincipal UserDetailsImpl userDetails) {
+        return ResponseEntity.ok(analyticsService.getSleepRpeCorrelation(userDetails.getId()));
     }
 
     @GetMapping("/cumulative")

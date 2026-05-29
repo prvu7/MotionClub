@@ -128,6 +128,50 @@
         </div>
       }
 
+      <!-- ===== SLEEP × EFFORT ===== -->
+      @if (sleepRpeCard(); as card) {
+        <div class="mt-6 rounded-mc bg-mc-surface p-4 ring-1 ring-mc-border sm:p-6">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium uppercase tracking-wide text-mc-accent">Sleep × Effort</p>
+            <i class="ti ti-moon text-mc-text-faint"></i>
+          </div>
+
+          <p class="mt-2 text-xs text-mc-text-dim">
+            Average RPE(Rate of Perceived Exertion) grouped by the previous night's sleep duration.
+          </p>
+
+          <!-- Bars (4 columns, fixed-height container, bars grow from bottom) -->
+          <div class="mt-5 flex h-32 gap-2 sm:gap-3">
+            @for (bar of card.bars; track bar.bucket) {
+              <div class="flex flex-1 flex-col items-center justify-end">
+                <div
+                  class="w-full max-w-12 rounded-t bg-mc-accent transition-[height] duration-300"
+                  [style.height.%]="bar.heightPercent">
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Labels row below the bars -->
+          <div class="mt-2 flex gap-2 sm:gap-3">
+            @for (bar of card.bars; track bar.bucket) {
+              <div class="flex flex-1 flex-col items-center text-center">
+                <span class="text-sm font-semibold" [class.text-mc-text]="bar.hasData" [class.text-mc-text-faint]="!bar.hasData">
+                  {{ bar.rpeText }} 
+                </span>
+                <span class="mt-0.5 text-xs text-mc-text-dim">{{ bar.bucketLabel }}</span>
+                <span class="text-[10px] text-mc-text-faint">{{ bar.runCountText }}</span>
+              </div>
+            }
+          </div>
+
+          <p class="mt-4 text-xs text-mc-text-faint">{{ card.maturityNote }}</p>
+          @if (card.exclusionsNote) {
+            <p class="mt-1 text-[10px] text-mc-text-faint">{{ card.exclusionsNote }}</p>
+          }
+        </div>
+      }
+
       <!-- ===== CUMULATIVE OVERLAY CHART ===== -->
       @if (cumulative()) {
         <div class="mt-6 rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">

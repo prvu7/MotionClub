@@ -53,7 +53,7 @@ public interface AnalyticsRepository extends JpaRepository<CompletedRun, Long> {
              AND c.startedAt < :endExclusive
            ORDER BY c.startedAt ASC
            """)
-    List<CompletedRun> findPaceTrendRunsInRange(
+    List<CompletedRun> findRunsInRange(
             @Param("runnerProfileId") Long runnerProfileId,
             @Param("startInclusive") LocalDateTime startInclusive,
             @Param("endExclusive") LocalDateTime endExclusive);

@@ -24,6 +24,12 @@ import org.springframework.transaction.annotation.Transactional;
 import com.motionclub.backend.dto.response.AcwrMaturity;
 import com.motionclub.backend.dto.response.AcwrResponse;
 import com.motionclub.backend.dto.response.AcwrZone;
+import com.motionclub.backend.dto.response.SleepDurationBucket;
+import com.motionclub.backend.dto.response.SleepRpeBucketStat;
+import com.motionclub.backend.dto.response.SleepRpeCorrelationResponse;
+import com.motionclub.backend.dto.response.SleepRpeMaturity;
+import com.motionclub.backend.entity.Sleep;
+import com.motionclub.backend.repository.SleepRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -32,6 +38,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.time.temporal.ChronoUnit;
+import java.util.EnumMap;
 
 @Service
 @RequiredArgsConstructor
@@ -40,9 +47,11 @@ public class AnalyticsService {
     private static final int PACE_TREND_WEEKS = 4;
     private static final int RUN_TYPE_BREAKDOWN_WEEKS = 4;
     private static final int HEATMAP_DAYS = 56;
+    private static final int SLEEP_RPE_WINDOW_DAYS = 56;
 
     private final AnalyticsRepository analyticsRepository;
     private final RunnerProfileRepository runnerProfileRepository;
+    private final SleepRepository sleepRepository;
 
     @Transactional(readOnly = true)
     public VolumeComparisonResponse getVolumeComparison(Long userId, int windowDays) {
@@ -142,12 +151,85 @@ public class AnalyticsService {
     }
 
     @Transactional(readOnly = true)
+    public SleepRpeCorrelationResponse getSleepRpeCorrelation(Long userId) {
+        RunnerProfile runner = getRunnerProfile(userId);
+        LocalDate today = LocalDate.now();
+        LocalDate windowStart = today.minusDays(SLEEP_RPE_WINDOW_DAYS - 1L);
+        LocalDate windowEnd = today;
+
+        List<CompletedRun> runs = analyticsRepository.findRunsInRange(
+                runner.getId(),
+                windowStart.atStartOfDay(),
+                windowEnd.plusDays(1).atStartOfDay());
+
+        List<Sleep> sleeps = sleepRepository.findByRunnerProfileIdAndLogDateBetweenOrderByLogDateAsc(
+                runner.getId(), windowStart, windowEnd);
+
+        Map<LocalDate, Integer> sleepByDate = new HashMap<>();
+        for (Sleep s : sleeps) {
+            if (s.getDurationMinutes() != null) {
+                sleepByDate.put(s.getLogDate(), s.getDurationMinutes());
+            }
+        }
+
+        Map<SleepDurationBucket, List<Integer>> bucketRpes = new EnumMap<>(SleepDurationBucket.class);
+        for (SleepDurationBucket b : SleepDurationBucket.values()) {
+            bucketRpes.put(b, new ArrayList<>());
+        }
+
+        int runsExcludedNoRpe = 0;
+        int runsExcludedNoSleep = 0;
+
+        for (CompletedRun run : runs) {
+            if (run.getRpe() == null) {
+                runsExcludedNoRpe++;
+                continue;
+            }
+            LocalDate runDate = run.getStartedAt().toLocalDate();
+            Integer sleepDurationMinutes = sleepByDate.get(runDate);
+            if (sleepDurationMinutes == null) {
+                runsExcludedNoSleep++;
+                continue;
+            }
+            SleepDurationBucket bucket = classifyBucket(sleepDurationMinutes);
+            bucketRpes.get(bucket).add(run.getRpe());
+        }
+
+        List<SleepRpeBucketStat> buckets = new ArrayList<>(4);
+        int totalPairedRuns = 0;
+        for (SleepDurationBucket b : SleepDurationBucket.values()) {
+            List<Integer> rpes = bucketRpes.get(b);
+            Double avgRpe = rpes.isEmpty()
+                    ? null
+                    : rpes.stream().mapToInt(Integer::intValue).average().getAsDouble();
+            buckets.add(SleepRpeBucketStat.builder()
+                    .bucket(b)
+                    .avgRpe(avgRpe)
+                    .runCount(rpes.size())
+                    .build());
+            totalPairedRuns += rpes.size();
+        }
+
+        return SleepRpeCorrelationResponse.builder()
+                .maturity(determineSleepRpeMaturity(totalPairedRuns))
+                .buckets(buckets)
+                .totalPairedRuns(totalPairedRuns)
+                .totalRunsInWindow(runs.size())
+                .runsExcludedNoRpe(runsExcludedNoRpe)
+                .runsExcludedNoSleep(runsExcludedNoSleep)
+                .windowDays(SLEEP_RPE_WINDOW_DAYS)
+                .windowStart(windowStart)
+                .windowEnd(windowEnd)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
     public PaceTrendResponse getPaceTrend(Long userId) {
         RunnerProfile runner = getRunnerProfile(userId);
         LocalDate today = LocalDate.now();
         LocalDate startDate = today.minusWeeks(PACE_TREND_WEEKS).plusDays(1);
 
-        List<CompletedRun> runs = analyticsRepository.findPaceTrendRunsInRange(
+        List<CompletedRun> runs = analyticsRepository.findRunsInRange(
                 runner.getId(),
                 startDate.atStartOfDay(),
                 today.plusDays(1).atStartOfDay());
@@ -272,6 +354,19 @@ public class AnalyticsService {
         if (acwr <= 1.3) return AcwrZone.OPTIMAL;
         if (acwr <= 1.5) return AcwrZone.CAUTION;
         return AcwrZone.HIGH_RISK;
+    }
+
+    private SleepDurationBucket classifyBucket(int durationMinutes) {
+        if (durationMinutes < 360) return SleepDurationBucket.LESS_THAN_6H;
+        if (durationMinutes < 420) return SleepDurationBucket.SIX_TO_SEVEN;
+        if (durationMinutes < 480) return SleepDurationBucket.SEVEN_TO_EIGHT;
+        return SleepDurationBucket.MORE_THAN_8H;
+    }
+
+    private SleepRpeMaturity determineSleepRpeMaturity(int totalPairedRuns) {
+        if (totalPairedRuns == 0) return SleepRpeMaturity.WARMING_UP;
+        if (totalPairedRuns < 20) return SleepRpeMaturity.PRELIMINARY;
+        return SleepRpeMaturity.STABLE;
     }
 
     private RunnerProfile getRunnerProfile(Long userId) {

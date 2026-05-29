@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { AnalyticsService } from '../../services/analytics.service';
-import { Acwr, AcwrZone, CumulativeDistance, Heatmap, PaceTrend, RunTypeBreakdown, VolumeComparison } from '../../models/analytics.model';
+import { Acwr, AcwrZone, CumulativeDistance, Heatmap, PaceTrend, RunTypeBreakdown, VolumeComparison, SleepDurationBucket, SleepRpeBucketStat, SleepRpeCorrelation } from '../../models/analytics.model';
 import { CumulativeChartComponent } from '../../components/cumulative-chart/cumulative-chart';
 import { PaceTrendChartComponent } from '../../components/pace-trend-chart/pace-trend-chart';
 import { RunTypeChartComponent } from '../../components/run-type-chart/run-type-chart';
@@ -30,6 +30,21 @@ interface AcwrCardModel {
   maturityNote: string;
 }
 
+interface SleepRpeBarModel {
+  bucket: SleepDurationBucket;
+  bucketLabel: string;
+  rpeText: string;
+  runCountText: string;
+  heightPercent: number;
+  hasData: boolean;
+}
+
+interface SleepRpeCardModel {
+  bars: SleepRpeBarModel[];
+  maturityNote: string;
+  exclusionsNote: string | null;
+}
+
 @Component({
   selector: 'app-analytics',
   imports: [CommonModule, CumulativeChartComponent, PaceTrendChartComponent, RunTypeChartComponent, HeatmapChartComponent],
@@ -46,6 +61,7 @@ export class AnalyticsPage implements OnInit {
   protected readonly paceTrend = signal<PaceTrend | null>(null);
   protected readonly runTypeBreakdown = signal<RunTypeBreakdown | null>(null);
   protected readonly heatmap = signal<Heatmap | null>(null);
+  protected readonly sleepRpe = signal<SleepRpeCorrelation | null>(null);
 
   protected readonly loading = signal<boolean>(true);
   protected readonly error = signal<boolean>(false);
@@ -120,6 +136,41 @@ export class AnalyticsPage implements OnInit {
     return { hasRatio, ratioText, zoneLabel, zoneTextClass, indicatorLeftPercent, maturityNote };
   });
 
+  protected readonly sleepRpeCard = computed<SleepRpeCardModel | null>(() => {
+    const s = this.sleepRpe();
+    if (!s) return null;
+
+    const bars: SleepRpeBarModel[] = s.buckets.map(b => ({
+      bucket: b.bucket,
+      bucketLabel: this.bucketLabel(b.bucket),
+      rpeText: b.avgRpe !== null ? b.avgRpe.toFixed(1) : '—',
+      runCountText: b.runCount === 1 ? '1 run' : `${b.runCount} runs`,
+      heightPercent: b.avgRpe !== null ? Math.min(100, Math.max(0, b.avgRpe * 10)) : 0,
+      hasData: b.avgRpe !== null,
+    }));
+
+    let maturityNote: string;
+    if (s.maturity === 'WARMING_UP') {
+      maturityNote = 'Log sleep and RPE on the same day to see how your effort tracks with rest. No matched runs yet.';
+    } else if (s.maturity === 'PRELIMINARY') {
+      const runWord = s.totalPairedRuns === 1 ? 'run' : 'runs';
+      maturityNote = `Preliminary — based on ${s.totalPairedRuns} matched ${runWord} over the last 8 weeks. Patterns stabilize past 20 matched runs.`;
+    } else {
+      maturityNote = `Based on ${s.totalPairedRuns} matched runs over the last 8 weeks.`;
+    }
+
+    const parts: string[] = [];
+    if (s.runsExcludedNoRpe > 0) {
+      parts.push(`${s.runsExcludedNoRpe} ${s.runsExcludedNoRpe === 1 ? 'run' : 'runs'} missing RPE`);
+    }
+    if (s.runsExcludedNoSleep > 0) {
+      parts.push(`${s.runsExcludedNoSleep} ${s.runsExcludedNoSleep === 1 ? 'run' : 'runs'} missing sleep`);
+    }
+    const exclusionsNote = parts.length > 0 ? parts.join(' · ') : null;
+
+    return { bars, maturityNote, exclusionsNote };
+  });
+
   ngOnInit(): void {
     this.refreshAll();
   }
@@ -149,15 +200,19 @@ export class AnalyticsPage implements OnInit {
       heatmap: this.analyticsService.getHeatmap().pipe(
         catchError(() => { this.error.set(true); return of(null); }),
       ),
+      sleepRpe: this.analyticsService.getSleepRpeCorrelation().pipe(
+        catchError(() => { this.error.set(true); return of(null); }),
+      ),
     })
       .pipe(finalize(() => this.loading.set(false)))
-      .subscribe(({ volume, acwr, cumulative, paceTrend, runTypeBreakdown, heatmap }) => {
+      .subscribe(({ volume, acwr, cumulative, paceTrend, runTypeBreakdown, heatmap, sleepRpe }) => {
         this.volume.set(volume);
         this.acwr.set(acwr);
         this.cumulative.set(cumulative);
         this.paceTrend.set(paceTrend);
         this.runTypeBreakdown.set(runTypeBreakdown);
         this.heatmap.set(heatmap);
+        this.sleepRpe.set(sleepRpe);
       });
   }
 
@@ -219,6 +274,15 @@ export class AnalyticsPage implements OnInit {
       text: `${sign}${diff}${suffix}`,
       tone: diff > 0 ? 'positive' : 'negative',
     };
+  }
+
+  private bucketLabel(bucket: SleepDurationBucket): string {
+    switch (bucket) {
+      case 'LESS_THAN_6H':   return '< 6h';
+      case 'SIX_TO_SEVEN':   return '6–7h';
+      case 'SEVEN_TO_EIGHT': return '7–8h';
+      case 'MORE_THAN_8H':   return '> 8h';
+    }
   }
 
   private zoneLabel(zone: AcwrZone): string {
