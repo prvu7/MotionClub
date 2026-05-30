@@ -71,7 +71,7 @@
       @if (acwrCard(); as card) {
         <div class="mt-6 rounded-mc bg-mc-surface p-4 ring-1 ring-mc-border sm:p-6">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-medium uppercase tracking-wide text-mc-accent">Acute:Chronic Workload Ratio</p>
+            <p class="text-lg font-semibold">Acute:Chronic Workload Ratio</p>
             <i class="ti ti-activity text-mc-text-faint"></i>
           </div>
 
@@ -87,7 +87,7 @@
           </div>
 
           <div class="mt-5">
-            <!-- Bar + indicator line container (taller than the bar so the line extends above/below) -->
+            <!-- Bar + indicator line container -->
             <div class="relative h-5 w-full">
               <div class="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 overflow-hidden rounded-full">
                 <div class="flex h-full">
@@ -132,35 +132,30 @@
       @if (sleepRpeCard(); as card) {
         <div class="mt-6 rounded-mc bg-mc-surface p-4 ring-1 ring-mc-border sm:p-6">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-medium uppercase tracking-wide text-mc-accent">Sleep × Effort</p>
+            <p class="text-lg font-semibold">Sleep × Effort</p>
             <i class="ti ti-moon text-mc-text-faint"></i>
           </div>
 
           <p class="mt-2 text-xs text-mc-text-dim">
-            Average RPE(Rate of Perceived Exertion) grouped by the previous night's sleep duration.
+            Average RPE (Rate of Perceived Exertion) grouped by the previous night's sleep duration.
           </p>
 
-          <!-- Bars (4 columns, fixed-height container, bars grow from bottom) -->
-          <div class="mt-5 flex h-32 gap-2 sm:gap-3">
+          <div class="mt-5 space-y-3">
             @for (bar of card.bars; track bar.bucket) {
-              <div class="flex flex-1 flex-col items-center justify-end">
-                <div
-                  class="w-full max-w-12 rounded-t bg-mc-accent transition-[height] duration-300"
-                  [style.height.%]="bar.heightPercent">
+              <div class="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3">
+                <span class="text-xs font-medium text-mc-text-dim">{{ bar.bucketLabel }}</span>
+                <div class="h-2 w-full overflow-hidden rounded-full bg-mc-muted/40">
+                  <div
+                    class="h-full rounded-full bg-mc-accent transition-[width] duration-300"
+                    [style.width.%]="bar.fillPercent">
+                  </div>
                 </div>
-              </div>
-            }
-          </div>
-
-          <!-- Labels row below the bars -->
-          <div class="mt-2 flex gap-2 sm:gap-3">
-            @for (bar of card.bars; track bar.bucket) {
-              <div class="flex flex-1 flex-col items-center text-center">
-                <span class="text-sm font-semibold" [class.text-mc-text]="bar.hasData" [class.text-mc-text-faint]="!bar.hasData">
-                  {{ bar.rpeText }} 
-                </span>
-                <span class="mt-0.5 text-xs text-mc-text-dim">{{ bar.bucketLabel }}</span>
-                <span class="text-[10px] text-mc-text-faint">{{ bar.runCountText }}</span>
+                <div class="flex items-baseline gap-1.5 whitespace-nowrap">
+                  <span class="text-sm font-semibold" [class.text-mc-text]="bar.hasData" [class.text-mc-text-faint]="!bar.hasData">
+                    {{ bar.rpeText }}
+                  </span>
+                  <span class="text-[11px] text-mc-text-faint">({{ bar.runCountText }})</span>
+                </div>
               </div>
             }
           </div>
@@ -177,7 +172,7 @@
         <div class="mt-6 rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
           <div class="mb-5 flex items-start justify-between gap-4">
             <div>
-              <h2 class="text-lg font-semibold">Cumulative distance</h2>
+              <h2 class="text-lg font-semibold">Cumulative Distance</h2>
               <p class="text-xs text-mc-text-faint">This {{ windowDays() }} days vs Previous {{ windowDays() }} days</p>
             </div>
             <div class="flex flex-col items-end gap-1.5 text-xs">
@@ -199,7 +194,7 @@
       @if (paceTrend()) {
         <div class="mt-6 rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border">
           <div class="mb-5">
-            <h2 class="text-lg font-semibold">Pace trend</h2>
+            <h2 class="text-lg font-semibold">Pace Trend</h2>
             <p class="text-xs text-mc-text-faint">Average pace per run - last 4 weeks</p>
           </div>
           <app-pace-trend-chart [data]="paceTrend()!"></app-pace-trend-chart>
@@ -211,7 +206,7 @@
         @if (runTypeBreakdown()) {
           <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border lg:col-span-3">
             <div class="mb-5">
-              <h2 class="text-lg font-semibold">Comparison by run type</h2>
+              <h2 class="text-lg font-semibold">Comparison By Run Type</h2>
             </div>
             <app-run-type-chart [data]="runTypeBreakdown()!"></app-run-type-chart>
           </div>
@@ -220,7 +215,7 @@
         @if (heatmap()) {
           <div class="rounded-mc bg-mc-surface p-6 ring-1 ring-mc-border lg:col-span-2">
             <div class="mb-5">
-              <h2 class="text-lg font-semibold">Activity calendar</h2>
+              <h2 class="text-lg font-semibold">Activity Calendar</h2>
               <p class="text-xs text-mc-text-faint">Intensity based on daily distance</p>
             </div>
             <app-heatmap-chart [data]="heatmap()!"></app-heatmap-chart>
@@ -228,10 +223,45 @@
         }
       </div>
 
-      <!-- ===== Milestones ===== -->
+      <!-- ===== TRAINING PLAN ADHERENCE ===== -->
+      @if (adherenceCard(); as card) {
+        <div class="mt-6 rounded-mc bg-mc-surface p-4 ring-1 ring-mc-border sm:p-6">
+          <div class="flex items-center justify-between">
+            <p class="text-lg font-semibold">Training Plan Adherence</p>
+            <i class="ti ti-calendar-check text-mc-text-faint"></i>
+          </div>
+
+          @if (card.hasPlans) {
+            <p class="mt-3 text-3xl font-semibold sm:text-4xl">{{ card.percentText }}</p>
+            <p class="mt-1 text-xs text-mc-text-faint">{{ card.primaryStat }}</p>
+
+            <div class="mt-5">
+              <div class="h-2 w-full overflow-hidden rounded-full bg-mc-muted/40">
+                <div class="flex h-full">
+                  <div class="h-full bg-emerald-500/80 transition-[width] duration-300" [style.width.%]="card.completedFillPercent"></div>
+                  <div class="h-full bg-rose-500/70 transition-[width] duration-300" [style.width.%]="100 - card.completedFillPercent"></div>
+                </div>
+              </div>
+              <div class="mt-2 flex justify-between text-xs font-medium">
+                <span class="text-emerald-400">{{ card.completedText }}</span>
+                <span class="text-rose-400">{{ card.missedText }}</span>
+              </div>
+            </div>
+
+            @if (card.bonusText) {
+              <p class="mt-4 text-xs text-mc-accent">{{ card.bonusText }}</p>
+            }
+          } @else {
+            <p class="mt-3 text-3xl font-semibold text-mc-text-faint sm:text-4xl">—</p>
+            <p class="mt-1 text-xs text-mc-text-faint">{{ card.primaryStat }}</p>
+          }
+        </div>
+      }
+
+      <!-- ===== MILESTONES ===== -->
       @if (milestoneCards(); as cards) {
         <div class="mt-6">
-          <h2 class="mb-3 text-lg font-semibold">All-time totals</h2>
+          <h2 class="mb-3 text-lg font-semibold">All-Time Totals</h2>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             @for (card of cards; track card.label) {
               <div class="rounded-mc bg-mc-surface p-4 ring-1 ring-mc-border">

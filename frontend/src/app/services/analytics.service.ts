@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Acwr, CareerMilestones, CumulativeDistance, Heatmap,PaceTrend, RunTypeBreakdown, VolumeComparison, SleepRpeCorrelation } from '../models/analytics.model';
+import { Acwr, CareerMilestones, CumulativeDistance, Heatmap,PaceTrend, RunTypeBreakdown, VolumeComparison, SleepRpeCorrelation, TrainingAdherence } from '../models/analytics.model';
 
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {
@@ -41,5 +41,9 @@ export class AnalyticsService {
 
   getCareerMilestones(): Observable<CareerMilestones> {
     return this.http.get<CareerMilestones>(`${this.baseUrl}/milestones`);
+  }
+
+  getWorkoutAdherence(): Observable<TrainingAdherence> {
+    return this.http.get<TrainingAdherence>(`${this.baseUrl}/adherence`);
   }
 }

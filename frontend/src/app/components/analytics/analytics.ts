@@ -1,8 +1,8 @@
-  import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { AnalyticsService } from '../../services/analytics.service';
-import { Acwr, AcwrZone, CareerMilestones, CumulativeDistance, Heatmap, PaceTrend, RunTypeBreakdown, VolumeComparison, SleepDurationBucket, SleepRpeCorrelation } from '../../models/analytics.model';
+import { Acwr, AcwrZone, CareerMilestones, CumulativeDistance, Heatmap, PaceTrend, RunTypeBreakdown, VolumeComparison, SleepDurationBucket, SleepRpeCorrelation, TrainingAdherence } from '../../models/analytics.model';
 import { CumulativeChartComponent } from '../../components/cumulative-chart/cumulative-chart';
 import { PaceTrendChartComponent } from '../../components/pace-trend-chart/pace-trend-chart';
 import { RunTypeChartComponent } from '../../components/run-type-chart/run-type-chart';
@@ -35,7 +35,7 @@ interface SleepRpeBarModel {
   bucketLabel: string;
   rpeText: string;
   runCountText: string;
-  heightPercent: number;
+  fillPercent: number;
   hasData: boolean;
 }
 
@@ -50,6 +50,16 @@ interface MilestoneCardModel {
   value: string;
   subtitle: string;
   icon: string;
+}
+
+interface AdherenceCardModel {
+  hasPlans: boolean;
+  percentText: string;
+  completedFillPercent: number;
+  primaryStat: string;
+  completedText: string;
+  missedText: string;
+  bonusText: string | null;
 }
 
 @Component({
@@ -70,6 +80,7 @@ export class AnalyticsPage implements OnInit {
   protected readonly heatmap = signal<Heatmap | null>(null);
   protected readonly sleepRpe = signal<SleepRpeCorrelation | null>(null);
   protected readonly careerMilestones = signal<CareerMilestones | null>(null);
+  protected readonly trainingAdherence = signal<TrainingAdherence | null>(null);
 
   protected readonly loading = signal<boolean>(true);
   protected readonly error = signal<boolean>(false);
@@ -152,8 +163,11 @@ export class AnalyticsPage implements OnInit {
       bucket: b.bucket,
       bucketLabel: this.bucketLabel(b.bucket),
       rpeText: b.avgRpe !== null ? b.avgRpe.toFixed(1) : '—',
-      runCountText: b.runCount === 1 ? '1 run' : `${b.runCount} runs`,
-      heightPercent: b.avgRpe !== null ? Math.min(100, Math.max(0, b.avgRpe * 10)) : 0,
+      runCountText:
+        b.runCount === 0 ? 'no runs'
+        : b.runCount === 1 ? '1 run'
+        : `${b.runCount} runs`,
+      fillPercent: b.avgRpe !== null ? Math.min(100, Math.max(0, b.avgRpe * 10)) : 0,
       hasData: b.avgRpe !== null,
     }));
 
@@ -199,6 +213,41 @@ export class AnalyticsPage implements OnInit {
     ];
   });
 
+  protected readonly adherenceCard = computed<AdherenceCardModel | null>(() => {
+    const a = this.trainingAdherence();
+    if (!a) return null;
+
+    if (a.totalPlans === 0) {
+      return {
+        hasPlans: false,
+        percentText: '',
+        completedFillPercent: 0,
+        primaryStat: 'No planned runs in the last 4 weeks. Create a training plan to track adherence.',
+        completedText: '',
+        missedText: '',
+        bonusText: null,
+      };
+    }
+
+    const exact = a.adherencePercent!;
+    const pct = Math.round(exact);
+    const planWord = a.totalPlans === 1 ? 'planned run' : 'planned runs';
+    const completedWord = a.completedPlans === 1 ? 'completed' : 'completed';
+    const missedWord = a.missedPlans === 1 ? 'missed' : 'missed';
+
+    return {
+      hasPlans: true,
+      percentText: `${pct}%`,
+      completedFillPercent: exact,
+      primaryStat: `${a.completedPlans} of ${a.totalPlans} ${planWord} completed · last 4 weeks`,
+      completedText: `${a.completedPlans} ${completedWord}`,
+      missedText: `${a.missedPlans} ${missedWord}`,
+      bonusText: a.bonusRuns > 0
+        ? `+${a.bonusRuns} bonus ${a.bonusRuns === 1 ? 'run' : 'runs'} (not planned)`
+        : null,
+    };
+  });
+
   ngOnInit(): void {
     this.refreshAll();
   }
@@ -234,9 +283,12 @@ export class AnalyticsPage implements OnInit {
       milestones: this.analyticsService.getCareerMilestones().pipe(
         catchError(() => { this.error.set(true); return of(null); }),
       ),
+      adherence: this.analyticsService.getWorkoutAdherence().pipe(
+        catchError(() => { this.error.set(true); return of(null); }),
+      ),
     })
       .pipe(finalize(() => this.loading.set(false)))
-      .subscribe(({ volume, acwr, cumulative, paceTrend, runTypeBreakdown, heatmap, sleepRpe, milestones }) => {
+      .subscribe(({ volume, acwr, cumulative, paceTrend, runTypeBreakdown, heatmap, sleepRpe, milestones, adherence }) => {
         this.volume.set(volume);
         this.acwr.set(acwr);
         this.cumulative.set(cumulative);
@@ -245,6 +297,7 @@ export class AnalyticsPage implements OnInit {
         this.heatmap.set(heatmap);
         this.sleepRpe.set(sleepRpe);
         this.careerMilestones.set(milestones);
+        this.trainingAdherence.set(adherence);
       });
   }
 

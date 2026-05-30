@@ -104,3 +104,14 @@ export interface CareerMilestones {
   totalDurationSeconds: number;
   totalRuns: number;
 }
+
+export interface TrainingAdherence {
+  adherencePercent: number | null;
+  totalPlans: number;
+  completedPlans: number;
+  missedPlans: number;
+  bonusRuns: number;
+  windowDays: number;
+  windowStart: string;
+  windowEnd: string;
+}

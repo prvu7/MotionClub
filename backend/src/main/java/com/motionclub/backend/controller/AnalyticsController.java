@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.motionclub.backend.dto.response.AcwrResponse;
 import com.motionclub.backend.dto.response.SleepRpeCorrelationResponse;
 import com.motionclub.backend.dto.response.CareerMilestonesResponse;
+import com.motionclub.backend.dto.response.TrainingAdherenceResponse;
 
 @RestController
 @RequestMapping("/api/analytics")
@@ -71,5 +72,10 @@ public class AnalyticsController {
     @GetMapping("/milestones")
     public ResponseEntity<CareerMilestonesResponse> getCareerMilestones(@AuthenticationPrincipal UserDetailsImpl userDetails) {
         return ResponseEntity.ok(analyticsService.getCareerMilestones(userDetails.getId()));
+    }
+
+    @GetMapping("/adherence")
+    public ResponseEntity<TrainingAdherenceResponse> getWorkoutAdherence(@AuthenticationPrincipal UserDetailsImpl userDetails) {
+        return ResponseEntity.ok(analyticsService.getWorkoutAdherence(userDetails.getId()));
     }
 }

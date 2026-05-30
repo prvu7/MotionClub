@@ -30,6 +30,9 @@ import com.motionclub.backend.dto.response.SleepRpeCorrelationResponse;
 import com.motionclub.backend.entity.Sleep;
 import com.motionclub.backend.repository.SleepRepository;
 import com.motionclub.backend.dto.response.CareerMilestonesResponse;
+import com.motionclub.backend.dto.response.TrainingAdherenceResponse;
+import com.motionclub.backend.entity.PlannedRun;
+import com.motionclub.backend.repository.PlannedRunRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -39,6 +42,8 @@ import java.util.List;
 import java.util.Map;
 import java.time.temporal.ChronoUnit;
 import java.util.EnumMap;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -48,10 +53,12 @@ public class AnalyticsService {
     private static final int RUN_TYPE_BREAKDOWN_WEEKS = 4;
     private static final int HEATMAP_DAYS = 56;
     private static final int SLEEP_RPE_WINDOW_DAYS = 56;
+    private static final int ADHERENCE_WINDOW_DAYS = 28;
 
     private final AnalyticsRepository analyticsRepository;
     private final RunnerProfileRepository runnerProfileRepository;
     private final SleepRepository sleepRepository;
+    private final PlannedRunRepository plannedRunRepository;
 
     @Transactional(readOnly = true)
     public VolumeComparisonResponse getVolumeComparison(Long userId, int windowDays) {
@@ -308,6 +315,56 @@ public class AnalyticsService {
                 .startDate(startDate)
                 .endDate(today)
                 .cells(cells)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public TrainingAdherenceResponse getWorkoutAdherence(Long userId) {
+        RunnerProfile runner = getRunnerProfile(userId);
+        LocalDate today = LocalDate.now();
+        LocalDate windowStart = today.minusDays(ADHERENCE_WINDOW_DAYS - 1L);
+        LocalDate windowEnd = today.minusDays(1); // exclude today — pending plans don't count
+
+        List<PlannedRun> plans = plannedRunRepository
+                .findAllByRunnerProfileIdAndPlannedDateBetweenOrderByPlannedDateAsc(
+                        runner.getId(), windowStart, windowEnd);
+
+        List<CompletedRun> runs = analyticsRepository.findRunsInRange(
+                runner.getId(),
+                windowStart.atStartOfDay(),
+                windowEnd.plusDays(1).atStartOfDay());
+
+        Set<LocalDate> completedDates = runs.stream()
+                .map(r -> r.getStartedAt().toLocalDate())
+                .collect(Collectors.toSet());
+
+        Set<LocalDate> plannedDates = plans.stream()
+                .map(PlannedRun::getPlannedDate)
+                .collect(Collectors.toSet());
+
+        int totalPlans = plans.size();
+        int completedPlans = (int) plans.stream()
+                .filter(p -> completedDates.contains(p.getPlannedDate()))
+                .count();
+        int missedPlans = totalPlans - completedPlans;
+
+        int bonusRuns = (int) runs.stream()
+                .filter(r -> !plannedDates.contains(r.getStartedAt().toLocalDate()))
+                .count();
+
+        Double adherencePercent = totalPlans == 0
+                ? null
+                : (completedPlans * 100.0) / totalPlans;
+
+        return TrainingAdherenceResponse.builder()
+                .adherencePercent(adherencePercent)
+                .totalPlans(totalPlans)
+                .completedPlans(completedPlans)
+                .missedPlans(missedPlans)
+                .bonusRuns(bonusRuns)
+                .windowDays(ADHERENCE_WINDOW_DAYS)
+                .windowStart(windowStart)
+                .windowEnd(windowEnd)
                 .build();
     }
 
