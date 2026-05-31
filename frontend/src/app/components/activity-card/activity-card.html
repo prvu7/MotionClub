@@ -21,14 +21,17 @@
           </span>
         }
         @if (run.rpe) {
-          <span class="text-[10px] uppercase tracking-wide text-mc-text-faint">
+          <span class="text-[12px] uppercase font-bold tracking-wide text-mc-accent">
             RPE {{ run.rpe }}/10
+          </span>
+        } @else {
+          <span class="inline-flex items-center gap-1 rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] font-medium text-amber-400 ring-1 ring-amber-400/20" title="RPE is required for readiness, ACWR and other analytics">
+            <i class="ti ti-info-circle"></i> Please log sessions RPE
           </span>
         }
       </div>
     </div>
 
-    <!-- Right: chevron hint -->
     <i class="ti ti-chevron-right text-mc-text-faint group-hover:text-mc-accent text-lg shrink-0 mt-1"></i>
   </div>
 

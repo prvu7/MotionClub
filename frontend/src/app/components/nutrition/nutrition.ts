@@ -80,6 +80,8 @@ export class Nutrition implements OnInit {
   protected readonly favorites = signal<FavoriteMeal[]>([]);
   protected readonly favoritesError = signal<string | null>(null);
 
+  protected readonly suggestLoading = signal(false);
+
   protected readonly caloriesProgressDash = computed(() => {
     const s = this.summary();
     if (!s || s.caloriesTarget == null) return '0, 314';
@@ -319,6 +321,30 @@ export class Nutrition implements OnInit {
         if (!meal) return;
         this.closeMealModal();
         this.loadSummary();
+      });
+  }
+
+  suggestPlanFromProfile(): void {
+    this.suggestLoading.set(true);
+    this.nutritionService.getSuggestedPlan()
+      .pipe(
+        catchError(err => {
+          this.messageService.error(err?.error?.message ?? 'Could not generate plan.');
+          return of(null);
+        }),
+        finalize(() => this.suggestLoading.set(false))
+      )
+      .subscribe(suggestion => {
+        if (!suggestion) return;
+        this.planForm.set({
+          caloriesTarget: suggestion.caloriesTarget,
+          proteinTargetG: suggestion.proteinTargetG,
+          carbsTargetG: suggestion.carbsTargetG,
+          fatTargetG: suggestion.fatTargetG,
+          effectiveFrom: this.planForm().effectiveFrom,
+        });
+        this.planError.set(null);
+        this.messageService.success('Targets generated from your profile. Review and save.');
       });
   }
 

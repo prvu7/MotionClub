@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Meal, MealEstimateResponse, MealRequest, NutritionPlan, NutritionPlanRequest, NutritionSummary, FavoriteMeal, FavoriteMealRequest } from '../models/nutrition.model';
+import { Meal, MealEstimateResponse, MealRequest, NutritionPlan, NutritionPlanRequest, NutritionSummary, FavoriteMeal, FavoriteMealRequest, SuggestedPlan } from '../models/nutrition.model';
 import { StreakService } from './streak.service';
 
 @Injectable({ providedIn: 'root' })
@@ -54,4 +54,8 @@ export class NutritionService {
   deleteFavorite(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/favorite-meals/${id}`);
   }
+
+  getSuggestedPlan(): Observable<SuggestedPlan> {
+  return this.http.get<SuggestedPlan>(`${this.baseUrl}/nutrition/plans/suggest`);
+}
 }

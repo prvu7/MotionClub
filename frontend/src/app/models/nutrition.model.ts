@@ -114,3 +114,10 @@ export interface FavoriteMealRequest {
   carbsG: number;
   fatG: number;
 }
+
+export interface SuggestedPlan {
+  caloriesTarget: number;
+  proteinTargetG: number;
+  carbsTargetG: number;
+  fatTargetG: number;
+}

@@ -366,10 +366,24 @@
         <h2 class="text-[17px] font-semibold text-mc-text">
           @if (hasPlan()) { Edit nutrition plan } @else { Create nutrition plan }
         </h2>
-        <button type="button" (click)="closePlanModal()" aria-label="Close"
-                class="text-mc-text-dim hover:text-mc-text transition-colors">
-          <i class="ti ti-x text-[18px]"></i>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="suggestPlanFromProfile()"
+                  [disabled]="suggestLoading() || planSaving()"
+                  title="Calculate targets from your runner profile"
+                  class="px-3 py-1.5 rounded-full border border-mc-accent/50 text-mc-accent text-[12px] font-medium hover:bg-mc-accent/10 hover:border-mc-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
+            @if (suggestLoading()) {
+              <i class="ti ti-loader-2 text-[13px] animate-spin"></i>
+              Generating…
+            } @else {
+              <i class="ti ti-sparkles text-[13px]"></i>
+              Generate based on profile
+            }
+          </button>
+          <button type="button" (click)="closePlanModal()" aria-label="Close"
+                  class="text-mc-text-dim hover:text-mc-text transition-colors">
+            <i class="ti ti-x text-[18px]"></i>
+          </button>
+        </div>
       </div>
 
       <div class="flex flex-col gap-3">

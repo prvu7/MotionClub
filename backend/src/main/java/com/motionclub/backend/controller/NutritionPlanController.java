@@ -2,6 +2,7 @@ package com.motionclub.backend.controller;
 
 import com.motionclub.backend.dto.request.NutritionPlanRequest;
 import com.motionclub.backend.dto.response.NutritionPlanResponse;
+import com.motionclub.backend.dto.response.SuggestedPlanResponse;
 import com.motionclub.backend.security.services.UserDetailsImpl;
 import com.motionclub.backend.service.NutritionPlanService;
 import jakarta.validation.Valid;
@@ -29,5 +30,10 @@ public class NutritionPlanController {
     public ResponseEntity<NutritionPlanResponse> getActivePlan(@AuthenticationPrincipal UserDetailsImpl userDetails) {
         NutritionPlanResponse response = nutritionPlanService.getActivePlan(userDetails.getId());
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/suggest")
+    public ResponseEntity<SuggestedPlanResponse> suggestPlan(@AuthenticationPrincipal UserDetailsImpl userDetails) {
+        return ResponseEntity.ok(nutritionPlanService.suggestPlan(userDetails.getId()));
     }
 }
