@@ -5,7 +5,8 @@ import { catchError, finalize, of } from 'rxjs';
 
 import { NutritionService } from '../../services/nutrition.service';
 import { DatePicker } from '../date-picker/date-picker';
-import { MEAL_TYPES, Meal, MealEstimateResponse, MealRequest, MealType, NutritionPlanRequest, NutritionSummary } from '../../models/nutrition.model';
+import { MEAL_TYPES, Meal, MealEstimateResponse, MealRequest, MealType, NutritionPlanRequest, NutritionSummary, FavoriteMeal } from '../../models/nutrition.model';
+import { MessageService } from '../../services/message.service';
 
 interface EstimateDraft {
   query: string;
@@ -44,6 +45,7 @@ interface MealForm {
 })
 export class Nutrition implements OnInit {
   private readonly nutritionService = inject(NutritionService);
+  private readonly messageService = inject(MessageService);
 
   readonly mealTypes = MEAL_TYPES;
 
@@ -75,6 +77,9 @@ export class Nutrition implements OnInit {
   protected readonly mealSaving = signal(false);
   protected readonly mealError = signal<string | null>(null);
 
+  protected readonly favorites = signal<FavoriteMeal[]>([]);
+  protected readonly favoritesError = signal<string | null>(null);
+
   protected readonly caloriesProgressDash = computed(() => {
     const s = this.summary();
     if (!s || s.caloriesTarget == null) return '0, 314';
@@ -85,6 +90,7 @@ export class Nutrition implements OnInit {
 
   ngOnInit(): void {
     this.loadSummary();
+    this.loadFavorites();
   }
 
   onDateChange(value: string): void {
@@ -417,5 +423,66 @@ export class Nutrition implements OnInit {
       fatTargetG: null,
       effectiveFrom: this.todayIso(),
     };
+  }
+
+  private loadFavorites(): void {
+    this.nutritionService.getFavorites().subscribe({
+      next: list => this.favorites.set(list),
+      error: () => this.favorites.set([]),
+    });
+  }
+
+  toggleFavoriteFromMeal(meal: Meal): void {
+    const alreadyFav = this.favorites().find(
+      f => f.foodName.toLowerCase() === meal.foodName.toLowerCase()
+    );
+    if (alreadyFav) {
+      this.removeFavorite(alreadyFav);
+      return;
+    }
+
+    this.nutritionService
+      .addFavorite({
+        foodName: meal.foodName,
+        calories: meal.calories,
+        proteinG: meal.proteinG,
+        carbsG: meal.carbsG,
+        fatG: meal.fatG,
+      })
+      .pipe(
+        catchError(err => {
+          this.messageService.error(err?.error?.message ?? 'Could not save favorite.');
+          return of(null);
+        })
+      )
+      .subscribe(fav => {
+        if (fav) this.favorites.update(list => [fav, ...list]);
+      });
+  }
+
+  useFavorite(fav: FavoriteMeal): void {
+    this.estimateError.set(null);
+    this.estimateQuery.set('');
+    this.estimateDraft.set({
+      query: fav.foodName,
+      foodName: fav.foodName,
+      calories: fav.calories,
+      proteinG: fav.proteinG,
+      carbsG: fav.carbsG,
+      fatG: fav.fatG,
+      mealType: this.guessMealTypeForNow(),
+    });
+  }
+
+  removeFavorite(fav: FavoriteMeal): void {
+    this.nutritionService.deleteFavorite(fav.id).subscribe({
+      next: () => this.favorites.update(list => list.filter(f => f.id !== fav.id)),
+    });
+  }
+
+  isFavorited(meal: Meal): boolean {
+    return this.favorites().some(
+      f => f.foodName.toLowerCase() === meal.foodName.toLowerCase()
+    );
   }
 }

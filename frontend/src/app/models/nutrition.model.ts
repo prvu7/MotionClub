@@ -96,3 +96,21 @@ export interface MealEstimateResponse {
   fatG: number;
   items: EstimatedItem[];
 }
+
+export interface FavoriteMeal {
+  id: number;
+  foodName: string;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  createdAt: string;
+}
+
+export interface FavoriteMealRequest {
+  foodName: string;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+}

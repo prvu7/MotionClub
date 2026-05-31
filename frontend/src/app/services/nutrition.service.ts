@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Meal, MealEstimateResponse, MealRequest, NutritionPlan, NutritionPlanRequest, NutritionSummary } from '../models/nutrition.model';
+import { Meal, MealEstimateResponse, MealRequest, NutritionPlan, NutritionPlanRequest, NutritionSummary, FavoriteMeal, FavoriteMealRequest } from '../models/nutrition.model';
 import { StreakService } from './streak.service';
 
 @Injectable({ providedIn: 'root' })
@@ -41,5 +41,17 @@ export class NutritionService {
 
   estimateMacros(query: string): Observable<MealEstimateResponse> {
     return this.http.post<MealEstimateResponse>(`${this.baseUrl}/meals/estimate`, { query });
+  }
+
+  getFavorites(): Observable<FavoriteMeal[]> {
+    return this.http.get<FavoriteMeal[]>(`${this.baseUrl}/favorite-meals`);
+  }
+
+  addFavorite(request: FavoriteMealRequest): Observable<FavoriteMeal> {
+    return this.http.post<FavoriteMeal>(`${this.baseUrl}/favorite-meals`, request);
+  }
+
+  deleteFavorite(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/favorite-meals/${id}`);
   }
 }

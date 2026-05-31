@@ -277,6 +277,15 @@
             </div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
+            <button type="button" (click)="toggleFavoriteFromMeal(meal)"
+                    [attr.aria-label]="isFavorited(meal) ? 'Remove from favorites' : 'Save as favorite'"
+                    [attr.title]="isFavorited(meal) ? 'Remove from favorites' : 'Save as favorite'"
+                    class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-mc-muted/40 transition-colors"
+                    [class.text-mc-accent]="isFavorited(meal)"
+                    [class.text-mc-text-dim]="!isFavorited(meal)"
+                    [class.hover:text-mc-text]="!isFavorited(meal)">
+              <i [class]="isFavorited(meal) ? 'ti ti-star-filled' : 'ti ti-star'" class="text-[15px]"></i>
+            </button>
             <button type="button" (click)="openMealModal(meal)" aria-label="Edit meal"
                     class="w-8 h-8 rounded-full flex items-center justify-center text-mc-text-dim hover:text-mc-text hover:bg-mc-muted/40 transition-colors">
               <i class="ti ti-edit text-[15px]"></i>
@@ -284,6 +293,61 @@
             <button type="button" (click)="deleteMeal(meal)" aria-label="Delete meal"
                     class="w-8 h-8 rounded-full flex items-center justify-center text-mc-text-dim hover:text-red-400 hover:bg-mc-muted/40 transition-colors">
               <i class="ti ti-trash text-[15px]"></i>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- =========================== FAVORITE MEALS =========================== -->
+<div class="bg-mc-surface rounded-mc p-[22px] mt-3.5">
+  <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center gap-2">
+      <i class="ti ti-star-filled text-[15px] text-mc-accent"></i>
+      <span class="text-[14px] text-mc-text font-medium">Favorite meals</span>
+    </div>
+    <span class="text-[12px] text-mc-text-dim">
+      {{ favorites().length }} / 5
+    </span>
+  </div>
+
+  @if (favorites().length === 0) {
+    <div class="text-[13px] text-mc-text-dim py-6 text-center">
+      No favorites yet. Tap the star on a logged meal to save it here and skip the AI step next time.
+    </div>
+  } @else {
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+      @for (fav of favorites(); track fav.id) {
+        <div class="bg-mc-surface-2 rounded-mc p-3 flex flex-col gap-2 min-h-[160px]">
+          <!-- Food name -->
+          <div class="text-[13px] text-mc-text font-medium leading-snug line-clamp-2 break-words">
+            {{ fav.foodName }}
+          </div>
+
+          <!-- Calories -->
+          <div class="text-[16px] text-mc-accent font-semibold">
+            {{ fav.calories }}
+            <span class="text-[11px] text-mc-text-dim font-normal">kcal</span>
+          </div>
+
+          <!-- Macros stacked -->
+          <div class="text-[11px] text-mc-text-dim leading-relaxed">
+            <div>protein {{ fav.proteinG }}g</div>
+            <div>carbs {{ fav.carbsG }}g</div>
+            <div>fat {{ fav.fatG }}g</div>
+          </div>
+
+          <div class="mt-auto flex items-center justify-end gap-1 pt-1 border-t border-mc-border">
+            <button type="button" (click)="useFavorite(fav)" aria-label="Log this favorite"
+                    title="Log this favorite"
+                    class="w-7 h-7 rounded-full flex items-center justify-center text-mc-accent hover:bg-mc-muted/40 transition-colors">
+              <i class="ti ti-plus text-[14px]"></i>
+            </button>
+            <button type="button" (click)="removeFavorite(fav)" aria-label="Remove favorite"
+                    class="w-7 h-7 rounded-full flex items-center justify-center text-mc-text-dim hover:text-red-400 hover:bg-mc-muted/40 transition-colors">
+              <i class="ti ti-trash text-[14px]"></i>
             </button>
           </div>
         </div>
