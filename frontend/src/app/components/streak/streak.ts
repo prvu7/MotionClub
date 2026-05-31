@@ -23,6 +23,25 @@ interface CalendarCell {
   isFuture: boolean;
 }
 
+interface ChecklistItem {
+  key: 'training' | 'nutrition' | 'sleep' | 'dose';
+  label: string;
+  icon: string;
+  route: string;
+  done: boolean;
+}
+
+interface CalendarCell {
+  date: string | null;
+  dayNumber: number | null;
+  loggedCount: number;
+  isPerfect: boolean;
+  isRestDay: boolean;
+  level: 'none' | 'partial' | 'perfect';
+  isToday: boolean;
+  isFuture: boolean;
+}
+
 @Component({
   selector: 'app-streaks',
   imports: [CommonModule, RouterLink],
@@ -44,8 +63,10 @@ export class StreaksPage implements OnInit {
 
   protected readonly checklist = computed<ChecklistItem[]>(() => {
     const s = this.streak();
+    const isRestDay = !!s?.restDay;
+    const trainingDone = !!s?.trainingLogged || isRestDay;
     return [
-      { key: 'training',  label: 'Training',  icon: 'ti-run',   route: '/training',  done: !!s?.trainingLogged },
+      { key: 'training', label: 'Training', icon: 'ti-run', route: '/training', done: trainingDone },
       { key: 'nutrition', label: 'Nutrition', icon: 'ti-apple', route: '/nutrition', done: !!s?.nutritionLogged },
       { key: 'sleep',     label: 'Sleep',     icon: 'ti-moon',  route: '/sleep',     done: !!s?.sleepLogged },
       { key: 'dose',      label: 'Dose',      icon: 'ti-pill',  route: '/dose',      done: !!s?.doseLogged },
@@ -59,6 +80,11 @@ export class StreaksPage implements OnInit {
   protected readonly isPerfectToday = computed<boolean>(
     () => !!this.streak()?.isTodayCompleted
   );
+
+  protected readonly showRestDayAction = computed<boolean>(() => {
+    const s = this.streak();
+    return !!s && !s.trainingLogged && !s.restDay;
+  });
 
   protected readonly showYesterdayBanner = computed<boolean>(() => {
     const s = this.streak();
@@ -112,6 +138,7 @@ export class StreaksPage implements OnInit {
         dayNumber: null,
         loggedCount: 0,
         isPerfect: false,
+        isRestDay: false,
         level: 'none',
         isToday: false,
         isFuture: false,
@@ -131,6 +158,7 @@ export class StreaksPage implements OnInit {
         dayNumber: day,
         loggedCount: count,
         isPerfect,
+        isRestDay: entry?.isRestDay ?? false,
         level,
         isToday: iso === this.todayIso,
         isFuture: iso > this.todayIso,
@@ -175,8 +203,12 @@ export class StreaksPage implements OnInit {
     if (cell.date === null) return '';
     if (cell.isFuture) return 'Upcoming';
     if (cell.level === 'none') return 'Nothing logged';
-    if (cell.level === 'perfect') return 'Perfect day · all 4 logged';
-    return `${cell.loggedCount} of 4 logged`;
+    if (cell.level === 'perfect') {
+      return cell.isRestDay ? 'Perfect day - rest day' : 'Perfect day - all 4 logged';
+    }
+    return cell.isRestDay
+      ? `${cell.loggedCount} of 4 logged - rest day`
+      : `${cell.loggedCount} of 4 logged`;
   }
 
   private loadAll(): void {
@@ -207,6 +239,16 @@ export class StreaksPage implements OnInit {
         finalize(() => this.loadingCalendar.set(false)),
       )
       .subscribe(c => this.calendar.set(c));
+  }
+
+  protected markRestDay(): void {
+    this.streakService.markRestDay().subscribe({
+      next: (s) => {
+        this.streak.set(s);
+        this.loadCalendar();
+      },
+      error: (err) => console.error('Failed to mark rest day', err),
+    });
   }
 
   private toIso(d: Date): string {

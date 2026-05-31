@@ -21,6 +21,12 @@ export class StreakService {
     });
   }
 
+  markRestDay(): Observable<Streak> {
+    return this.http
+      .post<Streak>(`${this.baseUrl}/rest-day`, {})
+      .pipe(tap(s => this.streak.set(s)));
+  }
+
   refresh(): void {
     this.getStreak().subscribe();
   }

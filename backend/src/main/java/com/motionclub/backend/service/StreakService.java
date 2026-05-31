@@ -49,7 +49,36 @@ public class StreakService {
 
         if (streakLog.isPerfectDay() && !streakLog.isCompleted()) {
             streakLog.setCompleted(true);
-            updateStreak(runnerProfile, date);
+            onPerfectDay(runnerProfile, date);
+        }
+        streakLogRepository.save(streakLog);
+    }
+
+    @Transactional
+    public void markRestDay(Long userId, LocalDate today) {
+        RunnerProfile runnerProfile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Runner profile not found."));
+
+        if (!today.equals(LocalDate.now())) {
+            throw new IllegalArgumentException("Rest day can only be marked for today.");
+        }
+
+        StreakLog streakLog = streakLogRepository.findByRunnerProfileIdAndLogDate(runnerProfile.getId(), today)
+                .orElseGet(() -> {
+                    StreakLog newLog = new StreakLog();
+                    newLog.setRunnerProfile(runnerProfile);
+                    newLog.setLogDate(today);
+                    return newLog;
+                });
+
+        if (streakLog.isRestDay()) {
+            return;
+        }
+        streakLog.setRestDay(true);
+
+        if (streakLog.isPerfectDay() && !streakLog.isCompleted()) {
+            streakLog.setCompleted(true);
+            onPerfectDay(runnerProfile, today);
         }
         streakLogRepository.save(streakLog);
     }
@@ -96,6 +125,7 @@ public class StreakService {
                             .date(date)
                             .loggedCount(count)
                             .isPerfect(count == 4)
+                            .isRestDay(log != null && log.isRestDay())
                             .build();
                 })
                 .toList();
@@ -104,14 +134,14 @@ public class StreakService {
     private int countLogged(StreakLog log) {
         if (log == null) return 0;
         int count = 0;
-        if (log.isTrainingLogged()) count++;
+        if (log.isTrainingLogged() || log.isRestDay()) count++;
         if (log.isNutritionLogged()) count++;
         if (log.isSleepLogged()) count++;
         if (log.isDoseLogged()) count++;
         return count;
     }
 
-    private void updateStreak(RunnerProfile runnerProfile, LocalDate today) {
+    private void onPerfectDay(RunnerProfile runnerProfile, LocalDate date) {
         Streak streak = streakRepository.findByRunnerProfileId(runnerProfile.getId())
                 .orElseGet(() -> {
                     Streak newStreak = new Streak();
@@ -120,19 +150,22 @@ public class StreakService {
                 });
 
         streak.setTotalPerfectDays(streak.getTotalPerfectDays() + 1);
-        LocalDate lastPerfectDay = streak.getLastPerfectDate();
-        LocalDate yesterday = today.minusDays(1);
 
-        if (lastPerfectDay == null || lastPerfectDay.isBefore(yesterday)) {
-            streak.setCurrentStreak(1);
-        } else if (lastPerfectDay.equals(yesterday)) {
-            streak.setCurrentStreak(streak.getCurrentStreak() + 1);
-        }
+        if (date.equals(LocalDate.now())) {
+            LocalDate lastPerfect = streak.getLastPerfectDate();
+            LocalDate yesterday = date.minusDays(1);
 
-        if (streak.getCurrentStreak() > streak.getLongestStreak()) {
-            streak.setLongestStreak(streak.getCurrentStreak());
+            if (lastPerfect == null || lastPerfect.isBefore(yesterday)) {
+                streak.setCurrentStreak(1);
+            } else if (lastPerfect.equals(yesterday)) {
+                streak.setCurrentStreak(streak.getCurrentStreak() + 1);
+            }
+
+            if (streak.getCurrentStreak() > streak.getLongestStreak()) {
+                streak.setLongestStreak(streak.getCurrentStreak());
+            }
+            streak.setLastPerfectDate(date);
         }
-        streak.setLastPerfectDate(today);
         streakRepository.save(streak);
     }
 
@@ -153,6 +186,7 @@ public class StreakService {
                 .nutritionLogged(streakLog.isNutritionLogged())
                 .sleepLogged(streakLog.isSleepLogged())
                 .doseLogged(streakLog.isDoseLogged())
+                .isRestDay(streakLog.isRestDay())
                 .isTodayCompleted(streakLog.isCompleted())
                 .build();
     }

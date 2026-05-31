@@ -15,4 +15,6 @@ public class StreakCalendarDayResponse {
     private int loggedCount;
     @JsonProperty("isPerfect")
     private boolean isPerfect;
+    @JsonProperty("isRestDay")
+    private boolean isRestDay;
 }

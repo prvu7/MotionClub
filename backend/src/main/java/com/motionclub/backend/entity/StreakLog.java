@@ -48,7 +48,11 @@ public class StreakLog {
     @Builder.Default
     private boolean isCompleted = false;
 
+    @Column(name = "rest_day")
+    @Builder.Default
+    private boolean restDay = false;
+
     public boolean isPerfectDay() {
-        return trainingLogged && nutritionLogged && sleepLogged && doseLogged;
+        return (trainingLogged || restDay) && nutritionLogged && sleepLogged && doseLogged;
     }
 }

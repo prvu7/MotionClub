@@ -7,6 +7,7 @@ export interface Streak {
   nutritionLogged: boolean;
   sleepLogged: boolean;
   doseLogged: boolean;
+  restDay: boolean;
   isTodayCompleted: boolean;
 }
 
@@ -14,4 +15,5 @@ export interface StreakCalendarDay {
   date: string;
   loggedCount: number;
   isPerfect: boolean;
+  isRestDay: boolean;
 }

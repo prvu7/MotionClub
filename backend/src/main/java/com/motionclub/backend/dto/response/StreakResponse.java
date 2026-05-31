@@ -21,4 +21,6 @@ public class StreakResponse {
     private boolean doseLogged;
     @JsonProperty("isTodayCompleted")
     private boolean isTodayCompleted;
+    @JsonProperty("isRestDay")
+    private boolean isRestDay;
 }

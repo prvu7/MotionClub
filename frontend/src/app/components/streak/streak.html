@@ -146,6 +146,18 @@
             </a>
           }
         </div>
+        @if (showRestDayAction()) {
+          <div class="mt-4 flex flex-col items-center justify-between gap-2 rounded-mc bg-mc-bg/40 px-4 py-3 ring-1 ring-mc-border/60 sm:flex-row">
+            <span class="text-xs text-mc-text-faint">Not training today?</span>
+            <button
+              type="button"
+              (click)="markRestDay()"
+              class="inline-flex items-center gap-1.5 rounded-mc px-3 py-1.5 text-xs font-medium text-mc-text ring-1 ring-mc-border hover:text-mc-accent hover:ring-mc-accent transition">
+              <i class="ti ti-battery-charging text-sm"></i>
+              Mark as rest day
+            </button>
+          </div>
+        }
       </div>
 
       <!-- ===== HEATMAP CALENDAR ===== -->
