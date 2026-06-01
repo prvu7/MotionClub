@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { AnalyticsService } from '../../services/analytics.service';
@@ -67,7 +67,7 @@ interface AdherenceCardModel {
   imports: [CommonModule, CumulativeChartComponent, PaceTrendChartComponent, RunTypeChartComponent, HeatmapChartComponent],
   templateUrl: './analytics.html',
 })
-export class AnalyticsPage implements OnInit {
+export class AnalyticsPage implements OnInit, OnDestroy {
   private readonly analyticsService = inject(AnalyticsService);
 
   protected readonly windowDays = signal<number>(7);
@@ -249,6 +249,7 @@ export class AnalyticsPage implements OnInit {
   });
 
   ngOnInit(): void {
+    window.addEventListener('beforeprint', this.handleBeforePrint);
     this.refreshAll();
   }
 
@@ -299,6 +300,29 @@ export class AnalyticsPage implements OnInit {
         this.careerMilestones.set(milestones);
         this.trainingAdherence.set(adherence);
       });
+  }
+
+  protected readonly today = computed<string>(() => {
+    return new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  });
+
+  private readonly handleBeforePrint = (): void => {
+    window.dispatchEvent(new Event('resize'));
+  };
+
+  protected exportPdf(): void {
+    const originalTitle = document.title;
+    const stamp = new Date().toISOString().slice(0, 10);
+    document.title = `motion-club-analytics-${stamp}`;
+
+    requestAnimationFrame(() => {
+      window.print();
+      document.title = originalTitle;
+    });
+  }
+
+  ngOnDestroy(): void {
+    window.removeEventListener('beforeprint', this.handleBeforePrint);
   }
 
   protected formatKm(meters: number): string {

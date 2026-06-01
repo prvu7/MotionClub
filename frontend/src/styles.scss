@@ -22,3 +22,68 @@ html, body {
   opacity: 1;
   transform: translateY(0);
 }
+
+// pdf styles
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  app-navbar header,
+  app-message,
+  .no-print {
+    display: none !important;
+  }
+
+  app-navbar > div {
+    min-height: 0 !important;
+    background: transparent !important;
+  }
+
+  app-analytics > div {
+    background: transparent !important;
+    min-height: 0 !important;
+  }
+
+  app-navbar > div > main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .rounded-mc {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: 1px solid #e5e7eb !important;
+  }
+
+  [class*='ring-'] { box-shadow: none !important; }
+
+  canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  h1, h2, h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .text-mc-text,
+  .text-mc-text-dim,
+  .text-mc-text-faint {
+    color: #111827 !important;
+  }
+}
