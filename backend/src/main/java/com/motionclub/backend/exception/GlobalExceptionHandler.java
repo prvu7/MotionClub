@@ -81,6 +81,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(errorResponse);
     }
 
+    @ExceptionHandler(CoachSummaryGenerationException.class)
+    public ResponseEntity<Map<String, String>> handleCoachGeneration(CoachSummaryGenerationException e) {
+        Map<String, String> errorResponse = new HashMap<>();
+        errorResponse.put("error", "Coach Generation Failed");
+        errorResponse.put("message", e.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(errorResponse);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidationErrors(MethodArgumentNotValidException e) {
         Map<String, String> fieldErrors = new HashMap<>();

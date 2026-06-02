@@ -7,6 +7,7 @@ import { CumulativeChartComponent } from '../../components/cumulative-chart/cumu
 import { PaceTrendChartComponent } from '../../components/pace-trend-chart/pace-trend-chart';
 import { RunTypeChartComponent } from '../../components/run-type-chart/run-type-chart';
 import { HeatmapChartComponent } from '../../components/heatmap-chart/heatmap-chart';
+import { AiCoachCard } from '../ai-coach-card/ai-coach-card';
 
 interface VolumeCardDelta {
   text: string | null;
@@ -64,7 +65,7 @@ interface AdherenceCardModel {
 
 @Component({
   selector: 'app-analytics',
-  imports: [CommonModule, CumulativeChartComponent, PaceTrendChartComponent, RunTypeChartComponent, HeatmapChartComponent],
+  imports: [CommonModule, CumulativeChartComponent, PaceTrendChartComponent, RunTypeChartComponent, HeatmapChartComponent, AiCoachCard],
   templateUrl: './analytics.html',
 })
 export class AnalyticsPage implements OnInit, OnDestroy {
