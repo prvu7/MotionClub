@@ -1,0 +1,70 @@
+<div class="min-h-screen bg-mc-bg text-mc-text">
+  <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- ============ HEADER ============ -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">All activities</h1>
+      <p class="mt-1 text-sm text-mc-text-faint">Every run you've imported.</p>
+    </div>
+
+    <!-- ============ LOADING ============ -->
+    @if (initialLoad()) {
+      <div class="rounded-mc bg-mc-surface p-8 text-center text-mc-text-faint ring-1 ring-mc-border">
+        <i class="ti ti-loader-2 animate-spin text-2xl"></i>
+        <p class="mt-2 text-sm">Loading…</p>
+      </div>
+    }
+
+    <!-- ============ MAIN CONTENT ============ -->
+    @if (!initialLoad()) {
+      <section class="rounded-mc bg-mc-surface ring-1 ring-mc-border p-5">
+
+        @if (!isConnected() && activities().length === 0) {
+          <div class="rounded-mc bg-mc-surface-2 p-6 text-center">
+            <i class="ti ti-brand-strava text-3xl text-mc-accent"></i>
+            <p class="mt-3 text-sm font-medium text-mc-text">Connect Strava to see your runs</p>
+            <p class="mt-1 text-xs text-mc-text-dim">Head back to training and link your account.</p>
+          </div>
+        } @else if (activities().length === 0) {
+          <div class="rounded-mc bg-mc-surface-2 p-6 text-center">
+            <i class="ti ti-cloud-download text-3xl text-mc-accent"></i>
+            <p class="mt-3 text-sm font-medium text-mc-text">No activities yet</p>
+            <p class="mt-1 text-xs text-mc-text-dim">Sync your runs from the training page to see them here.</p>
+          </div>
+        } @else {
+          <div class="space-y-4">
+            @for (run of activities(); track run.id) {
+              <app-activity-card class="block" [run]="run" (cardClicked)="onActivityCardClick($event)" />
+            }
+          </div>
+
+          @if (hasMore()) {
+            <div class="mt-4 flex justify-center">
+              <button type="button"
+                      (click)="loadMore()"
+                      [disabled]="loadingMore()"
+                      class="inline-flex items-center gap-2 rounded-full bg-mc-surface-2 px-5 py-2 text-sm font-medium text-mc-text-dim hover:text-mc-text hover:bg-mc-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                @if (loadingMore()) {
+                  <i class="ti ti-loader-2 animate-spin"></i> Loading…
+                } @else {
+                  <i class="ti ti-chevron-down"></i> Load more
+                }
+              </button>
+            </div>
+          }
+        }
+
+      </section>
+    }
+
+  </div>
+
+  <!-- ============ MODAL ============ -->
+  @if (activityDetailRunId(); as runId) {
+    <app-activity-detail-modal
+      [runId]="runId"
+      (closed)="onActivityDetailClose()"
+      (updated)="onActivityUpdated()"
+      (deleted)="onActivityDeleted()" />
+  }
+</div>

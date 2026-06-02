@@ -26,4 +26,5 @@ public interface CompletedRunRepository extends JpaRepository<CompletedRun, Long
     List<Long> findExistingStravaActivityIds(@Param("runnerProfileId") Long runnerProfileId, @Param("stravaActivityIds") Set<Long> stravaActivityIds);
     Optional<CompletedRun> findByIdAndRunnerProfileId(Long id, Long runnerProfileId);
     long countByRunnerProfileIdAndStartedAtBetween(Long runnerProfileId, LocalDateTime start, LocalDateTime end);
+    Slice<CompletedRun> findAllByRunnerProfileIdAndStartedAtGreaterThanEqualOrderByStartedAtDesc(Long runnerProfileId, LocalDateTime since, Pageable pageable);
 }

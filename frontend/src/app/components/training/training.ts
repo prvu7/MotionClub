@@ -17,7 +17,8 @@ import { RecentActivitiesList } from '../recent-activities-list/recent-activitie
 import { ActivityDetailModal } from '../activity-detail-modal/activity-detail-modal';
 import { StravaSyncModal } from '../strava-sync-modal/strava-sync-modal';
 
-const RECENT_PAGE_SIZE = 10;
+const RECENT_WINDOW_LIMIT = 50;
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 @Component({
   selector: 'app-training',
@@ -43,9 +44,8 @@ export class Training implements OnInit {
   protected readonly connectionStatus = signal<StravaConnectionStatus | null>(null);
   protected readonly plannedRuns = signal<PlannedRun[]>([]);
 
-  protected readonly completedRuns = signal<CompletedRun[]>([]);
-  protected readonly hasMoreCompleted = signal<boolean>(false);
-  protected readonly loadingMoreCompleted = signal<boolean>(false);
+  protected readonly weeklyRuns = signal<CompletedRun[]>([]);
+  protected readonly hasAnyRuns = signal<boolean>(false);
 
   protected readonly planRunModalState = signal<
     { mode: 'create'; prefillDate: string }
@@ -65,6 +65,10 @@ export class Training implements OnInit {
     this.refreshAll();
   }
 
+  private sevenDaysAgoIso(): string {
+    return new Date(Date.now() - SEVEN_DAYS_MS).toISOString().slice(0, 19);
+  }
+
   private refreshAll(): void {
     this.initialLoad.set(true);
 
@@ -75,16 +79,19 @@ export class Training implements OnInit {
       planned: this.plannedRunService.getWindow().pipe(
         catchError(() => of<PlannedRun[]>([])),
       ),
-      completed: this.completedRunService.list(RECENT_PAGE_SIZE, 0).pipe(
+      weekly: this.completedRunService.list(RECENT_WINDOW_LIMIT, 0, this.sevenDaysAgoIso()).pipe(
+        catchError(() => of({ items: [], hasMore: false })),
+      ),
+      anyProbe: this.completedRunService.list(1, 0).pipe(
         catchError(() => of({ items: [], hasMore: false })),
       ),
     })
       .pipe(finalize(() => this.initialLoad.set(false)))
-      .subscribe(({ status, planned, completed }) => {
+      .subscribe(({ status, planned, weekly, anyProbe }) => {
         this.connectionStatus.set(status);
         this.plannedRuns.set(planned);
-        this.completedRuns.set(completed.items);
-        this.hasMoreCompleted.set(completed.hasMore);
+        this.weeklyRuns.set(weekly.items);
+        this.hasAnyRuns.set(anyProbe.items.length > 0);
       });
   }
 
@@ -101,27 +108,17 @@ export class Training implements OnInit {
   }
 
   protected refreshCompletedRunsFromStart(): void {
-    this.completedRunService.list(RECENT_PAGE_SIZE, 0)
-      .pipe(catchError(() => of({ items: [], hasMore: false })))
-      .subscribe(slice => {
-        this.completedRuns.set(slice.items);
-        this.hasMoreCompleted.set(slice.hasMore);
-      });
-  }
-
-  protected loadMoreCompleted(): void {
-    if (this.loadingMoreCompleted() || !this.hasMoreCompleted()) return;
-    this.loadingMoreCompleted.set(true);
-    const offset = this.completedRuns().length;
-    this.completedRunService.list(RECENT_PAGE_SIZE, offset)
-      .pipe(
+    forkJoin({
+      weekly: this.completedRunService.list(RECENT_WINDOW_LIMIT, 0, this.sevenDaysAgoIso()).pipe(
         catchError(() => of({ items: [], hasMore: false })),
-        finalize(() => this.loadingMoreCompleted.set(false)),
-      )
-      .subscribe(slice => {
-        this.completedRuns.set([...this.completedRuns(), ...slice.items]);
-        this.hasMoreCompleted.set(slice.hasMore);
-      });
+      ),
+      anyProbe: this.completedRunService.list(1, 0).pipe(
+        catchError(() => of({ items: [], hasMore: false })),
+      ),
+    }).subscribe(({ weekly, anyProbe }) => {
+      this.weeklyRuns.set(weekly.items);
+      this.hasAnyRuns.set(anyProbe.items.length > 0);
+    });
   }
 
   protected onCalendarDayClick(payload: { date: string; existingRun: PlannedRun | null }): void {

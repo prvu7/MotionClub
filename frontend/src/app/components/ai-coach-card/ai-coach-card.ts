@@ -41,7 +41,7 @@ export class AiCoachCard implements OnInit {
   protected readonly generatedAtFormatted = computed<string | null>(() => {
     const ts = this.summary()?.generatedAt;
     if (!ts) return null;
-    return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   });
 
   ngOnInit(): void {

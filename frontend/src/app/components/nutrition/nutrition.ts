@@ -366,7 +366,7 @@ export class Nutrition implements OnInit {
 
   formatTime(isoDateTime: string): string {
     const d = new Date(isoDateTime);
-    return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false });
   }
 
   progressClamped(pct: number | null): number {

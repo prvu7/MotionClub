@@ -12,6 +12,7 @@ import { DosePage } from './components/dose/dose';
 import { AnalyticsPage } from './components/analytics/analytics';
 import { RecoveryPage } from './components/recovery/recovery';
 import { StravaCallback } from './components/strava-callback/strava-callback';
+import { ActivitiesPage } from './components/activities-page/activities-page';
 
 export const routes: Routes = [
     { path: '', component: Landing, pathMatch: 'full' },
@@ -32,6 +33,7 @@ export const routes: Routes = [
         canActivate: [authGuard],
         children: [
             { path: 'training', component: Training },
+            { path: 'activities', component: ActivitiesPage },
             { path: 'nutrition', component: Nutrition },
             { path: 'sleep', component: SleepPage },
             { path: 'dose', component: DosePage },

@@ -4,11 +4,13 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { StravaAuthorizeUrlResponse, StravaConnectionStatus, StravaSyncImportResponse, StravaSyncPreviewResponse } from '../models/strava.model';
 import { StreakService } from './streak.service';
+import { MessageService } from './message.service';
 
 @Injectable({ providedIn: 'root' })
 export class StravaService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/strava`;
+  private readonly messageService = inject(MessageService);
   private readonly streakService = inject(StreakService);
 
   getConnectionStatus(): Observable<StravaConnectionStatus> {
@@ -42,7 +44,15 @@ export class StravaService {
     return this.http.post<StravaSyncImportResponse>(
       `${this.baseUrl}/sync/import`,
       { stravaActivityIds },
-    ).pipe(tap(() => this.streakService.refresh()));
+    ).pipe(tap(res => {
+      this.streakService.refresh();
+      const n = stravaActivityIds.length;
+      this.messageService.success(
+        n === 1
+          ? "Run logged successfully - Don't forget to set RPE."
+          : `${n} runs logged successfully - Don't forget to set RPE.`,
+      );
+    }));
   }
 
   disconnect(): Observable<void> {

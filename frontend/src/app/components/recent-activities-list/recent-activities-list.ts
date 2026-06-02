@@ -10,20 +10,14 @@ import { ActivityCard } from '../activity-card/activity-card';
 })
 export class RecentActivitiesList {
   @Input() activities: CompletedRun[] = [];
-  @Input() hasMore = false;
-  @Input() loadingMore = false;
+  @Input() hasAnyRuns = false;
   @Input() isConnected = false;
 
   @Output() cardClicked = new EventEmitter<number>();
-  @Output() loadMoreClicked = new EventEmitter<void>();
   @Output() syncRequested = new EventEmitter<void>();
 
   protected onCardClick(id: number): void {
     this.cardClicked.emit(id);
-  }
-
-  protected onLoadMore(): void {
-    this.loadMoreClicked.emit();
   }
 
   protected onSyncClick(): void {

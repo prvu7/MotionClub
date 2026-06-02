@@ -9,10 +9,13 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/api/runs/completed")
@@ -26,8 +29,10 @@ public class CompletedRunController {
     public ResponseEntity<CompletedRunSliceResponse> list(
             @AuthenticationPrincipal UserDetailsImpl userDetails,
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) int limit,
-            @RequestParam(defaultValue = "0") @Min(0) int offset) {
-        return ResponseEntity.ok(completedRunService.listRecent(userDetails.getId(), limit, offset));
+            @RequestParam(defaultValue = "0") @Min(0) int offset,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime since) {
+        return ResponseEntity.ok(completedRunService.listRecent(userDetails.getId(), limit, offset, since));
     }
 
     @GetMapping("/{id}")

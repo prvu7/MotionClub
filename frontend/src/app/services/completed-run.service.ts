@@ -13,12 +13,17 @@ export class CompletedRunService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/runs/completed`;
 
-  list(limit: number, offset: number): Observable<CompletedRunSlice> {
-    const params = new HttpParams()
-      .set('limit', String(limit))
-      .set('offset', String(offset));
-    return this.http.get<CompletedRunSlice>(this.baseUrl, { params });
-  }
+    list(limit: number, offset: number, since?: string): Observable<CompletedRunSlice> {
+      let params = new HttpParams()
+        .set('limit', String(limit))
+        .set('offset', String(offset));
+
+      if (since) {
+        params = params.set('since', since);
+      }
+
+      return this.http.get<CompletedRunSlice>(this.baseUrl, { params });
+    }
 
   getById(id: number): Observable<CompletedRun> {
     return this.http.get<CompletedRun>(`${this.baseUrl}/${id}`);

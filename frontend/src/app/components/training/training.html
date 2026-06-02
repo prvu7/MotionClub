@@ -36,12 +36,10 @@
 
         <app-recent-activities-list
           class="block"
-          [activities]="completedRuns()"
-          [hasMore]="hasMoreCompleted()"
-          [loadingMore]="loadingMoreCompleted()"
+          [activities]="weeklyRuns()"
           [isConnected]="isConnected()"
+          [hasAnyRuns]="hasAnyRuns()"
           (cardClicked)="onActivityCardClick($event)"
-          (loadMoreClicked)="loadMoreCompleted()"
           (syncRequested)="onSyncRequested()" />
 
       </div>

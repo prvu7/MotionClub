@@ -14,6 +14,8 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 public class CompletedRunService {
@@ -22,13 +24,15 @@ public class CompletedRunService {
     private final RunnerProfileRepository runnerProfileRepository;
 
     @Transactional(readOnly = true)
-    public CompletedRunSliceResponse listRecent(Long userId, int limit, int offset) {
+    public CompletedRunSliceResponse listRecent(Long userId, int limit, int offset, LocalDateTime since) {
         RunnerProfile runner = getRunnerProfile(userId);
 
         int pageIndex = offset / Math.max(limit, 1);
-        Slice<CompletedRun> slice = completedRunRepository
-                .findAllByRunnerProfileIdOrderByStartedAtDesc(
-                        runner.getId(), PageRequest.of(pageIndex, limit));
+        PageRequest page = PageRequest.of(pageIndex, limit);
+
+        Slice<CompletedRun> slice = (since == null)
+                ? completedRunRepository.findAllByRunnerProfileIdOrderByStartedAtDesc(runner.getId(), page)
+                : completedRunRepository.findAllByRunnerProfileIdAndStartedAtGreaterThanEqualOrderByStartedAtDesc(runner.getId(), since, page);
 
         return CompletedRunSliceResponse.builder()
                 .items(slice.stream().map(this::mapToResponse).toList())
