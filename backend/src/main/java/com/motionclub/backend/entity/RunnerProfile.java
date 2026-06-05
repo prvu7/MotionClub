@@ -44,7 +44,4 @@ public class RunnerProfile {
 
     @Column
     private String goals;
-
-    @Column(name = "avatar_url")
-    private String avatarUrl;
 }
