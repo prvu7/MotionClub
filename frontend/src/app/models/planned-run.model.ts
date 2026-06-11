@@ -3,7 +3,6 @@ export type RunType =
   | 'TEMPO'
   | 'INTERVAL'
   | 'LONG'
-  | 'RECOVERY'
   | 'RACE'
   | 'TRAIL';
 
@@ -12,7 +11,6 @@ export const RUN_TYPES: RunType[] = [
   'TEMPO',
   'INTERVAL',
   'LONG',
-  'RECOVERY',
   'RACE',
   'TRAIL',
 ];
@@ -22,7 +20,6 @@ export const RUN_TYPE_LABELS: Record<RunType, string> = {
   TEMPO: 'Tempo',
   INTERVAL: 'Interval',
   LONG: 'Long',
-  RECOVERY: 'Recovery',
   RACE: 'Race',
   TRAIL: 'Trail',
 };

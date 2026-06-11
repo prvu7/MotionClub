@@ -1,4 +1,4 @@
-export type RunType = 'EASY' | 'TEMPO' | 'INTERVAL' | 'LONG_RUN' | 'RACE' | 'RECOVERY_RUN' | 'TRAIL';
+export type RunType = 'EASY' | 'TEMPO' | 'INTERVAL' | 'LONG_RUN' | 'RACE' | 'TRAIL';
 export type SessionStatus = 'PLANNED' | 'COMPLETED' | 'SKIPPED' | 'PARTIAL';
 
 export interface RunInterval {
@@ -75,7 +75,6 @@ export const RUN_TYPE_OPTIONS: readonly RunTypeOption[] = [
   { value: 'INTERVAL', label: 'Interval', icon: 'stairs-up' },
   { value: 'LONG_RUN', label: 'Long run', icon: 'route' },
   { value: 'RACE', label: 'Race', icon: 'trophy' },
-  { value: 'RECOVERY_RUN', label: 'Recovery', icon: 'heart' },
   { value: 'TRAIL', label: 'Trail', icon: 'mountain' },
 ] as const;
 

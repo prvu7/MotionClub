@@ -6,6 +6,5 @@ public enum RunType {
     INTERVAL,
     LONG,
     RACE,
-    RECOVERY,
     TRAIL
 }

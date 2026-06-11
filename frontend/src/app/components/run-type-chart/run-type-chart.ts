@@ -75,7 +75,6 @@ export class RunTypeChartComponent {
       case 'INTERVAL': return 'Interval';
       case 'LONG': return 'Long';
       case 'RACE': return 'Race';
-      case 'RECOVERY': return 'Recovery';
       case 'TRAIL': return 'Trail';
       default: return runType;
     }

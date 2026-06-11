@@ -55,7 +55,6 @@ export function runTypeLabel(runType: string): string {
     TEMPO: 'Tempo run',
     INTERVAL: 'Interval',
     LONG: 'Long run',
-    RECOVERY: 'Recovery jog',
     RACE: 'Race',
   };
   return map[runType] ?? runType;
