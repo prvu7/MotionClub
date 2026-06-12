@@ -114,7 +114,7 @@ export class Auth {
       if (!payloadBase64) return true;
       const base64 = payloadBase64.replace(/-/g, '+').replace(/_/g, '/');
       const payload = JSON.parse(atob(base64)) as { exp?: number };
-      if (typeof payload.exp !== 'number') return false;
+      if (typeof payload.exp !== 'number') return true;
       const nowSeconds = Math.floor(Date.now() / 1000);
       return payload.exp < nowSeconds;
     } catch {

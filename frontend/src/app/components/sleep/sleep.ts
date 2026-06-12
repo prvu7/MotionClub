@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { SleepService } from '../../services/sleep.service';
 import { Sleep, SleepRequest } from '../../models/sleep.model';
@@ -285,8 +286,16 @@ export class SleepPage implements OnInit {
     this.error.set(false);
 
     forkJoin({
-      day: this.sleepService.getByDate(this.selectedDate()).pipe(catchError(() => { this.error.set(true); return of(null); })),
-      week: this.sleepService.getLastWeek().pipe(catchError(() => { this.error.set(true); return of([] as Sleep[]); })),
+      day: this.sleepService.getByDate(this.selectedDate()).pipe(
+        catchError((err: HttpErrorResponse) => {
+          if (err.status === 404) return of(null);
+          this.error.set(true);
+          return of(null);
+        }),
+      ),
+      week: this.sleepService.getLastWeek().pipe(
+        catchError(() => { this.error.set(true); return of([] as Sleep[]); }),
+      ),
     })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe(({ day, week }) => {
@@ -297,7 +306,10 @@ export class SleepPage implements OnInit {
 
   private refreshDay(): void {
     this.sleepService.getByDate(this.selectedDate())
-      .pipe(catchError(() => of(null)))
+      .pipe(catchError((err: HttpErrorResponse) => {
+        if (err.status === 404) return of(null);
+        return of(null);
+      }))
       .subscribe(log => this.dayLog.set(log));
   }
 

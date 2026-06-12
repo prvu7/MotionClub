@@ -19,7 +19,7 @@ interface RecoveryFormState {
   imports: [CommonModule, FormsModule, DatePicker],
   templateUrl: './recovery.html'
 })
-export class RecoveryPage {
+export class RecoveryPage implements OnInit {
   private readonly recoveryService = inject(RecoveryService);
 
   protected readonly today = this.toIso(new Date());

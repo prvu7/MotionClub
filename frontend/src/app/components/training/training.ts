@@ -58,7 +58,7 @@ export class Training implements OnInit {
 
   protected readonly isConnected = computed(
     () => this.connectionStatus()?.connected === true
-       && this.connectionStatus()?.needsReauth === false,
+       && this.connectionStatus()?.needsReAuth === false,
   );
 
   ngOnInit(): void {

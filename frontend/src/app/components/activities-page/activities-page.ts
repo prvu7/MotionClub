@@ -31,7 +31,7 @@ export class ActivitiesPage implements OnInit {
   protected readonly activityDetailRunId = signal<number | null>(null);
 
   protected readonly isConnected = computed(
-    () => this.connectionStatus()?.connected === true && this.connectionStatus()?.needsReauth === false,
+    () => this.connectionStatus()?.connected === true && this.connectionStatus()?.needsReAuth === false,
   );
 
   ngOnInit(): void {

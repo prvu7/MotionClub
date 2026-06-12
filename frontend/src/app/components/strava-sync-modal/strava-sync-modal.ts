@@ -20,7 +20,7 @@ export class StravaSyncModal implements OnInit {
   protected readonly loading = signal<boolean>(true);
   protected readonly loadError = signal<string | null>(null);
   protected readonly activities = signal<StravaActivityPreview[]>([]);
-  protected readonly lookbackDays = signal<number>(30);
+  protected readonly lookBackDays = signal<number>(30);
 
   protected readonly selected = signal<Set<number>>(new Set());
 
@@ -58,7 +58,7 @@ export class StravaSyncModal implements OnInit {
       .subscribe(response => {
         if (!response) return;
         this.activities.set(response.activities);
-        this.lookbackDays.set(response.lookbackDays);
+        this.lookBackDays.set(response.lookBackDays);
         const defaultSelected = new Set<number>();
         for (const a of response.activities) {
           if (!a.alreadyImported) defaultSelected.add(a.stravaActivityId);
