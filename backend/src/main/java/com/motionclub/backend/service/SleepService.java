@@ -5,6 +5,10 @@ import com.motionclub.backend.dto.response.SleepResponse;
 import com.motionclub.backend.entity.ActivityType;
 import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.entity.Sleep;
+import com.motionclub.backend.exception.ConflictException;
+import com.motionclub.backend.exception.ForbiddenAccessException;
+import com.motionclub.backend.exception.IncompleteDataException;
+import com.motionclub.backend.exception.ResourceNotFoundException;
 import com.motionclub.backend.repository.RunnerProfileRepository;
 import com.motionclub.backend.repository.SleepRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,16 +31,16 @@ public class SleepService {
     @Transactional
     public SleepResponse logSleep(Long userId, SleepRequest request) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Runner Profile not found."));
 
         if (sleepRepository.findByRunnerProfileIdAndLogDate(profile.getId(), request.getLogDate()).isPresent()) {
-            throw new RuntimeException("A sleep log already exists for this date.");
+            throw new ConflictException("A sleep log already exists for this date.");
         }
 
         long minutesSlept = Duration.between(request.getSleepStart(), request.getSleepEnd()).toMinutes();
 
         if (minutesSlept  < 0) {
-            throw new RuntimeException("Sleep end time must be after sleep start time.");
+            throw new IncompleteDataException("Sleep end time must be after sleep start time.");
         }
 
         Sleep sleep = new Sleep();
@@ -56,25 +60,25 @@ public class SleepService {
     @Transactional
     public SleepResponse updateSleep(Long userId, Long sleepId, SleepRequest request) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Runner Profile not found."));
 
         Sleep sleep = sleepRepository.findById(sleepId)
-                .orElseThrow(() -> new RuntimeException("Sleep log not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Sleep log not found."));
 
         if (!sleep.getRunnerProfile().getId().equals(profile.getId())) {
-            throw new RuntimeException("You do not own this sleep log.");
+            throw new ForbiddenAccessException("You do not own this sleep log.");
         }
 
         if (!sleep.getLogDate().equals(request.getLogDate())) {
             sleepRepository.findByRunnerProfileIdAndLogDate(profile.getId(), request.getLogDate())
                     .ifPresent(existing -> {
-                        throw new RuntimeException("A sleep log already exists for this date.");
+                        throw new ConflictException("A sleep log already exists for this date.");
                     });
         }
 
         long minutesSlept = Duration.between(request.getSleepStart(), request.getSleepEnd()).toMinutes();
         if (minutesSlept < 0) {
-            throw new RuntimeException("Sleep end time must be after sleep start time.");
+            throw new IncompleteDataException("Sleep end time must be after sleep start time.");
         }
 
         sleep.setLogDate(request.getLogDate());
@@ -90,13 +94,13 @@ public class SleepService {
     @Transactional
     public void deleteSleep(Long userId, Long sleepId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Runner Profile not found."));
 
         Sleep sleep = sleepRepository.findById(sleepId)
-                .orElseThrow(() -> new RuntimeException("Sleep log not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Sleep log not found."));
 
         if (!sleep.getRunnerProfile().getId().equals(profile.getId())) {
-            throw new RuntimeException("You do not own this sleep log.");
+            throw new ForbiddenAccessException("You do not own this sleep log.");
         }
         sleepRepository.delete(sleep);
     }
@@ -104,7 +108,7 @@ public class SleepService {
     @Transactional(readOnly = true)
     public List<SleepResponse> getSleepHistory(Long userId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
         return sleepRepository.findAllByRunnerProfileIdOrderByLogDateDesc(profile.getId())
                 .stream()
@@ -115,16 +119,16 @@ public class SleepService {
     @Transactional(readOnly = true)
     public SleepResponse getSleepByDate(Long userId, LocalDate date) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
         return sleepRepository.findByRunnerProfileIdAndLogDate(profile.getId(), date)
                 .map(this::mapToResponse)
-                .orElse(null);
+                .orElseThrow(() -> new ResourceNotFoundException("No sleep log found for date: " + date));
     }
 
     public SleepResponse getLatestSleep(Long userId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
         return sleepRepository
                 .findFirstByRunnerProfileIdOrderByLogDateDesc(profile.getId())
@@ -134,7 +138,7 @@ public class SleepService {
 
     public List<SleepResponse> getLastWeekSleep(Long userId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
         LocalDate today = LocalDate.now();
         LocalDate weekAgo = today.minusDays(6);
         return sleepRepository

@@ -6,6 +6,7 @@ import com.motionclub.backend.entity.ActivityType;
 import com.motionclub.backend.entity.RunnerProfile;
 import com.motionclub.backend.entity.Streak;
 import com.motionclub.backend.entity.StreakLog;
+import com.motionclub.backend.exception.ResourceNotFoundException;
 import com.motionclub.backend.repository.RunnerProfileRepository;
 import com.motionclub.backend.repository.StreakLogRepository;
 import com.motionclub.backend.repository.StreakRepository;
@@ -30,7 +31,7 @@ public class StreakService {
     @Transactional
     public void logActivity(Long runnerProfileId, LocalDate date, ActivityType activityType) {
         RunnerProfile runnerProfile = runnerProfileRepository.findById(runnerProfileId)
-                .orElseThrow(() -> new RuntimeException("Runner profile not found."));
+                    .orElseThrow(() -> new ResourceNotFoundException("Runner profile not found."));
 
         StreakLog streakLog = streakLogRepository.findByRunnerProfileIdAndLogDate(runnerProfileId, date)
                 .orElseGet(() -> {
@@ -55,13 +56,11 @@ public class StreakService {
     }
 
     @Transactional
-    public void markRestDay(Long userId, LocalDate today) {
+    public void markRestDay(Long userId) {
         RunnerProfile runnerProfile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Runner profile not found."));
 
-        if (!today.equals(LocalDate.now())) {
-            throw new IllegalArgumentException("Rest day can only be marked for today.");
-        }
+        LocalDate today = LocalDate.now();
 
         StreakLog streakLog = streakLogRepository.findByRunnerProfileIdAndLogDate(runnerProfile.getId(), today)
                 .orElseGet(() -> {
@@ -86,7 +85,7 @@ public class StreakService {
     @Transactional(readOnly = true)
     public StreakResponse getStreakData(Long userId, LocalDate today) {
         RunnerProfile runnerProfile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Runner profile not found."));
 
         Streak streak = streakRepository.findByRunnerProfileId(runnerProfile.getId())
                 .orElseGet(() -> {
@@ -106,7 +105,7 @@ public class StreakService {
     @Transactional(readOnly = true)
     public List<StreakCalendarDayResponse> getCalendar(Long userId, YearMonth yearMonth) {
         RunnerProfile runnerProfile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Runner profile not found."));
 
         LocalDate firstDay = yearMonth.atDay(1);
         LocalDate lastDay = yearMonth.atEndOfMonth();

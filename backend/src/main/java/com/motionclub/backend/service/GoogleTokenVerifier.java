@@ -42,7 +42,7 @@ public class GoogleTokenVerifier {
         } catch (GoogleTokenVerificationException e) {
             throw e;
         } catch (Exception e) {
-            logger.error("Google Id token verification failed: {}", e.toString());
+            logger.error("Google Id token verification failed", e);
             throw new GoogleTokenVerificationException("Could not verify Google ID token");
         }
     }

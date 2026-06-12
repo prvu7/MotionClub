@@ -38,9 +38,8 @@ public class StreakController {
 
     @PostMapping("/rest-day")
     public ResponseEntity<StreakResponse> markRestDay(@AuthenticationPrincipal UserDetailsImpl userDetails) {
-        LocalDate today = LocalDate.now();
-        streakService.markRestDay(userDetails.getId(), today);
-        StreakResponse response = streakService.getStreakData(userDetails.getId(), today);
+        streakService.markRestDay(userDetails.getId());
+        StreakResponse response = streakService.getStreakData(userDetails.getId(), LocalDate.now());
         return ResponseEntity.ok(response);
     }
 }

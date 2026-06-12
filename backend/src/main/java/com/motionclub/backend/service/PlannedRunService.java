@@ -75,8 +75,11 @@ public class PlannedRunService {
 
         PlannedRun plannedRun = plannedRunRepository
                 .findByIdAndRunnerProfileId(plannedRunId, runner.getId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Planned run not found with id: " + plannedRunId));
+                .orElseThrow(() -> new ResourceNotFoundException("Planned run not found with id: " + plannedRunId));
+
+        if (plannedRun.getPlannedDate().isBefore(LocalDate.now())) {
+            throw new IncompleteDataException("Cannot delete a planned run from the past");
+        }
 
         plannedRunRepository.delete(plannedRun);
     }

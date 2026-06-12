@@ -5,6 +5,8 @@ import com.motionclub.backend.dto.response.DoseActivityResponse;
 import com.motionclub.backend.dto.response.DoseLogResponse;
 import com.motionclub.backend.dto.response.DoseWeekSummaryResponse;
 import com.motionclub.backend.entity.*;
+import com.motionclub.backend.exception.ForbiddenAccessException;
+import com.motionclub.backend.exception.ResourceNotFoundException;
 import com.motionclub.backend.repository.DoseActivityRepository;
 import com.motionclub.backend.repository.DoseLogRepository;
 import com.motionclub.backend.repository.RunnerProfileRepository;
@@ -27,10 +29,10 @@ public class DoseService {
     @Transactional
     public DoseLogResponse logDoseActivity(Long userId, DoseLogRequest request) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Runner Profile not found."));
 
         DoseActivity activity = doseActivityRepository.findById(request.getDoseActivityId())
-                .orElseThrow(() -> new RuntimeException("DOSE Activity not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("DOSE Activity not found."));
 
         DoseLog doseLog = new DoseLog();
         doseLog.setRunnerProfile(profile);
@@ -47,17 +49,17 @@ public class DoseService {
     @Transactional
     public DoseLogResponse updateDoseLog(Long userId, Long logId, DoseLogRequest request) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Runner Profile not found."));
 
         DoseLog log = doseLogRepository.findById(logId)
-                .orElseThrow(() -> new RuntimeException("DOSE log not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("DOSE log not found."));
 
         if (!log.getRunnerProfile().getId().equals(profile.getId())) {
-            throw new RuntimeException("Not authorized to modify this log.");
+            throw new ForbiddenAccessException("Not authorized to modify this log.");
         }
 
         DoseActivity activity = doseActivityRepository.findById(request.getDoseActivityId())
-                .orElseThrow(() -> new RuntimeException("DOSE Activity not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("DOSE Activity not found."));
 
         log.setDoseActivity(activity);
         log.setLogDate(request.getLogDate());
@@ -70,13 +72,13 @@ public class DoseService {
     @Transactional
     public void deleteDoseLog(Long userId, Long logId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Runner Profile not found."));
 
         DoseLog log = doseLogRepository.findById(logId)
-                .orElseThrow(() -> new RuntimeException("DOSE log not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("DOSE log not found."));
 
         if (!log.getRunnerProfile().getId().equals(profile.getId())) {
-            throw new RuntimeException("Not authorized to delete this log.");
+            throw new ForbiddenAccessException("Not authorized to delete this log.");
         }
         doseLogRepository.delete(log);
     }
@@ -84,7 +86,7 @@ public class DoseService {
     @Transactional(readOnly = true)
     public List<DoseLogResponse> getDoseLogsByDate(Long userId, LocalDate date) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
         return doseLogRepository.findAllByRunnerProfileIdAndLogDateOrderByLoggedAtAsc(profile.getId(), date)
                 .stream()
@@ -104,7 +106,7 @@ public class DoseService {
     @Transactional(readOnly = true)
     public DoseWeekSummaryResponse getWeekSummary(Long userId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
         LocalDate to = LocalDate.now();
         LocalDate from = to.minusDays(6);

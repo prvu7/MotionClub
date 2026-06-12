@@ -4,6 +4,9 @@ import com.motionclub.backend.dto.request.RecoveryRequest;
 import com.motionclub.backend.dto.response.RecoveryResponse;
 import com.motionclub.backend.entity.Recovery;
 import com.motionclub.backend.entity.RunnerProfile;
+import com.motionclub.backend.exception.ConflictException;
+import com.motionclub.backend.exception.ForbiddenAccessException;
+import com.motionclub.backend.exception.ResourceNotFoundException;
 import com.motionclub.backend.repository.RecoveryRepository;
 import com.motionclub.backend.repository.RunnerProfileRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,10 +28,10 @@ public class RecoveryService {
     @Transactional
     public RecoveryResponse logRecovery(Long userId, RecoveryRequest request) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Runner Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Runner Profile not found."));
 
         if (recoveryRepository.findByRunnerProfileIdAndDate(profile.getId(), request.getDate()).isPresent()) {
-            throw new RuntimeException("A recovery log already exists for this date.");
+            throw new ConflictException("A recovery log already exists for this date.");
         }
 
         Recovery recovery = new Recovery();
@@ -47,7 +50,7 @@ public class RecoveryService {
     @Transactional(readOnly = true)
     public List<RecoveryResponse> getRecoveryHistory(Long userId) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
         return recoveryRepository.findAllByRunnerProfileIdOrderByDateDesc(profile.getId())
                 .stream()
@@ -58,7 +61,7 @@ public class RecoveryService {
     @Transactional(readOnly = true)
     public RecoveryResponse getRecoveryByDate(Long userId, LocalDate date) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
         return recoveryRepository.findByRunnerProfileIdAndDate(profile.getId(), date)
                 .map(this::mapToResponse)
@@ -68,7 +71,7 @@ public class RecoveryService {
     @Transactional(readOnly = true)
     public List<RecoveryResponse> getRecoveryByDateRange(Long userId, LocalDate startDate, LocalDate endDate) {
         RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
         return recoveryRepository.findAllByRunnerProfileIdAndDateBetweenOrderByDateAsc(profile.getId(), startDate, endDate)
                 .stream()
@@ -78,11 +81,14 @@ public class RecoveryService {
 
     @Transactional
     public RecoveryResponse updateRecovery(Long userId, Long recoveryId, RecoveryRequest request) {
-        Recovery recovery = recoveryRepository.findById(recoveryId)
-                .orElseThrow(() -> new RuntimeException("Recovery log not found."));
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
-        if (!recovery.getRunnerProfile().getUser().getId().equals(userId)) {
-            throw new RuntimeException("Unauthorized");
+        Recovery recovery = recoveryRepository.findById(recoveryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Recovery log not found."));
+
+        if (!recovery.getRunnerProfile().getId().equals(profile.getId())) {
+            throw new ForbiddenAccessException("You do not own this recovery log.");
         }
 
         recovery.setDate(request.getDate());
@@ -97,11 +103,14 @@ public class RecoveryService {
 
     @Transactional
     public void deleteRecovery(Long userId, Long recoveryId) {
-        Recovery recovery = recoveryRepository.findById(recoveryId)
-                .orElseThrow(() -> new RuntimeException("Recovery log not found."));
+        RunnerProfile profile = runnerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
-        if (!recovery.getRunnerProfile().getUser().getId().equals(userId)) {
-            throw new RuntimeException("Unauthorized");
+        Recovery recovery = recoveryRepository.findById(recoveryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Recovery log not found."));
+
+        if (!recovery.getRunnerProfile().getId().equals(profile.getId())) {
+            throw new ForbiddenAccessException("You do not own this recovery log.");
         }
         recoveryRepository.delete(recovery);
     }

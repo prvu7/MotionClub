@@ -7,6 +7,7 @@ import com.motionclub.backend.dto.request.RegisterRequest;
 import com.motionclub.backend.dto.response.JwtResponse;
 import com.motionclub.backend.entity.Role;
 import com.motionclub.backend.entity.User;
+import com.motionclub.backend.exception.ConflictException;
 import com.motionclub.backend.repository.UserRepository;
 import com.motionclub.backend.security.jwt.JwtUtils;
 import com.motionclub.backend.security.services.UserDetailsImpl;
@@ -33,7 +34,7 @@ public class AuthService {
     @Transactional
     public JwtResponse registerUser(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Error: Email is already in use!");
+            throw new ConflictException("Email is already in use!");
         }
 
         User user = User.builder()
@@ -44,12 +45,11 @@ public class AuthService {
                 .role(Role.ROLE_USER)
                 .isActive(true)
                 .build();
-        userRepository.save(user);
+        User saved = userRepository.save(user);
 
-        LoginRequest loginRequest = new LoginRequest();
-        loginRequest.setEmail(request.getEmail());
-        loginRequest.setPassword(request.getPassword());
-        return authenticateUser(loginRequest);
+        UserDetailsImpl userDetails = UserDetailsImpl.build(saved);
+        String jwt = jwtUtils.generateTokenFromUserDetails(userDetails);
+        return buildJwtResponse(jwt, userDetails);
     }
 
     public JwtResponse authenticateUser(LoginRequest request) {

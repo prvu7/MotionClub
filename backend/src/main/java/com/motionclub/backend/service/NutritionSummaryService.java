@@ -27,7 +27,7 @@ public class NutritionSummaryService {
 
     @Transactional(readOnly = true)
     public NutritionSummaryResponse getDailySummary(Long userId, LocalDate date) {
-        RunnerProfile runner = runnerProfileRepository.findById(userId)
+        RunnerProfile runner = runnerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Runner profile not found for user: " + userId));
 
         Optional<NutritionPlan> planOptional = nutritionPlanRepository.findPlanEffectiveOnDate(runner.getId(), date);
