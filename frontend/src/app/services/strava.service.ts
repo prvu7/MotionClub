@@ -46,7 +46,11 @@ export class StravaService {
       { stravaActivityIds },
     ).pipe(tap(res => {
       this.streakService.refresh();
-      const n = stravaActivityIds.length;
+      const n = res.importedCount;
+      if (n === 0) {
+        this.messageService.info('No new runs to import.');
+        return;
+      }
       this.messageService.success(
         n === 1
           ? "Run logged successfully - Don't forget to set RPE."

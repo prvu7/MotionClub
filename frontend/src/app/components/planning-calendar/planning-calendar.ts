@@ -60,7 +60,7 @@ export class PlanningCalendar {
   protected formatDistance(meters: number | null): string {
     if (!meters || meters <= 0) return '';
     const km = meters / 1000;
-    return km >= 10 ? `${km.toFixed(1)} km` : `${km.toFixed(1)} km`;
+    return km >= 10 ? `${km.toFixed(1)} km` : `${km.toFixed(2)} km`;
   }
 
   private toIso(d: Date): string {

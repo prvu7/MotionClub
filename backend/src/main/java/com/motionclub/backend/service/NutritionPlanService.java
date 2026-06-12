@@ -30,10 +30,20 @@ public class NutritionPlanService {
     public NutritionPlanResponse createNutritionPlan(long userId, NutritionPlanRequest request) {
         RunnerProfile runner = getRunnerProfile(userId);
 
+        LocalDate today = LocalDate.now();
+        if (request.getEffectiveFrom().isBefore(today)) {
+            throw new IncompleteDataException("Effective-from date cannot be in the past.");
+        }
+
         Optional<NutritionPlan> currentActivePlan = nutritionPlanRepository.findByRunnerProfileIdAndIsActiveTrue(runner.getId());
 
         if (currentActivePlan.isPresent()) {
             NutritionPlan oldPlan = currentActivePlan.get();
+
+            if (!request.getEffectiveFrom().isAfter(oldPlan.getEffectiveFrom())) {
+                throw new IncompleteDataException("New plan must start after the current plan's effective-from date.");
+            }
+
             oldPlan.setIsActive(false);
             oldPlan.setEffectiveTo(request.getEffectiveFrom().minusDays(1));
             nutritionPlanRepository.save(oldPlan);
@@ -74,7 +84,7 @@ public class NutritionPlanService {
         if (runner.getGender() == null) missing.add("gender");
         if (runner.getExperienceLevel() == null) missing.add("experience level");
         if (!missing.isEmpty()) {
-            throw new IncompleteDataException("Complete your profile to genrate a plan. Missing: " + String.join(", ", missing) + ".");
+            throw new IncompleteDataException("Complete your profile to generate a plan. Missing: " + String.join(", ", missing) + ".");
         }
 
         int age = Period.between(runner.getDateOfBirth(), LocalDate.now()).getYears();

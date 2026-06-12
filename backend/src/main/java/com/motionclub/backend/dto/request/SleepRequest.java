@@ -3,6 +3,7 @@ package com.motionclub.backend.dto.request;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,6 +15,7 @@ import java.time.LocalDateTime;
 public class SleepRequest {
 
     @NotNull(message = "Log date is required")
+    @PastOrPresent(message = "Cannot log sleep for the future")
     private LocalDate logDate;
 
     @NotNull(message = "Sleep start time is required")

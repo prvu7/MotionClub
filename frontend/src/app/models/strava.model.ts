@@ -1,6 +1,6 @@
 export interface StravaConnectionStatus {
   connected: boolean;
-  needsReauth: boolean;
+  needsReAuth: boolean;
   stravaAthleteName: string | null;
   connectedAt: string | null;
   lastSyncAt: string | null;
@@ -22,7 +22,7 @@ export interface StravaActivityPreview {
 
 export interface StravaSyncPreviewResponse {
   activities: StravaActivityPreview[];
-  lookbackDays: number;
+  lookBackDays: number;
 }
 
 export interface StravaSyncImportResponse {

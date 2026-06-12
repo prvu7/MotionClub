@@ -1,5 +1,6 @@
 package com.motionclub.backend.exception;
 
+import com.motionclub.backend.service.GoogleTokenVerifier;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
@@ -8,6 +9,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.core.AuthenticationException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -63,6 +65,23 @@ public class GlobalExceptionHandler {
         errorResponse.put("error", "Conflict");
         errorResponse.put("message", e.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Map<String, String>> handleAuthentication(AuthenticationException e) {
+        Map<String, String> errorResponse = new HashMap<>();
+        errorResponse.put("error", "Authentication Failed");
+        errorResponse.put("message", "Invalid email or password.");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+    }
+
+    @ExceptionHandler(GoogleTokenVerifier.GoogleTokenVerificationException.class)
+    public ResponseEntity<Map<String, String>> handleGoogleTokenVerification(
+            GoogleTokenVerifier.GoogleTokenVerificationException e) {
+        Map<String, String> errorResponse = new HashMap<>();
+        errorResponse.put("error", "Invalid Google Token");
+        errorResponse.put("message", e.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
     }
 
     @ExceptionHandler(StravaAuthException.class)
