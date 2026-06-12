@@ -23,7 +23,6 @@ public class RecoveryService {
 
     private final RecoveryRepository recoveryRepository;
     private final RunnerProfileRepository runnerProfileRepository;
-    private final StreakService streakService;
 
     @Transactional
     public RecoveryResponse logRecovery(Long userId, RecoveryRequest request) {
