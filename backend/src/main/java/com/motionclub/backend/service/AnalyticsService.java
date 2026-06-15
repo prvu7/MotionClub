@@ -323,7 +323,7 @@ public class AnalyticsService {
         RunnerProfile runner = getRunnerProfile(userId);
         LocalDate today = LocalDate.now();
         LocalDate windowStart = today.minusDays(ADHERENCE_WINDOW_DAYS - 1L);
-        LocalDate windowEnd = today.minusDays(1); // exclude today — pending plans don't count
+        LocalDate windowEnd = today.minusDays(1);
 
         List<PlannedRun> plans = plannedRunRepository
                 .findAllByRunnerProfileIdAndPlannedDateBetweenOrderByPlannedDateAsc(

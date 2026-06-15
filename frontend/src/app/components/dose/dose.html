@@ -79,7 +79,6 @@
           }
         </div>
 
-        <!-- Suggestion ribbon when one hormone is clearly the lowest -->
         @if (lowestHormone(); as lowCard) {
           <div class="mt-3 flex items-start gap-3 rounded-mc p-4 ring-1"
                [class]="lowCard.softBgClass + ' ' + lowCard.ringClass">
@@ -180,7 +179,6 @@
           </div>
         }
 
-        <!-- Intensity + notes — only shown once an activity is picked -->
         @if (selectedActivity(); as activity) {
           <div class="mt-5 rounded-mc bg-mc-bg p-4 ring-1 ring-mc-border">
             <div class="mb-3 flex items-center gap-2">

@@ -54,8 +54,6 @@ public class StravaOAuthService {
         connection.setTokenExpiresAt(epochToLocalDateTimeUtc(tokenResponse.getExpiresAt()));
         connection.setNeedsReAuth(false);
 
-        // Scope is returned to the frontend via the redirect URL query params,
-        // not in the token response body - so we just store what we asked for.
         if (connection.getScope() == null) {
             connection.setScope(properties.getScope());
         }
@@ -65,7 +63,6 @@ public class StravaOAuthService {
             connection.setStravaAthleteId(athlete.getId());
             connection.setStravaAthleteName(buildDisplayName(athlete));
         } else if (connection.getStravaAthleteId() == null) {
-            // Defensive: an exchange response should always carry athlete data.
             log.error("Strava token exchange returned no athlete payload");
             throw new StravaAuthException("Strava did not return athlete data on exchange");
         }
@@ -88,7 +85,6 @@ public class StravaOAuthService {
         try {
             StravaTokenResponse refreshed = stravaApiClient.refreshAccessToken(connection.getRefreshToken());
             connection.setAccessToken(refreshed.getAccessToken());
-            // Strava may return a new refresh token; always persist whatever we got back.
             if (refreshed.getRefreshToken() != null) {
                 connection.setRefreshToken(refreshed.getRefreshToken());
             }

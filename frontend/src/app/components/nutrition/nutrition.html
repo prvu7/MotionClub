@@ -33,7 +33,7 @@
       </button>
     </div>
   } @else {
-    <!-- Has plan: show calories ring + macro bars -->
+    <!-- Has plan -->
     <div class="flex items-center justify-between mb-5">
       <span class="text-[14px] text-mc-text-dim font-medium">Daily targets</span>
       <button type="button" (click)="openPlanModal()"
@@ -127,7 +127,6 @@
   </div>
 
   @if (!estimateDraft()) {
-    <!-- Input state -->
     <div class="flex flex-col gap-3">
       <textarea
         rows="2"
@@ -332,7 +331,6 @@
             <span class="text-[11px] text-mc-text-dim font-normal">kcal</span>
           </div>
 
-          <!-- Macros stacked -->
           <div class="text-[11px] text-mc-text-dim leading-relaxed">
             <div>protein {{ fav.proteinG }}g</div>
             <div>carbs {{ fav.carbsG }}g</div>

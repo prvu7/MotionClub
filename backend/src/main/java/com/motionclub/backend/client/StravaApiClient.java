@@ -79,7 +79,6 @@ public class StravaApiClient {
                     .retrieve()
                     .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
                         log.error("Strava token refresh returned 4xx: status={}", res.getStatusCode());
-                        // 4xx on refresh almost always means the refresh token was revoked.
                         throw new StravaAuthException(
                                 "Strava refresh token is no longer valid - reauth required");
                     })
@@ -117,12 +116,10 @@ public class StravaApiClient {
                     .retrieve()
                     .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
                         log.error("Strava activities list returned 4xx: status={}", res.getStatusCode());
-                        // 401 = expired/revoked token. 403 = scope problem. Both reauth-flavored.
                         if (res.getStatusCode().value() == 401 || res.getStatusCode().value() == 403) {
                             throw new StravaAuthException(
                                     "Strava access denied - reauth required");
                         }
-                        // 429 (rate limit) or 400 (bad params) - lump into api exception.
                         throw new StravaApiException(
                                 "Strava rejected the activities request: " + res.getStatusCode());
                     })

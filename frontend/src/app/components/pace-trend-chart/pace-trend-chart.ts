@@ -16,9 +16,6 @@ import {
 import 'chartjs-adapter-date-fns';
 import { PaceTrend } from '../../models/analytics.model';
 
-// TimeScale is what we add this step. Everything else is already registered
-// by cumulative-chart.ts, but Chart.register is idempotent so re-registering
-// here keeps this component self-contained and order-independent.
 Chart.register(
   LineController,
   LineElement,

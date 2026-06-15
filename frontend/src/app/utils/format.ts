@@ -1,7 +1,6 @@
 export function formatDistance(distanceM: number | null | undefined): string {
   if (distanceM == null) return '—';
   const km = distanceM / 1000;
-  // 1 decimal unless it's a whole number
   return Number.isInteger(km) ? `${km} km` : `${km.toFixed(1)} km`;
 }
 

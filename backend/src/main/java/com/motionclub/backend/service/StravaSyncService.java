@@ -174,7 +174,6 @@ public class StravaSyncService {
                 .maxHr(roundOrNull(activity.getMaxHeartRate()))
                 .mapPolyline(polyline == null || polyline.isBlank() ? null : polyline)
                 .manual(Boolean.TRUE.equals(activity.getManual()))
-                // runType, rpe, notes left null - user fills in post-import.
                 .build();
     }
 

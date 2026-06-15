@@ -126,7 +126,7 @@ export class StreaksPage implements OnInit {
     const firstDay = new Date(year, monthNum - 1, 1);
     const daysInMonth = new Date(year, monthNum, 0).getDate();
 
-    const jsDow = firstDay.getDay(); // 0=Sun..6=Sat
+    const jsDow = firstDay.getDay();
     const mondayBasedDow = (jsDow + 6) % 7;
 
     const byDate = new Map(this.calendar().map(d => [d.date, d]));
