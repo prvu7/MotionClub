@@ -61,7 +61,6 @@ Create an empty PostgreSQL database named `motionclub_db`:
 ```sql
 CREATE DATABASE motionclub_db;
 ```
-The schema is managed manually (`spring.jpa.hibernate.ddl-auto=none`), so apply your initialization script before first run.
 
 ### 3. Configure backend environment variables
 Create a file `backend/.env` (already listed in `.gitignore`) with the following keys:
@@ -89,7 +88,7 @@ STRAVA_REDIRECT_URI=http://localhost:4200/strava/callback
 ### 4. Run the backend
 ```bash
 cd backend
-mvnw.cmd spring-boot:run      # Windows
+mvnw.cmd spring-boot:run
 ```
 The API will start on `http://localhost:8080`.
 
